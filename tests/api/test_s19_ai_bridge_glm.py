@@ -160,8 +160,11 @@ def test_tc_s19_012_bridge_glm_errors_empty_reply(content_dir):
             status, payload = _post(
                 f"http://127.0.0.1:{bridge.server_address[1]}/chat",
                 {"query": "вопрос"})
-            assert status == 200, name
-            assert payload["reply"] == "", name
+            # Волна 22.3 (контракт v3): ошибка GLM → ProviderError → роутер
+            # 503 с человеческим текстом (не пустой reply)
+            assert status == 503, name
+            assert payload["ok"] is False, name
+            assert "Сервис ассистента" in payload["error"], name
         finally:
             bridge.shutdown()
             glm.shutdown()
@@ -249,7 +252,44 @@ def test_tc_s22_011_tools_loop_list_instructors_widgets(content_dir):
     threading.Thread(target=backend.serve_forever, daemon=True).start()
     backend_port = backend.server_address[1]
 
-    module = _load_module(glm_url="", content_dir=content_dir,
+    # fake GLM: 1-й вызов — tool_calls (list_instructors), 2-й — финальный
+    # текст («Вот инструкторы…»)
+    glm_responses = [
+        ({"choices": [{"message": {"role": "assistant", "content": None,
+            "tool_calls": [{"id": "c1", "type": "function", "function": {
+            "name": "list_instructors", "arguments": "{}"}}]}}]}, 200),
+        ({"choices": [{"message": {"role": "assistant",
+            "content": "Вот инструкторы автошколы."}}]}, 200),
+    ]
+
+    class FakeGLM(BaseHTTPRequestHandler):
+        def do_POST(self):  # noqa: N802
+            n = int(self.headers.get("Content-Length", "0"))
+            self.rfile.read(n)
+            item, code = glm_responses[min(
+                FakeGLM.hit, len(glm_responses) - 1)]
+            FakeGLM.hit += 1
+            self._send(item, code)
+
+        hit = 0
+
+        def _send(self, item, code=200):
+            data = json.dumps(item, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args):  # NFR-3
+            pass
+
+    glm = ThreadingHTTPServer(("127.0.0.1", 0), FakeGLM)
+    threading.Thread(target=glm.serve_forever, daemon=True).start()
+    glm_port = glm.server_address[1]
+
+    module = _load_module(glm_url=f"http://127.0.0.1:{glm_port}/v4",
+                          content_dir=content_dir,
                           backend_url=f"http://127.0.0.1:{backend_port}")
     bridge = module.ThreadingHTTPServer(("127.0.0.1", 0), module.Handler)
     threading.Thread(target=bridge.serve_forever, daemon=True).start()
@@ -269,4 +309,5 @@ def test_tc_s22_011_tools_loop_list_instructors_widgets(content_dir):
         assert any(h["token"] == "user-session" for h in backend_hits)
     finally:
         bridge.shutdown()
+        glm.shutdown()
         backend.shutdown()
