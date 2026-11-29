@@ -110,8 +110,9 @@ def ai_chat(
         conn.close()
 
     try:
-        reply = provider.generate_reply(
-            history + [{"role": "user", "text": text}]
+        result = provider.generate_reply(
+            history + [{"role": "user", "text": text}],
+            session_token=x_session_token,
         )
     except provider.ProviderError:
         # Ошибка/таймаут провайдера: человеческий текст, ничего не
@@ -119,6 +120,14 @@ def ai_chat(
         return JSONResponse(
             status_code=503, content={"ok": False, "error": _PROVIDER_DOWN}
         )
+
+    # Волна 22.3 (add-giga-agent-tools): провайдер может вернуть виджеты
+    # (инструментальные данные) — {reply, widgets}; MVP-контракт: reply
+    # обязателен, widgets — опциональный список, максимум 20.
+    reply = str(result.get("reply", "")) if isinstance(result, dict) else str(result)
+    widgets = (result.get("widgets") if isinstance(result, dict) else None) or []
+    if not isinstance(widgets, list) or len(widgets) > 20:
+        widgets = []
 
     conn = db.get_conn()
     try:
@@ -135,7 +144,10 @@ def ai_chat(
         conn.commit()
     finally:
         conn.close()
-    return {"ok": True, "reply": reply}
+    response: dict = {"ok": True, "reply": reply}
+    if widgets:
+        response["widgets"] = widgets
+    return response
 
 
 @router.get("/api/ai/chat/history")

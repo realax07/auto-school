@@ -698,3 +698,18 @@ html[data-theme="light"] video{filter:invert(1) hue-rotate(180deg)}
 .theme-seg{display:flex;gap:6px;margin:10px 14px 14px;border:1px solid rgba(128,128,128,.25);border-radius:12px;overflow:hidden}
 .theme-seg button{flex:1;padding:8px 6px;font-size:12px;font-weight:600;background:rgba(255,255,255,.04);border:0;color:#9aa39d;cursor:pointer}
 .theme-seg button.on{background:#3ddc84;color:#04120a;border-radius:0}
+/* Волна 22.4: виджеты инструментальных данных ГигаЧата */
+.ai-widgets{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.ai-widget{border:1px solid rgba(73,236,154,.22);border-radius:16px;padding:12px 14px;background:rgba(10,26,20,.65);max-width:100%;overflow:hidden}
+.ai-widget-title{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#55ed9c;margin-bottom:8px}
+.ai-w-instructor{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ai-w-instructor:last-child{border-bottom:0}
+.ai-w-instructor b{font-size:14px}
+.ai-w-meta{font-size:12px;color:#9aa39d}
+.ai-w-slot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ai-w-slot:last-child{border-bottom:0}
+.ai-w-slot-date{font-size:13.5px;font-weight:600}
+.ai-w-slot-state{font-size:12px;color:#9aa39d}
+.ai-w-book{margin-left:auto;border:0;border-radius:12px;background:#3ddc84;color:#04120a;font-weight:700;font-size:13px;padding:9px 16px;cursor:pointer;min-height:44px}
+.ai-w-book:disabled{opacity:.6}
+.ai-w-book-err{font-size:12px;color:#ff9c9c;width:100%}

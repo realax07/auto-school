@@ -75,6 +75,40 @@
 <div class="ai-msgs" id="ai-msgs">
   <div class="ai-msg" v-for="(m, i) in aiMessages" :key="i" :class="m.role === 'user' ? 'ai-msg-user' : 'ai-msg-bot'">
     <div class="ai-bubble">{{ m.text }}</div>
+    <!-- Волна 22.4: рендерер виджетов (инструментальные данные ГигаЧата) -->
+    <div v-if="m.widgets && m.widgets.length" class="ai-widgets">
+      <div v-for="(w, wi) in m.widgets" :key="i + '-' + wi" class="ai-widget">
+        <template v-if="w.type === 'instructors_list'">
+          <div class="ai-widget-title">Инструкторы</div>
+          <div class="ai-w-instructor" v-for="ins in w.instructors" :key="'ins' + ins.id">
+            <b>{{ ins.full_name }}</b>
+            <span class="ai-w-meta">стаж {{ ins.experience_years }} л. · рейтинг {{ ins.rating || '—' }}</span>
+            <span class="ai-w-meta" v-if="ins.cars && ins.cars.length">{{ ins.cars.join(', ') }}</span>
+          </div>
+        </template>
+        <template v-else-if="w.type === 'slots_list'">
+          <div class="ai-widget-title">Свободные слоты недели</div>
+          <div class="ai-w-slot" v-for="sl in w.instances" :key="'sl' + sl.availability_id + sl.date + sl.start_time">
+            <span class="ai-w-slot-date">{{ sl.date }} · {{ sl.start_time }}–{{ sl.end_time }}</span>
+            <span class="ai-w-slot-state">{{ sl.state === 'free' ? 'свободно' : sl.state === 'pending' ? 'ваш запрос' : 'занято' }}</span>
+            <button class="ai-w-book" v-if="sl.state === 'free'" :disabled="sl._busy" @click="aiBookSlot(sl)">
+              {{ sl._booked ? '✓ Записан(а)' : 'Записаться' }}
+            </button>
+            <span class="ai-w-book-err" v-if="sl._err">{{ sl._err }}</span>
+          </div>
+        </template>
+        <template v-else-if="w.type === 'booking_created'">
+          <div class="ai-widget-title">✓ Запись создана</div>
+        </template>
+        <template v-else-if="w.type === 'bookings_list'">
+          <div class="ai-widget-title">Мои записи</div>
+          <div class="ai-w-instructor" v-for="b in w.bookings" :key="'bk' + (b.id || b.date)">
+            <b>{{ b.lesson_date || b.date || '—' }}</b>
+            <span class="ai-w-meta">{{ b.status || '' }} {{ b.instructor_name || '' }}</span>
+          </div>
+        </template>
+      </div>
+    </div>
   </div>
   <div class="ai-typing" id="ai-typing" v-if="aiBusy" aria-label="Ассистент печатает"><i></i><i></i><i></i></div>
 </div>
@@ -565,6 +599,26 @@ export default {
     // пузыри вместо приветствия; пусто → приветствие из макета (FR-19.4).
     // Фоновый запрос: не-200/сеть — история просто не подхватилась, ошибку
     // у поля не ставим (она — про отправку, FR-19.3).
+    // Волна 22.4: запись на слот из виджета чата (токен ученика —
+    // sessionStorage 'session_token'; результат — в слот-карточке).
+    function aiBookSlot(sl) {
+      if (sl._busy || sl._booked) return;
+      sl._busy = true; sl._err = '';
+      aiApi('/api/student/bookings', 'POST', {
+        availability_id: sl.availability_id, date: sl.date,
+      }).then(function (res) {
+        sl._busy = false;
+        if (res.status === 200 && res.data && res.data.ok) {
+          sl._booked = true;
+        } else {
+          sl._err = (res.data && res.data.error) || 'Не удалось записаться — попробуйте другой слот';
+        }
+      }).catch(function () {
+        sl._busy = false;
+        sl._err = 'Сервис недоступен — попробуйте позже';
+      });
+    }
+
     function aiLoadHistory() {
       aiApi('/api/ai/chat/history').then(function (res) {
         if (handleAuthFail(res)) return;
@@ -589,7 +643,10 @@ export default {
         aiBusy.value = false;
         if (handleAuthFail(res)) { aiMessages.value.splice(at, 1); return; }
         if (res.status === 200 && res.data && res.data.ok) {
-          aiMessages.value.push({ role: 'assistant', text: res.data.reply });
+          // Волна 22.4: ответ может нести виджеты (инструментальные данные)
+          var msg = { role: 'assistant', text: res.data.reply,
+                      widgets: res.data.widgets || [] };
+          aiMessages.value.push(msg);
           aiScrollBottom();
         } else {
           // Ошибка/таймаут: пузырь пользователя убираем — сервер обмен НЕ
