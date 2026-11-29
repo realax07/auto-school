@@ -19,10 +19,13 @@ POST /chat: {query, session_token?} → {reply, widgets}
 import json
 import os
 import re
+import sys
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-_CONFIG_PATH = os.environ.get("AI_BRIDGE_CONFIG", "/app/config/ai-bridge.json")
+_CONFIG_PATH = os.environ.get("AI_BRIDGE_CONFIG",
+                              os.path.join(os.path.dirname(__file__),
+                                           "ai-bridge.json"))
 with open(_CONFIG_PATH, encoding="utf-8") as _fh:
     _CFG = json.load(_fh)
 
@@ -33,7 +36,9 @@ if not GLM_API_KEY:
 GLM_MODEL = str(_CFG.get("model", "glm-5.3-flash"))
 GLM_BASE_URL = str(_CFG.get("base_url", "https://api.z.ai/api/paas/v4"))
 GLM_TIMEOUT_SECONDS = float(_CFG.get("timeout_seconds", "28"))
-_BACKEND_URL = str(_CFG.get("backend_url", "http://app:8390"))
+_BACKEND_URL = str(_CFG.get("backend_url",
+                            os.environ.get("AI_BACKEND_URL",
+                                           "http://127.0.0.1:8390")))
 _BIND_HOST = str(_CFG.get("host", "0.0.0.0"))
 _BIND_PORT = int(_CFG.get("port", "8790"))
 CONTENT_DIR = str(_CFG.get("content_dir", "/app/content/pdd"))
@@ -161,42 +166,59 @@ def _backend_call(method: str, path: str, token: str,
         _BACKEND_URL + path, data=data, method=method,
         headers={"Content-Type": "application/json",
                  "X-Session-Token": token})
-    with urllib.request.urlopen(request, timeout=15) as response:
+    # backend_url может быть https на self-signed (локальный nginx) —
+    # SSL-верификация отключена только для tool-вызовов внутренней сети
+    import ssl
+    context = ssl.create_default_context()
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    with urllib.request.urlopen(request, timeout=15,
+                                context=context) as response:
         raw = response.read().decode("utf-8")
         return response.status, (json.loads(raw) if raw.strip() else {})
 
 
 def _execute_tool(name: str, args: dict, token: str) -> object:
     """Исполнение инструмента: HTTP к бэкенду с токеном ученика.
-    Возвращает dict данных бэкенда или {"error": human_text}."""
+    Возвращает (dict|list) — данные бэкенда; исключения → {"error": str}."""
     try:
         if name == "list_instructors":
             params = "&".join(f"{k}={v}" for k, v in args.items() if v)
             path = "/api/student/instructors" + (f"?{params}" if params else "")
             status, data = _backend_call("GET", path, token)
+            print("HARNESS tool result:", status, json.dumps(data,
+                  ensure_ascii=False)[:160], file=sys.stderr)
         elif name == "get_instructor_slots":
             instructor_id = int(args.get("instructor_id", 0))
             date = str(args.get("date", ""))
             path = (f"/api/student/instructors/{instructor_id}/slots"
                     + (f"?date={date}" if date else ""))
             status, data = _backend_call("GET", path, token)
+            print("HARNESS tool result:", status, json.dumps(data,
+                  ensure_ascii=False)[:160], file=sys.stderr)
         elif name == "create_booking":
             payload = {"availability_id": int(args.get("availability_id", 0))}
             if args.get("date"):
                 payload["date"] = str(args["date"])
             status, data = _backend_call(
                 "POST", "/api/student/bookings", token, payload)
+            print("HARNESS tool result:", status, json.dumps(data,
+                  ensure_ascii=False)[:160], file=sys.stderr)
         elif name == "get_my_bookings":
             status, data = _backend_call("GET", "/api/student/bookings", token)
+            print("HARNESS tool result:", status, json.dumps(data,
+                  ensure_ascii=False)[:160], file=sys.stderr)
         else:
             return {"error": f"неизвестный инструмент {name}"}
         if status != 200:
-            detail = None
-            if isinstance(data, dict):
-                detail = data.get("error") or None
-            return {"error": f"бэкенд ответил {status}", "detail": detail}
+            ok_flag = data.get("ok") if isinstance(data, dict) else None
+            return {"error": f"бэкенд ответил {status}",
+                    "detail": (data.get("error") if isinstance(data, dict)
+                               and data.get("error") else None) or None}
         return data
     except (OSError, ValueError, TypeError) as exc:
+        print("HARNESS tool EXC:", type(exc).__name__, str(exc)[:120],
+              file=sys.stderr)
         return {"error": f"инструмент недоступен: {type(exc).__name__}"}
 
 
@@ -226,6 +248,7 @@ def _glm_call(messages: list[dict]) -> dict:
 def _agent_generate(query: str, session_token: str) -> tuple[str, list]:
     """Агентный цикл: GLM ↔ tools (≤ _MAX_ITERATIONS). Возвращает
     (reply_text, widgets). Ошибки GLM/инструментов → честный текст."""
+    import traceback
     messages = [
         {"role": "system", "content": SYSTEM_PROMPT + "\n\n"
          + _context_for(query)},
@@ -236,6 +259,8 @@ def _agent_generate(query: str, session_token: str) -> tuple[str, list]:
         try:
             payload = _glm_call(messages)
         except (OSError, ValueError):
+            # волна 21.5-хотфикс-диагностика: печатать причину (в тест-среде)
+            traceback.print_exc(file=__import__("sys").stderr)
             return ("Сервис ассистента временно недоступен — попробуйте "
                     "ещё раз чуть позже."), widgets
         choice = payload.get("choices", [{}])[0]

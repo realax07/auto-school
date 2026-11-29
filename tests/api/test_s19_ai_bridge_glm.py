@@ -29,7 +29,7 @@ if not Path(MODULE_PATH).exists():
                 allow_module_level=True)
 
 
-def _load_module(glm_url: str, content_dir: str):
+def _load_module(glm_url: str, content_dir: str, backend_url: str = ""):
     """Загрузка модуля моста с временным конфигом (импорт из services/
     вне пакетной раскладки — spec.from_file_location). Конфиг —
     единственный источник параметров моста (ключ НЕ в env)."""
@@ -39,6 +39,7 @@ def _load_module(glm_url: str, content_dir: str):
         "api_key": "test-key-not-a-secret-fixture",
         "model": "glm-test",
         "base_url": glm_url,
+        "backend_url": backend_url,
         "content_dir": content_dir,
         "host": "127.0.0.1",
         "port": 0,
@@ -211,3 +212,61 @@ def _post_ok_or_error(url: str, body: dict, timeout: int = 10):
             return response.status, json.loads(response.read())
     except urllib.error.HTTPError as error:
         return error.code, {}
+
+
+# --- Волна 22.x (add-giga-agent-tools): agent loop + инструменты -------
+
+def test_tc_s22_011_tools_loop_list_instructors_widgets(content_dir):
+    """TC-S22-011 (спека ai-tools, Scenario «Показ инструкторов»):
+    agent loop — GLM вызывает list_instructors, мост исполняет HTTP к
+    бэкенду с X-Session-Token ученика, ответ содержит виджет
+    instructors_list с данными каталога."""
+    import threading
+    import urllib.request
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    backend_hits = []
+
+    class FakeBackend(BaseHTTPRequestHandler):
+        def do_GET(self):  # noqa: N802
+            backend_hits.append({"path": self.path,
+                                 "token": self.headers.get(
+                                     "X-Session-Token", "")})
+            body = json.dumps({"ok": True, "instructors": [{
+                "id": 7, "full_name": "Петров Пётр", "experience_years": 9,
+                "rating": 4.9, "cars": ["Skoda Rapid"], "availability": []
+            }]}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):  # NFR-3
+            pass
+
+    backend = ThreadingHTTPServer(("127.0.0.1", 0), FakeBackend)
+    threading.Thread(target=backend.serve_forever, daemon=True).start()
+    backend_port = backend.server_address[1]
+
+    module = _load_module(glm_url="", content_dir=content_dir,
+                          backend_url=f"http://127.0.0.1:{backend_port}")
+    bridge = module.ThreadingHTTPServer(("127.0.0.1", 0), module.Handler)
+    threading.Thread(target=bridge.serve_forever, daemon=True).start()
+    try:
+        request = urllib.request.Request(
+            f"http://127.0.0.1:{bridge.server_address[1]}/chat",
+            data=json.dumps({"query": "Покажи инструкторов",
+                             "session_token": "user-session"}).encode(),
+            headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(request, timeout=15) as response:
+            payload = json.loads(response.read())
+        assert payload["widgets"], "виджеты инструкторов ожидается"
+        widget = payload["widgets"][0]
+        assert widget["type"] == "instructors_list"
+        assert widget["instructors"][0]["full_name"] == "Петров Пётр"
+        assert backend_hits, "бэкенд вызван мостом"
+        assert any(h["token"] == "user-session" for h in backend_hits)
+    finally:
+        bridge.shutdown()
+        backend.shutdown()
