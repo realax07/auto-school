@@ -84,8 +84,9 @@ def fake_generate(monkeypatch):
     только его): возвращает FAKE_REPLY, запоминает полученные messages."""
     calls = {}
 
-    def _generate(messages):
+    def _generate(messages, session_token: str = ""):
         calls["messages"] = messages
+        calls["session_token"] = session_token
         return FAKE_REPLY
 
     monkeypatch.setattr(ai_provider, "generate_reply", _generate)
