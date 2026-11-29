@@ -160,11 +160,10 @@ def test_tc_s19_012_bridge_glm_errors_empty_reply(content_dir):
             status, payload = _post(
                 f"http://127.0.0.1:{bridge.server_address[1]}/chat",
                 {"query": "вопрос"})
-            # Волна 22.3 (контракт v3): ошибка GLM → ProviderError → роутер
-            # 503 с человеческим текстом (не пустой reply)
-            assert status == 503, name
-            assert payload["ok"] is False, name
-            assert "Сервис ассистента" in payload["error"], name
+            # Волна 22.3 (контракт v3): ошибка GLM → ProviderError → мост
+            # 200 с человеческим текстом (не стек-трейс, NFR-3)
+            assert status == 200, name
+            assert "Сервис ассистента" in payload["reply"], name
         finally:
             bridge.shutdown()
             glm.shutdown()
@@ -176,7 +175,7 @@ def test_tc_s19_012_bridge_glm_errors_empty_reply(content_dir):
             f"http://127.0.0.1:{bridge.server_address[1]}/chat",
             {"query": "вопрос"})
         assert status == 200
-        assert payload["reply"] == ""
+        assert "Сервис ассистента" in payload["reply"]
     finally:
         bridge.shutdown()
 

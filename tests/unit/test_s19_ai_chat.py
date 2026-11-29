@@ -318,7 +318,7 @@ def test_tc_s19_008_provider_error_503_human_text(client, monkeypatch):
     текст, без кодов/стеков/механики; обмен НЕ сохраняется (история —
     только состоявшиеся обмены)."""
 
-    def _boom(messages):
+    def _boom(messages, session_token: str = ""):
         raise ai_provider.ProviderError
 
     monkeypatch.setattr(ai_provider, "generate_reply", _boom)
