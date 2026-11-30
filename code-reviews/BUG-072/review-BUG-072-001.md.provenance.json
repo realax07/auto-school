@@ -1,0 +1,12 @@
+{
+  "author_delegation": "hermes:20261102_073213_809545c6",
+  "change": "BUG-072",
+  "diff_base": null,
+  "diff_digest": "b6cd1f38f2945c69ced8aad3cf8b9577e557c4d5b10ac467fa5b19d4fb8749a7",
+  "project": "auto-school",
+  "review_path": "/home/hermes-bot/auto-school/code-reviews/BUG-072/review-BUG-072-001.md",
+  "reviewed_commit_sha": "6b9488928601b8eca3a3759c07e936648dddc5ec",
+  "reviewer_role": "code_reviewer",
+  "session_id": "20261102_073213_809545c6",
+  "verdict": "approve"
+}
