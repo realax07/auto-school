@@ -1,8 +1,8 @@
 # Regress add-giga-agent-tools — regress-final.md
 
 - change: add-giga-agent-tools
-- date: 2026-11-30T14:58:58+00:00
-- commit: d18e807fb66701b5337bfd3aabaded686f84c8ec
+- date: 2026-11-30T15:06:17+00:00
+- commit: b117853398748448cbc46f7ede3a5249d5df5244
 - worktree: /home/hermes-bot/auto-school
 - verdict: PASS
 - tier: domain (эшелон 1: доменный regress)
