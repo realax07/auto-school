@@ -16,6 +16,7 @@ POST /chat: {query, session_token?} → {reply, widgets}
 - NFR-3: ключ/тексты/токены в логи не пишутся (log_message подавлен).
 """
 
+import datetime
 import json
 import os
 import re
@@ -200,9 +201,11 @@ def _execute_tool(name: str, args: dict, token: str) -> object:
                   ensure_ascii=False)[:160], file=sys.stderr)
         elif name == "get_instructor_slots":
             instructor_id = int(args.get("instructor_id", 0))
-            date = str(args.get("date", ""))
+            # БЕЗ date бэкенд отдаёт пустую неделю — всегда подставляем
+            # текущий день (модель может не передать date вовсе)
+            date = str(args.get("date") or datetime.date.today().isoformat())
             path = (f"/api/student/instructors/{instructor_id}/slots"
-                    + (f"?date={date}" if date else ""))
+                    + f"?date={date}")
             status, data = _backend_call("GET", path, token)
             print("HARNESS tool result:", status, json.dumps(data,
                   ensure_ascii=False)[:160], file=sys.stderr)
