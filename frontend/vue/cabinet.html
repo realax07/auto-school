@@ -179,31 +179,7 @@
 <!-- раздел «Кошелек» (Спринт 16, add-wallet-economy 16.4.1; мокап
      design/mocks/wallet-student.html, якорь #sec-wallet): балансы/история —
      GET /api/wallet; данные гидрируются из App.vue (статика — оболочка) -->
-<div id="sec-wallet" style="display:none">
-  <div class="page-head">
-    <div>
-      <div class="kicker">Кошелек</div>
-      <h1>Мой кошелек</h1>
-      <p>Деньги хранятся в копейках, баланс — по журналу транзакций. При бронировании занятия сумма блокируется: она уходит из «Доступно» в «Заморожено» и возвращается, если занятие отменили.</p>
-    </div>
-    <div class="wal-legenda">Заморожено — холды ваших броней</div>
-  </div>
-  <div class="wal-balances" id="balances">
-    <div class="wal-bal"><small>Доступно</small><b id="b-avail">0<small>₽</small></b><div class="wal-hint">можно тратить на бронирования</div></div>
-    <div class="wal-bal frozen"><small>Заморожено</small><b id="b-frozen">0<small>₽</small></b><div class="wal-hint">холды броней — до релиза или возврата</div></div>
-    <div class="wal-bal"><small>Всего</small><b id="b-total">0<small>₽</small></b><div class="wal-hint">доступно + заморожено</div></div>
-  </div>
-  <div class="wal-actions">
-    <button class="wal-btn primary" id="topup-open" type="button">＋ Пополнить</button>
-    <button class="wal-btn ghost" id="to-bookings" type="button">Мои брони</button>
-    <span class="wal-legenda" id="wal-count">Операций: 0</span>
-  </div>
-  <div class="wal-hist-title">История транзакций</div>
-  <table class="wal-table">
-    <thead><tr><th>Дата</th><th>Тип</th><th>Описание</th><th style="text-align:right">Сумма</th></tr></thead>
-    <tbody id="hist"></tbody>
-  </table>
-</div>
+
 
 <!-- Спринт 17 (add-pdd-learning, 17.3.1): раздел «Знаки» (мокап
      design/mocks/pdd-znaki-student.html): скелет — синхронно с App.vue;
@@ -324,7 +300,6 @@
   </div>
 </div>
 
-<footer><span>СберАвтошкола · кабинет ученика</span><span>Спринт 1 · визуал</span></footer>
 </div></div>
 </div>
 </div>

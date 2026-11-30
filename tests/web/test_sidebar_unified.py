@@ -35,7 +35,6 @@ ITEMS = [
     ("Мои заявки", "✉", "Мои заявки"),
     ("Выбрать инструктора", "▤", "/instructor-choice"),
     ("Мои брони", "◷", "Мои брони"),
-    ("Кошелек", "₽", "Кошелек"),
     ("Знаки", "◈", "Знаки"),
     ("Правила", "☰", "Правила"),
     ("Билеты", "◉", "Билеты"),
@@ -48,14 +47,15 @@ def read(p: Path) -> str:
 
 
 def test_snav_nine_items_canonical_in_component():
-    """Канонический список — 9 пунктов в модуле StudentSidebar.vue: порядок
-    data-tab/data-goto, иконки, состав (8 кнопок + data-goto)."""
+    """Канонический список — 8 пунктов в модуле StudentSidebar.vue: порядок
+    data-tab/data-goto, иконки, состав (7 кнопок + data-goto; Кошелек удален
+    решением Заказчика 2026-11-23)."""
     nav = read(SIDEBAR).split('<nav class="snav">', 1)[1].split("</nav>", 1)[0]
     attrs = re.findall(r'data-(?:tab|goto)="([^"]+)"', nav)
     assert attrs == [value for _, _, value in ITEMS], attrs
     icons = re.findall(r'<span class="ico">([^<]+)</span>', nav)
     assert icons == [ico for _, ico, _ in ITEMS], icons
-    assert nav.count("<button") == 9
+    assert nav.count("<button") == 8
 
 
 def test_sidebar_wiring_self_contained():

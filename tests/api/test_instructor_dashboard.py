@@ -254,8 +254,6 @@ def test_dashboard_page_mockup_texts_verbatim():
         "Открыть время<br>для записи",
         "Посмотреть<br>учеников",
         "Мои доходы<br>и выплаты",
-        "СберАвтошкола · Кабинет инструктора",
-        "Демонстрационный интерфейс · Все данные вымышлены",
     ]
     for fragment in fragments:
         assert fragment in html, fragment

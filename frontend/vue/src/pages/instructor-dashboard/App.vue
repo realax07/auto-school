@@ -432,8 +432,7 @@
     </div>
   </div>
 
-  <footer><span>СберАвтошкола · Кабинет инструктора</span><span>Демонстрационный интерфейс · Все данные вымышлены</span></footer>
-</main>
+  </main>
 <instructor-tab-bar :active-tab="itab" @tab="navTo"></instructor-tab-bar>
 </div>
 <div class="toast" id="toast"></div>

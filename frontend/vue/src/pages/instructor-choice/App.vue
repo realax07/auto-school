@@ -129,8 +129,6 @@
     <div class="empty" id="empty" :style="{display: view.length ? 'none' : 'block'}"><b>Под фильтры никто не подошёл</b>Попробуйте ослабить условия: снизить рейтинг или расширить время.<br><button id="empty-reset">Сбросить фильтры</button></div>
   </section>
 </div>
-
-<footer><span>СберАвтошкола · «Выбор инструктора», вариант A</span><span>Кабинет ученика</span></footer>
 </div>
 </div>
 </template>
