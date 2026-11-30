@@ -82,9 +82,9 @@ def corpus_chapter_count() -> int:
 
 
 def test_pdd_sidebar_buttons_after_wallet_in_sidebar_module():
-    """4 кнопки .snav после «Кошелек» (без перегруппировки) — в каноническом
-    списке модуля StudentSidebar.vue (замечание 2026-11-16: сайдбар —
-    ОТДЕЛЬНЫЙ МОДУЛЬ; страницы-носители подключают компонент без дублей)."""
+    """4 кнопки .snav ПДД — в каноническом списке модуля StudentSidebar.vue
+    (Кошелек удален решением Заказчика 2026-11-23 — пункт отсутствует;
+    порядок ПДД после оставшихся разделов без перегруппировки)."""
     buttons = [
         '<button type="button" :class="{ on: isActive(\'Знаки\') }" data-tab="Знаки"',
         '<button type="button" :class="{ on: isActive(\'Правила\') }" data-tab="Правила"',
@@ -92,7 +92,7 @@ def test_pdd_sidebar_buttons_after_wallet_in_sidebar_module():
         '<button type="button" :class="{ on: isActive(\'Штрафы\') }" data-tab="Штрафы"',
     ]
     src = SIDEBAR.read_text(encoding="utf-8")
-    wallet_pos = src.index("isActive('Кошелек')")
+    wallet_pos = src.index("isActive('Мои брони')")  # Кошелек удален — ПДД после оставшихся
     for b in buttons:
         pos = src.index(b)
         assert pos > wallet_pos, f"кнопка не после «Кошелек»: {b}"
@@ -527,8 +527,9 @@ def test_pdd_four_section_skeletons_in_both_carriers():
 
 
 def test_pdd_snav_nine_items_order():
-    """Сайдбар — 9 пунктов (design «Решение 3»): 8 data-tab + data-goto;
-    обучающие ПДД — после «Кошелек» в порядке Знаки→Правила→Билеты→Штрафы
+    """Сайдбар — 8 пунктов (Кошелек удален решением Заказчика 2026-11-23
+    «из ученика убрать раздел кошелек»): 7 data-tab + data-goto;
+    обучающие ПДД — после «Мои брони» в порядке Знаки→Правила→Билеты→Штрафы
     (без перегруппировки). Носитель — StudentSidebar.vue (единый модуль,
     замечание 2026-11-16); страницы-носители дубликатов не содержат."""
     src = SIDEBAR.read_text(encoding="utf-8")
@@ -536,7 +537,7 @@ def test_pdd_snav_nine_items_order():
     buttons = re.findall(r'data-(?:tab|goto)="([^"]+)"', nav)
     assert buttons == [
         "Главная", "Мои заявки", "/instructor-choice", "Мои брони",
-        "Кошелек", "Знаки", "Правила", "Билеты", "Штрафы",
+        "Знаки", "Правила", "Билеты", "Штрафы",
     ], buttons
     # разметка .snav — ровно в одном месте (в модуле), дублей на страницах нет
     assert '<nav class="snav">' not in cabinet_html()

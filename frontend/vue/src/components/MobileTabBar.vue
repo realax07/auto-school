@@ -60,10 +60,7 @@
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M20 18v3H6.5"/></svg>
     <span>Обучение</span>
   </button>
-  <button type="button" class="mtab" :class="{ on: active === 'Кошелек' }" @click="openTab('Кошелек')">
-    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10h18M16 15h2"/></svg>
-    <span>Кошелек</span>
-  </button>
+  
   <button type="button" class="mtab" :class="{ on: active === 'Профиль' }" @click="openProfile">
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
     <span>Профиль</span>
@@ -135,7 +132,6 @@ export default {
       var name = props.activeTab;
       if (name === 'Мои заявки' || name === 'Мои брони') return 'Записи';
       if (name === 'Знаки' || name === 'Правила' || name === 'Билеты' || name === 'Штрафы') return 'Обучение';
-      if (name === 'Кошелек') return 'Кошелек';
       return 'Главная';
     }
     var active = computed(activeTabName);
@@ -146,7 +142,6 @@ export default {
       'Главная': '',
       'Мои заявки': '#/my-requests',
       'Мои брони': '#/my-bookings',
-      'Кошелек': '#/wallet',
       'Знаки': '#/pdd-signs',
       'Правила': '#/pdd-rules',
       'Билеты': '#/pdd-tickets',

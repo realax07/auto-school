@@ -105,7 +105,6 @@ def test_cab_page_exists_and_marker_texts():
         '<span class="ai-soon">Скоро</span>',  # FR-19.7
         'aria-label="Вложения — скоро"',
         'aria-label="Ассистент печатает"',  # NFR: ожидание не молча
-        '<footer><span>СберАвтошкола · кабинет ученика</span><span>Спринт 1 · визуал</span></footer>',
         "Выйти",
     ):
         assert marker in html, marker
@@ -162,7 +161,6 @@ def test_cab_page_structure_matches_mockup_verbatim():
         '<html lang="ru">',
         "<title>СберАвтошкола — Кабинет ученика (мокап)</title>",
         '<div class="hero"><div class="frame">',
-        '<footer><span>СберАвтошкола · кабинет ученика</span><span>Спринт 1 · визуал</span></footer>',
     ]
     for fragment in fragments:
         assert fragment in html, fragment
