@@ -84,8 +84,8 @@ def _compose_structural_ok() -> list:
 
 
 def test_compose_yaml_valid_and_services_exactly_app_nginx_ai_bridge():
-    """TC-ADD-004 (ред. 16.0; ред. 19.7) — compose YAML валиден;
-    services == {app, nginx, ai-bridge}.
+    """TC-ADD-004 (ред. 16.0; ред. 19.7; ред. 23) — compose YAML валиден;
+    services == {app, nginx, ai-bridge, pdd-game}.
 
     Requirement (дельта 16.0, ADDED): Compose-стек app + nginx (Scenario:
     В стеке ровно два сервиса и нет S3-хранилища). Трехсервисный стек
@@ -94,6 +94,9 @@ def test_compose_yaml_valid_and_services_exactly_app_nginx_ai_bridge():
     Ред. 19.7 (решение Заказчика 2026-11-21 «отдельным сервисом с
     конфигом»): добавлен ai-bridge — GLM-инференс «ГигаЧата» (внутренняя
     сеть, без ports, ключ в gitignored конфиге).
+    Ред. 23 (решение Заказчика 2026-11-27, реализация — Node-сервис
+    игры из репо realax07/pdd-game): добавлен pdd-game — 3D-тренажёр
+    ПДД (внутренняя сеть, без ports, nginx проксирует /game/).
     """
     doc = _parse_compose()
     if doc is not None:
@@ -103,13 +106,14 @@ def test_compose_yaml_valid_and_services_exactly_app_nginx_ai_bridge():
         services = set(_compose_structural_ok())
         volumes = set(re.findall(r"^  ([A-Za-z][A-Za-z0-9_-]*):(?:\s|$)",
                                  _top_level_block(COMPOSE, "volumes"), re.M))
-    assert services == {"app", "nginx", "ai-bridge"}, (
-        f"compose-стек обязан быть ровно {{app, nginx, ai-bridge}}, "
+    assert services == {"app", "nginx", "ai-bridge", "pdd-game"}, (
+        f"compose-стек обязан быть ровно {{app, nginx, ai-bridge, pdd-game}}, "
         f"есть: {sorted(services)}"
     )
-    # named volumes — только db/uploads (ai-bridge/content — bind-mounts)
-    assert volumes == {"db", "uploads"}, (
-        f"volumes обязан быть ровно {{db, uploads}}, есть: {sorted(volumes)}"
+    # named volumes — db/uploads (ai-bridge/content и pdd-game — bind-mounts)
+    assert volumes == {"db", "uploads", "pdd-game-data"}, (
+        f"volumes обязан быть ровно {{db, uploads, pdd-game-data}}, "
+        f"есть: {sorted(volumes)}"
     )
     # Сеть backend снята — одна сеть frontend
     networks = set(_top_level_block(COMPOSE, "networks").split())
