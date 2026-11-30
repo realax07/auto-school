@@ -90,8 +90,9 @@ class _QaFakeProvider:
         self.reply = reply
         self.calls = []
 
-    def generate(self, messages):
-        self.calls.append(list(messages))
+    def generate(self, messages, session_token: str = ""):
+        self.calls.append({"messages": list(messages),
+                           "session_token": session_token})
         if isinstance(self.reply, Exception):
             raise self.reply
         return self.reply
@@ -174,10 +175,12 @@ def test_tc_s19_002_chat_contract_message_to_reply(client, fake_provider):
     assert body["ok"] is True
     assert body["reply"] == FAKE_REPLY
 
-    # в провайдер ушло ровно новое сообщение (история была пуста)
-    assert fake_provider.calls == [
+    # в провайдер ушло ровно новое сообщение (история была пуста) + токен
+    # ученика (волна 22.3: прокидка для инструментальных вызовов)
+    assert [c["messages"] for c in fake_provider.calls] == [
         [{"role": "user", "text": "Как проехать круг?"}]
     ]
+    assert all(c["session_token"] for c in fake_provider.calls)
 
     rows = ai_rows()
     assert [(r["role"], r["text"]) for r in rows] == [

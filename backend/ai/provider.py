@@ -157,8 +157,9 @@ class HTTPBridgeProvider:
     def __init__(self, url: str) -> None:
         self._url = url
 
-    def generate(self, messages: list[dict]) -> str:
-        body = json.dumps({"query": build_query(messages)}).encode("utf-8")
+    def generate(self, messages: list[dict], session_token: str = "") -> str:
+        body = json.dumps({"query": build_query(messages),
+                           "session_token": session_token}).encode("utf-8")
         request = urllib.request.Request(
             self._url,
             data=body,
@@ -204,6 +205,7 @@ def active_provider():
     return _provider
 
 
-def generate_reply(messages: list[dict]) -> str:
-    """Единственная точка генерации для роутера: generate(messages) -> reply."""
-    return _provider.generate(messages)
+def generate_reply(messages: list[dict], session_token: str = "") -> object:
+    """Единственная точка генерации для роутера: v1/v2 → str; v3 мост →
+    {reply, widgets}. Возвращаем как есть (роутер нормализует)."""
+    return _provider.generate(messages, session_token)

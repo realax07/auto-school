@@ -49,6 +49,9 @@ WORKDIR /app
 COPY --from=builder /opt/venv /opt/venv
 COPY backend/ backend/
 COPY frontend/ frontend/
+# Волна 22.2 (add-giga-agent-tools): мост ai-bridge — носитель
+# tests/api/test_s22_ai_tools.py резолвит services/ai-bridge/app.py
+COPY services/ services/
 # Спринт 17 (change add-pdd-learning, задача 17.2.2): корпус контента ПДД
 # рядом с frontend/ — роут /pdd-assets читает content/pdd/images относительно
 # ROOT (тот же layout, что в репозитории; bare-metal без изменений). Образ
