@@ -134,8 +134,13 @@ TOOLS_SCHEMA = [
     {"type": "function", "function": {
         "name": "get_instructor_slots",
         "description": "Экземпляры слотов инструктора на неделю (дата "
-                       "приводится к понедельнику недели). Состояния: "
-                       "free/busy/pending.",
+                       "+ состояние free/pending/busy, неделя по любому "
+                       "дню приводится к понедельнику). ВСЕГДА вызывай "
+                       "этот инструмент для любых вопросов о расписании, "
+                       "свободном времени или занятости инструктора — "
+                       "интервалы availability из карточек каталога "
+                       "list_instructors расписанием НЕ являются и для "
+                       "ответов о слотах не используются.",
         "parameters": {"type": "object", "properties": {
             "instructor_id": {"type": "integer",
                               "description": "id инструктора"},
