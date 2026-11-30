@@ -1,7 +1,11 @@
 # chat-widgets Specification
 
 ## Purpose
-TBD - created by archiving change add-giga-agent-tools. Update Purpose after archive.
+
+Виджеты в ответах ГигаЧата: структурные карточки из инструментальных
+данных (инструкторы, слоты с кнопкой «Записаться», подтверждения, брони),
+детерминированная сборка на стороне сервиса; reply обязателен (MVP:
+виджеты живут в текущей сессии экрана).
 
 ## Requirements
 

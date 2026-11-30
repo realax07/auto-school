@@ -1,7 +1,12 @@
 # ai-tools Specification
 
 ## Purpose
-TBD - created by archiving change add-giga-agent-tools. Update Purpose after archive.
+
+Модуль ai-bridge — агентный сервис инференса «ГигаЧата»: агентный цикл GLM
+с инструментами к сервисам школы (каталог инструкторов, слоты, запись,
+брони), RAG-lite по канону content/pdd и widgets-сборка для чата. Ключ
+GLM изолирован (gitignored конфиг), исполнение инструментов — от имени
+ученика с его токеном.
 
 ## Requirements
 

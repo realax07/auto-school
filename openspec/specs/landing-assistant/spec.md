@@ -1,7 +1,11 @@
 # landing-assistant Specification
 
 ## Purpose
-TBD - created by archiving change add-roles-theme-landing. Update Purpose after archive.
+
+Интерактивный блок ГигаЧата на публичном лендинге: поле ввода активно;
+send незалогиненному открывает регистрацию с подсказкой (ai_prefill);
+залогиненному — чат «Главной» с предзаполнением; quick-сценарии
+кликабельны. Канон чата С19 (мокапы mobile-v2/web-v3).
 
 ## Requirements
 
