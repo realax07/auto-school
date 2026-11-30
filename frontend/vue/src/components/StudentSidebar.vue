@@ -52,6 +52,7 @@
     <button type="button" :class="{ on: isActive('Правила') }" data-tab="Правила" @click="go('Правила')"><span class="ico">☰</span>Правила</button>
     <button type="button" :class="{ on: isActive('Билеты') }" data-tab="Билеты" @click="go('Билеты')"><span class="ico">◉</span>Билеты</button>
     <button type="button" :class="{ on: isActive('Штрафы') }" data-tab="Штрафы" @click="go('Штрафы')"><span class="ico">⚠</span>Штрафы</button>
+    <button type="button" data-goto="/game/" @click="gotoExternal('/game/')"><span class="ico">▶</span>3D-тренажёр ПДД<span class="beta-badge">бета</span></button>
   </nav>
   <!-- Волна 21.4 (add-roles-theme-landing): переключатель тем — сегмент
        Тёмная/Светлая/Авто; data-theme на html (boot cabinet.html),
@@ -148,6 +149,12 @@ export default {
       if (page() !== '/instructor-choice') location.href = '/instructor-choice';
     }
 
+    // Волна 23 (add-pdd-game): внешняя страница 3D-тренажёра /game/
+    // (та же вкладка — sessionStorage сессии сохраняется).
+    function gotoExternal(path) {
+      if (page() !== path) location.href = path;
+    }
+
     // «Выйти» (FR-8): POST /api/auth/logout → очистка sessionStorage →
     // редирект на главную, к модалке входа (после любого ответа — design поток 3).
     function logout() {
@@ -182,6 +189,7 @@ export default {
       isActive: isActive,
       go: go,
       gotoChoice: gotoChoice,
+      gotoExternal: gotoExternal,
       logout: logout,
       theme: theme,
       setTheme: setTheme,

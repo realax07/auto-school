@@ -5,5 +5,6 @@
   "content_dir": "/app/content/pdd",
   "host": "0.0.0.0",
   "port": 8790,
-  "timeout_seconds": 28
+  "timeout_seconds": 28,
+  "backend_url": "https://127.0.0.1"
 }
