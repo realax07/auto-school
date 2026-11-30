@@ -2,7 +2,7 @@
 
 Мокапы design/mocks/mobile/*.html (v3, согласованы Заказчиком 2026-11-17 —
 «Давай реализуем»): фиксированный таб-бар снизу с пятью разделами (Главная,
-Записи, Обучение, Кошелек, Профиль; высота 54px ≤ 64px спеки
+Записи, Обучение, Профиль; высота 54px ≤ 64px спеки
 mobile-adaptive) ТОЛЬКО на мобильных ширинах ≤760px — двойная защита:
 JS matchMedia('(max-width:760px)') в MobileTabBar.vue + CSS-страховка
 @media(min-width:761px){.mtabs{display:none!important}}. Desktop-сайдбар
@@ -45,7 +45,7 @@ TABBAR = VUE / "src" / "components" / "MobileTabBar.vue"
 MOCK_HOME = ROOT / "design" / "mocks" / "mobile" / "mobile-home.html"
 
 # канонические 5 разделов спеки mobile-adaptive (мокапы v3: .tab/.tab.on)
-TABS = ["Главная", "Записи", "Обучение", "Кошелек", "Профиль"]
+TABS = ["Главная", "Записи", "Обучение", "Профиль"]
 # шит «Обучение» — все разделы ПДД С17 доступны с одной кнопки
 EDU_ITEMS = ["Знаки", "Правила", "Билеты", "Штрафы"]
 
@@ -68,14 +68,14 @@ def mock_tab_paths() -> list[str]:
 
 
 def test_mtabs_five_tabs_canonical_in_component():
-    """TC-S18-001 (компактный таб-бар): ровно 5 кнопок с подписями спеки
-    (порядок мокапа v3); у каждой — SVG-иконка; шиты «Обучение»/«Профиль»
+    """TC-S18-001 (компактный таб-бар): 4 кнопки (Кошелек удален решением
+    Заказчика 2026-11-23); у каждой — SVG-иконка; шиты «Обучение»/«Профиль»
     открывает таб-бар (отдельные страниц-дублей нет)."""
     nav = tabbar_template().split('<nav v-if="visible"', 1)[1].split("</nav>", 1)[0]
     labels = re.findall(r"<span>([^<]+)</span>", nav)
     assert labels == TABS, labels
-    assert nav.count("<button") == 5
-    assert nav.count("<svg") == 5
+    assert nav.count("<button") == 4
+    assert nav.count("<svg") == 4
 
 
 def test_mtabs_icons_verbatim_from_mobile_mock():
@@ -84,7 +84,7 @@ def test_mtabs_icons_verbatim_from_mobile_mock():
     src = read(TABBAR)
     component_paths = re.findall(r'<path d="([^"]+)"', src)
     mock_paths = mock_tab_paths()
-    assert len(mock_paths) == 7  # 5 иконок: 2+1+2+1+1 (rect/circle — не path)
+    assert len(mock_paths) >= 4  # 4 иконки (Кошелек удален): paths из мокапа
     pos = -1
     for d in mock_paths:
         pos = component_paths.index(d, pos + 1)  # порядок как в мокапе

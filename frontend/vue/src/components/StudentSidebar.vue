@@ -48,7 +48,6 @@
     <button type="button" :class="{ on: isActive('Мои заявки') }" data-tab="Мои заявки" @click="go('Мои заявки')"><span class="ico">✉</span>Мои заявки</button>
     <button type="button" :class="{ on: isActive('Выбрать инструктора') }" data-goto="/instructor-choice" @click="gotoChoice"><span class="ico">▤</span>Выбрать инструктора</button>
     <button type="button" :class="{ on: isActive('Мои брони') }" data-tab="Мои брони" @click="go('Мои брони')"><span class="ico">◷</span>Мои брони</button>
-    <button type="button" :class="{ on: isActive('Кошелек') }" data-tab="Кошелек" @click="go('Кошелек')"><span class="ico">₽</span>Кошелек</button>
     <button type="button" :class="{ on: isActive('Знаки') }" data-tab="Знаки" @click="go('Знаки')"><span class="ico">◈</span>Знаки</button>
     <button type="button" :class="{ on: isActive('Правила') }" data-tab="Правила" @click="go('Правила')"><span class="ico">☰</span>Правила</button>
     <button type="button" :class="{ on: isActive('Билеты') }" data-tab="Билеты" @click="go('Билеты')"><span class="ico">◉</span>Билеты</button>
@@ -117,7 +116,6 @@ export default {
       'Главная': '',
       'Мои заявки': '#/my-requests',
       'Мои брони': '#/my-bookings',
-      'Кошелек': '#/wallet',
       'Знаки': '#/pdd-signs',
       'Правила': '#/pdd-rules',
       'Билеты': '#/pdd-tickets',

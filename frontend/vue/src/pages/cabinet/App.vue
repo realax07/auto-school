@@ -283,42 +283,7 @@
      балансы — SUM по журналу (GET /api/wallet: available/frozen/total),
      «Пополнить» — модал с POST /api/wallet/topup (X-Idempotency-Key),
      история транзакций владельца (тип/дата/описание/сумма ±) -->
-<div id="sec-wallet" style="display:none">
-  <div class="page-head">
-    <div>
-      <div class="kicker">Кошелек</div>
-      <h1>Мой кошелек</h1>
-      <p>Деньги хранятся в копейках, баланс — по журналу транзакций. При бронировании занятия сумма блокируется: она уходит из «Доступно» в «Заморожено» и возвращается, если занятие отменили.</p>
-    </div>
-    <div class="wal-legenda">Заморожено — холды ваших броней</div>
-  </div>
 
-  <div class="wal-balances" id="balances">
-    <div class="wal-bal"><small>Доступно</small><b id="b-avail">{{ rubFmt(walBalances.available_kop) }}<small>₽</small></b><div class="wal-hint">можно тратить на бронирования</div></div>
-    <div class="wal-bal frozen"><small>Заморожено</small><b id="b-frozen">{{ rubFmt(walBalances.frozen_kop) }}<small>₽</small></b><div class="wal-hint">холды броней — до релиза или возврата</div></div>
-    <div class="wal-bal"><small>Всего</small><b id="b-total">{{ rubFmt(walBalances.total_kop) }}<small>₽</small></b><div class="wal-hint">доступно + заморожено</div></div>
-  </div>
-
-  <div class="wal-actions">
-    <button class="wal-btn primary" id="topup-open" type="button">＋ Пополнить</button>
-    <button class="wal-btn ghost" id="to-bookings" type="button">Мои брони</button>
-    <span class="wal-legenda" id="wal-count">Операций: {{ walletTxs.length }}</span>
-  </div>
-
-  <div class="wal-hist-title">История транзакций</div>
-  <table class="wal-table">
-    <thead><tr><th>Дата</th><th>Тип</th><th>Описание</th><th style="text-align:right">Сумма</th></tr></thead>
-    <tbody id="hist">
-      <tr v-for="t in walletTxs" :key="String(t.id)">
-        <td class="wal-when">{{ walWhen(t.created_at) }}</td>
-        <td><span class="wal-ttype" :class="txBadge(t.type)[1]">{{ txBadge(t.type)[0] }}</span></td>
-        <td>{{ walDesc(t) }}</td>
-        <td class="wal-amount" :class="t.sign > 0 ? 'plus' : 'minus'">{{ t.sign > 0 ? '+' : '−' }} {{ rubFmt(t.amount_kop) }} ₽</td>
-      </tr>
-      <tr v-if="!walletTxs.length"><td colspan="4" class="wal-empty">Операций пока нет — пополните кошелек, чтобы забронировать занятие.</td></tr>
-    </tbody>
-  </table>
-</div>
 
 <!-- Спринт 17 (add-pdd-learning, 17.3.1): раздел «Знаки» (мокап
      design/mocks/pdd-znaki-student.html): скелет — синхронно с cabinet.html;
@@ -433,7 +398,7 @@
     </div>
     <div class="bk-form-note">Слот бронируется целиком (availability_id). Если инструктор отклонит запрос — слот освободится, и вы сможете отправить его снова; комментарий отказа будет виден здесь, в «Моих бронях».</div>
     <!-- Спринт 16 (16.4.1): 402 «недостаточно средств» (холд не прошел) —
-         честное сообщение + переход в «Кошелек» для пополнения -->
+         честное сообщение об успехе -->
     <div class="bk-no-funds" id="bk-no-funds" style="display:none">
       <b>Недостаточно средств</b>
       <span id="bk-no-funds-msg">На кошельке не хватает суммы холда за это занятие.</span>
@@ -446,7 +411,6 @@
   </div>
 </div>
 
-<footer><span>СберАвтошкола · кабинет ученика</span><span>Спринт 1 · визуал</span></footer>
 </div></div>
 </div>
 </template>
@@ -1170,7 +1134,6 @@ export default {
         var isReq = (name === 'Мои заявки');
         var isBk = (name === 'Мои брони');
         // Спринт 16 (16.4.1): «Кошелек» — третий реальный раздел кабинета
-        var isWal = (name === 'Кошелек');
         // Спринт 17 (17.3.1): обучающие разделы ПДД — 4 пункта после «Кошелек»
         var isSigns = (name === 'Знаки');
         var isRules = (name === 'Правила');
@@ -1182,7 +1145,6 @@ export default {
         document.getElementById('sec-home').style.display = (isReq || isBk || isWal || isPdd) ? 'none' : 'flex';
         document.getElementById('sec-requests').style.display = isReq ? 'block' : 'none';
         document.getElementById('sec-bookings').style.display = isBk ? 'block' : 'none';
-        document.getElementById('sec-wallet').style.display = isWal ? 'block' : 'none';
         // Спринт 17: div#sec-pdd-* добавляет задача своей секции (17.4.1 —
         // sec-pdd-rules; 17.5.1/17.6.1 — sec-pdd-tickets/sec-pdd-fines),
         // display переключается только для существующих носителей

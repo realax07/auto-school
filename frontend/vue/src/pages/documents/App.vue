@@ -85,8 +85,6 @@
     </div>
   </div>
   <input type="file" id="doc-file" accept="image/jpeg,image/png" style="display:none">
-
-  <footer><span>СберАвтошкола · Мои документы</span><span>Документы проверяет администратор — статусы обновляются здесь</span></footer>
 </main>
 </div>
 <div class="toast" id="toast"></div>
