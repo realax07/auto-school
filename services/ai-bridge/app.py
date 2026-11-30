@@ -145,7 +145,11 @@ TOOLS_SCHEMA = [
             "instructor_id": {"type": "integer",
                               "description": "id инструктора"},
             "date": {"type": "string",
-                     "description": "любой день интересующей недели, YYYY-MM-DD"},
+                     "description": "опционален: любой день интересующей "
+                                    "недели, YYYY-MM-DD; БЕЗ параметра — "
+                                    "текущая неделя. Не задавай ученику "
+                                    "уточняющих вопросов о дате — вызывай "
+                                    "инструмент сразу"},
         }, "required": ["instructor_id"]}}},
     {"type": "function", "function": {
         "name": "create_booking",
