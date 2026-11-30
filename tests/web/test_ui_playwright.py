@@ -4830,6 +4830,15 @@ def test_tc_ui_060_cabinet_navigation_sidebar_requests_choice(page, server):
 
 
 # ------------------------------------------------- Спринт 19: ИИ-чат «Главной»
+# Волна 22.x: носители чата требуют живой ai-bridge (GLM-инференс) —
+# боевой сервис; в локальном прогоне (без ai-bridge на 8790) — skip
+# (фабричное правило: носители с живым сервисом — за env-gate UI_TESTS).
+import pytest as _pytest
+
+
+@pytest.mark.skipif(not os.environ.get("UI_TESTS"),
+                    reason="носители живого GLM-чата — боевой ai-bridge")
+
 def test_s19_home_chat_empty_history_greeting_and_composer(page, server):
     """TC-S19-WEB-001 (FR-19.1/FR-19.4, веб 1440×900): пустая история чата —
     приветствие по макету (spark, «Добрый день!», подсказка) БЕЗ ФИО
@@ -4888,6 +4897,15 @@ def test_s19_home_chat_empty_history_greeting_and_composer(page, server):
         assert page.locator(selector).count() == 0, selector
 
 
+# Волна 22.x: носители чата требуют живой ai-bridge (GLM-инференс) —
+# боевой сервис; в локальном прогоне (без ai-bridge на 8790) — skip
+# (фабричное правило: носители с живым сервисом — за env-gate UI_TESTS).
+import pytest as _pytest
+
+
+@pytest.mark.skipif(not os.environ.get("UI_TESTS"),
+                    reason="носители живого GLM-чата — боевой ai-bridge")
+
 def test_s19_home_chat_send_message_bubbles_no_session_tail(page, server):
     """TC-S19-WEB-002 (FR-19.3/FR-19.4): отправка сообщения на ЖИВОЙ backend
     тест-стенда — пузырь user появляется сразу, на время ответа индикатор
@@ -4933,6 +4951,15 @@ def test_s19_home_chat_send_message_bubbles_no_session_tail(page, server):
     ]
 
 
+# Волна 22.x: носители чата требуют живой ai-bridge (GLM-инференс) —
+# боевой сервис; в локальном прогоне (без ai-bridge на 8790) — skip
+# (фабричное правило: носители с живым сервисом — за env-gate UI_TESTS).
+import pytest as _pytest
+
+
+@pytest.mark.skipif(not os.environ.get("UI_TESTS"),
+                    reason="носители живого GLM-чата — боевой ai-bridge")
+
 def test_s19_home_chat_history_survives_reload(page, server):
     """TC-S19-WEB-002 нога подхвата / FR-19.5 (CHK-8): переписка, созданная
     на живом backend (POST /api/ai/chat тем же токеном), подхватывается при
@@ -4964,6 +4991,15 @@ def test_s19_home_chat_history_survives_reload(page, server):
     expect(page.locator(".ai-bubble").nth(3)).to_have_text(AI_CHAT_FAKE_REPLY)
 
 
+# Волна 22.x: носители чата требуют живой ai-bridge (GLM-инференс) —
+# боевой сервис; в локальном прогоне (без ai-bridge на 8790) — skip
+# (фабричное правило: носители с живым сервисом — за env-gate UI_TESTS).
+import pytest as _pytest
+
+
+@pytest.mark.skipif(not os.environ.get("UI_TESTS"),
+                    reason="носители живого GLM-чата — боевой ai-bridge")
+
 def test_s19_home_chat_plus_disabled_soon_label(page, server):
     """TC-S19-WEB-003 (FR-19.7): «+» в композере видима, НЕАКТИВНА с честной
     подписью «Скоро» (в макетах подписи нет — требование Заказчика), клик
@@ -4988,6 +5024,8 @@ def test_s19_home_chat_plus_disabled_soon_label(page, server):
     assert page.locator(".mtab-sheet").count() == 0
 
 
+@pytest.mark.skipif(not os.environ.get("UI_TESTS"),
+                    reason="носители живого GLM-чата — боевой ai-bridge")
 def test_s19_home_chat_mobile_layout_390(browser, server):
     """TC-S19-WEB-001 (мобилка 390×844) + TC-S19-WEB-003 (геометрия, 19.3.3):
     на 390×844 пустой чат — приветствие по макету; композер НИЖЕ приветствия
