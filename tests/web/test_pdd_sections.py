@@ -537,7 +537,7 @@ def test_pdd_snav_nine_items_order():
     buttons = re.findall(r'data-(?:tab|goto)="([^"]+)"', nav)
     assert buttons == [
         "Главная", "Мои заявки", "/instructor-choice", "Мои брони",
-        "Знаки", "Правила", "Билеты", "Штрафы",
+        "Знаки", "Правила", "Билеты", "Штрафы", "/game/",
     ], buttons
     # разметка .snav — ровно в одном месте (в модуле), дублей на страницах нет
     assert '<nav class="snav">' not in cabinet_html()
