@@ -1,7 +1,11 @@
 # theme Specification
 
 ## Purpose
-TBD - created by archiving change add-roles-theme-landing. Update Purpose after archive.
+
+Темы кабинета: тёмная (канон), светлая (MVP-инверсия — полноценная
+палитра следующая волна) и системная (prefers-color-scheme). Boot
+cabinet.html ставит data-theme до CSS; переключатель — сегмент в
+сайдбаре; выбор сохраняется в localStorage.
 
 ## Requirements
 
