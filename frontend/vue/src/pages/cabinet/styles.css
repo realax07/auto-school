@@ -635,9 +635,14 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
 .ai-msgs{flex:0 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:10px 2px 6px;scrollbar-width:thin}
 .ai-has-msgs .ai-msgs{flex:1 1 auto}
 .ai-msgs > :first-child{margin-top:auto} /* переписка прижата к композеру; вариант justify-content:flex-end режет скролл сверху */
-.ai-msg{display:flex;min-width:0;margin:0 0 8px}
-.ai-msg-user{justify-content:flex-end}
-.ai-msg-bot{justify-content:flex-start}
+/* Итер.2 (замечание Заказчика 2026-11-30 «шляпа»/«опусти чат пониже»):
+   переписка — колонка по центру (не во всю ширину), пузырь и виджеты
+   СТОЯКОМ друг под другом (было flex-row — виджеты уезжали вправо);
+   user-пузырь справа, bot — слева; свободное место остается над чатом. */
+.ai-msg{display:flex;flex-direction:column;min-width:0;margin:0 0 10px}
+.ai-msg-user{align-items:flex-end}
+.ai-msg-bot{align-items:flex-start}
+.ai-msgs-inner{width:100%;max-width:860px;margin:0 auto;padding:0 8px}
 .ai-bubble{min-width:0;max-width:82%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;text-align:left}
 .ai-msg-user .ai-bubble{background:rgba(85,237,156,.14);border:1px solid rgba(85,237,156,.32);color:#eaf7ef;border-top-right-radius:6px}
 .ai-msg-bot .ai-bubble{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#eef4f1;border-top-left-radius:6px}
@@ -698,21 +703,61 @@ html[data-theme="light"] video{filter:invert(1) hue-rotate(180deg)}
 .theme-seg{display:flex;gap:6px;margin:10px 14px 14px;border:1px solid rgba(128,128,128,.25);border-radius:12px;overflow:hidden}
 .theme-seg button{flex:1;padding:8px 6px;font-size:12px;font-weight:600;background:rgba(255,255,255,.04);border:0;color:#9aa39d;cursor:pointer}
 .theme-seg button.on{background:#3ddc84;color:#04120a;border-radius:0}
-/* Волна 22.4: виджеты инструментальных данных ГигаЧата */
-.ai-widgets{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+/* Волна 22.4: виджеты инструментальных данных ГигаЧата.
+   Итер.2 (замечание Заказчика 2026-11-30 «шляпа»): карточная сетка —
+   аватар-инициалы, рейтинг-звёзды (объект rating!), авто-чипы (объекты
+   car), группировка слотов по дням, статус-бейджи броней, markdown-
+   таблицы в пузырях. Виджет-блок — на всю ширину колонки ПОД пузырем. */
+.ai-widgets{display:flex;flex-direction:column;gap:10px;margin-top:8px;width:100%;max-width:640px}
 .ai-widget{border:1px solid rgba(73,236,154,.22);border-radius:16px;padding:12px 14px;background:rgba(10,26,20,.65);max-width:100%;overflow:hidden}
 .ai-widget-title{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#55ed9c;margin-bottom:8px}
-.ai-w-instructor{display:flex;flex-direction:column;gap:2px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
-.ai-w-instructor:last-child{border-bottom:0}
-.ai-w-instructor b{font-size:14px}
-.ai-w-meta{font-size:12px;color:#9aa39d}
-.ai-w-slot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)}
-.ai-w-slot:last-child{border-bottom:0}
-.ai-w-slot-date{font-size:13.5px;font-weight:600}
-.ai-w-slot-state{font-size:12px;color:#9aa39d}
-.ai-w-book{margin-left:auto;border:0;border-radius:12px;background:#3ddc84;color:#04120a;font-weight:700;font-size:13px;padding:9px 16px;cursor:pointer;min-height:44px}
+/* карточка (инструктор/бронь): аватар + основное + правый слот (кнопка/бейдж) */
+.ai-w-card{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ai-w-card:last-child{border-bottom:0;padding-bottom:2px}
+.ai-w-card+.ai-w-card{padding-top:10px}
+.ai-w-ava{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#0a130e;background:linear-gradient(135deg,#3ddc84,#7ee8a8)}
+.ai-w-card-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ai-w-name{font-size:14.5px;color:#f2f5f3}
+.ai-w-meta{font-size:12.5px;color:#9aa39d}
+/* авто-чипы: «Танк 300, 2026 · автомат» (объекты car, не [object Object]) */
+.ai-w-cars{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.ai-w-chip{font-size:11.5px;padding:3px 10px;border-radius:999px;background:rgba(85,237,156,.10);border:1px solid rgba(85,237,156,.22);color:#cfe9d8;white-space:nowrap}
+/* правый слот карточки: кнопка «Слоты» / статус-бейдж брони */
+.ai-w-ghost{flex:none;border:1px solid rgba(85,237,156,.35);background:transparent;color:#55ed9c;border-radius:12px;font-size:12.5px;font-weight:600;padding:8px 14px;min-height:38px;cursor:pointer}
+.ai-w-ghost:hover{background:rgba(85,237,156,.10)}
+.ai-w-badge{flex:none;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.ai-w-badge.st-new{background:rgba(255,193,7,.14);color:#ffd54d;border:1px solid rgba(255,193,7,.3)}
+.ai-w-badge.st-acc{background:rgba(61,220,132,.14);color:#3ddc84;border:1px solid rgba(61,220,132,.3)}
+.ai-w-badge.st-den{background:rgba(255,99,99,.13);color:#ff9c9c;border:1px solid rgba(255,99,99,.3)}
+.ai-w-badge.st-done{background:rgba(255,255,255,.06);color:#9aa39d;border:1px solid rgba(255,255,255,.15)}
+.ai-w-reject{font-size:12px;color:#ff9c9c;margin-top:2px}
+/* слоты: группировка по дням, время, состояние, кнопка записи */
+.ai-w-day{padding:6px 0 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+.ai-w-day:last-child{border-bottom:0}
+.ai-w-day-name{font-size:12.5px;font-weight:700;color:#cfe9d8;margin:4px 0 2px}
+.ai-w-slot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:5px 0}
+.ai-w-slot-time{font-size:13.5px;font-weight:600;color:#eef4f1;font-variant-numeric:tabular-nums}
+.ai-w-state{font-size:11.5px;padding:3px 9px;border-radius:999px}
+.ai-w-state.st-free{background:rgba(61,220,132,.14);color:#3ddc84;border:1px solid rgba(61,220,132,.3)}
+.ai-w-state.st-pending{background:rgba(255,193,7,.14);color:#ffd54d;border:1px solid rgba(255,193,7,.3)}
+.ai-w-state.st-busy{background:rgba(255,255,255,.06);color:#9aa39d;border:1px solid rgba(255,255,255,.15)}
+.ai-w-book{margin-left:auto;border:0;border-radius:12px;background:#3ddc84;color:#04120a;font-weight:700;font-size:13px;padding:9px 16px;cursor:pointer;min-height:38px}
 .ai-w-book:disabled{opacity:.6}
-.ai-w-book-err{font-size:12px;color:#ff9c9c;width:100%}
+.ai-w-slot-err{font-size:12px;color:#ff9c9c;width:100%}
+/* подтверждение записи (booking_created) */
+.ai-w-done{font-size:15px;font-weight:700;color:#3ddc84}
+.ai-w-done-sub{font-size:12.5px;color:#9aa39d;margin-top:4px;line-height:1.45}
+/* markdown в пузырях: таблицы инструмента — как таблицы, не сырые пайпы */
+.ai-bubble .ai-md-table{margin:6px 0;border-collapse:collapse;font-size:13px;white-space:normal}
+.ai-bubble .ai-md-table th{font-weight:700;color:#55ed9c;text-align:left;padding:3px 12px 3px 0;border-bottom:1px solid rgba(85,237,156,.25)}
+.ai-bubble .ai-md-table td{padding:3px 12px 3px 0;border-bottom:1px solid rgba(255,255,255,.07);color:#eef4f1}
+.ai-bubble .ai-md-table tr:last-child td{border-bottom:0}
+.ai-bubble p{margin:0 0 6px}
+.ai-bubble p:last-child{margin-bottom:0}
+.ai-bubble ul{margin:2px 0 6px;padding-left:18px}
+.ai-bubble strong{color:#fff;font-weight:700}
+/* v-html: переносы делает разметка, pre-wrap двойнил бы отступы */
+.ai-bubble{white-space:normal}
 /* Волна 23 (add-pdd-game): пункт 3D-тренажёра ПДД — бета-бейдж */
 [data-tab-testid="beta"]{}
 .snav button[data-goto="/game/"] .beta-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;background:rgba(61,220,132,.16);color:#3ddc84;border:1px solid rgba(61,220,132,.35);vertical-align:1px}
