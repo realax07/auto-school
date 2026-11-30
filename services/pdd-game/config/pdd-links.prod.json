@@ -1,0 +1,8 @@
+{
+  "templates": {
+    "rule": "/cabinet#/pdd-rules?rule={number}",
+    "sign": "/cabinet#/pdd-signs?sign={number}",
+    "marking": "/cabinet#/pdd-rules?marking={number}"
+  },
+  "overrides": {}
+}

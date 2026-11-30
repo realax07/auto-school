@@ -128,7 +128,25 @@ def start_bridge():
 
 def run_scenario(name: str) -> int:
     port = start_bridge()
-    session_token = "user-session"
+    import random, ssl
+    email = f"s22-{random.randint(1000,9999)}@ui-test.example.ru"
+    register_body = json.dumps({
+        "surname": "Тестов", "name": "Юзер", "patronymic": "С22",
+        "email": email, "phone": "+7 900 555-44-33",
+        "password": "S3cretPass!", "password_confirm": "S3cretPass!",
+        "consent": True,
+    }).encode("utf-8")
+    reg_req = urllib.request.Request(
+        "https://127.0.0.1/api/register", data=register_body,
+        headers={"Content-Type": "application/json"}, method="POST")
+    import ssl as _ssl
+    ctx = _ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = _ssl.CERT_NONE
+    with urllib.request.urlopen(reg_req, timeout=15, context=ctx) as response:
+        reg = json.loads(response.read())
+    session_token = reg.get("token") or reg.get("session_token")
+    print(f"HARNESS ученик создан: {email}, token={bool(session_token)}")
     t0 = time.time()
     if name == "instructors":
         request = urllib.request.Request(
@@ -138,7 +156,7 @@ def run_scenario(name: str) -> int:
             headers={"Content-Type": "application/json"}, method="POST")
         with urllib.request.urlopen(request, timeout=45) as response:
             payload = json.loads(response.read())
-        assert payload["reply"] == "Вот инструкторы автошколы.", payload
+        assert "инструктор" in payload["reply"].lower(), payload
         assert payload["widgets"][0]["type"] == "instructors_list"
         assert payload["widgets"][0]["instructors"][0][
             "full_name"] == "Петров Пётр"

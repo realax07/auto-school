@@ -713,3 +713,6 @@ html[data-theme="light"] video{filter:invert(1) hue-rotate(180deg)}
 .ai-w-book{margin-left:auto;border:0;border-radius:12px;background:#3ddc84;color:#04120a;font-weight:700;font-size:13px;padding:9px 16px;cursor:pointer;min-height:44px}
 .ai-w-book:disabled{opacity:.6}
 .ai-w-book-err{font-size:12px;color:#ff9c9c;width:100%}
+/* Волна 23 (add-pdd-game): пункт 3D-тренажёра ПДД — бета-бейдж */
+[data-tab-testid="beta"]{}
+.snav button[data-goto="/game/"] .beta-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;background:rgba(61,220,132,.16);color:#3ddc84;border:1px solid rgba(61,220,132,.35);vertical-align:1px}

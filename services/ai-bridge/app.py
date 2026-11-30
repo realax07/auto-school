@@ -38,7 +38,8 @@ GLM_BASE_URL = str(_CFG.get("base_url", "https://api.z.ai/api/paas/v4"))
 GLM_TIMEOUT_SECONDS = float(_CFG.get("timeout_seconds", "28"))
 _BACKEND_URL = str(_CFG.get("backend_url",
                             os.environ.get("AI_BACKEND_URL",
-                                           "http://127.0.0.1:8390")))
+                                           "https://127.0.0.1")))
+print("HARNESS backend_url:", _BACKEND_URL, file=sys.stderr)
 _BIND_HOST = str(_CFG.get("host", "0.0.0.0"))
 _BIND_PORT = int(_CFG.get("port", "8790"))
 CONTENT_DIR = str(_CFG.get("content_dir", "/app/content/pdd"))
