@@ -222,9 +222,12 @@ def _execute_tool(name: str, args: dict, token: str) -> object:
             return {"error": f"неизвестный инструмент {name}"}
         if status != 200:
             ok_flag = data.get("ok") if isinstance(data, dict) else None
-            return {"error": f"бэкенд ответил {status}",
-                    "detail": (data.get("error") if isinstance(data, dict)
-                               and data.get("error") else None) or None}
+            detail = (data.get("error") if isinstance(data, dict)
+                      and data.get("error") else "") or ""
+            # Причину бэкенда — модели (403 «нет принятой пары» → честный
+            # ответ «подайте заявку», а не «сервис недоступен»)
+            return {"error": (f"бэкенд ответил {status}"
+                              + (f": {detail}" if detail else ""))}
         return data
     except (OSError, ValueError, TypeError) as exc:
         print("HARNESS tool EXC:", type(exc).__name__, str(exc)[:120],
