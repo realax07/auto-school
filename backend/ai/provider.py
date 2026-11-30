@@ -157,7 +157,7 @@ class HTTPBridgeProvider:
     def __init__(self, url: str) -> None:
         self._url = url
 
-    def generate(self, messages: list[dict], session_token: str = "") -> str:
+    def generate(self, messages: list[dict], session_token: str = "") -> object:
         body = json.dumps({"query": build_query(messages),
                            "session_token": session_token}).encode("utf-8")
         request = urllib.request.Request(
@@ -180,6 +180,10 @@ class HTTPBridgeProvider:
         reply = str(payload.get("reply", "")).strip()
         if not reply:
             raise ProviderError
+        # Волна 22.3: мост возвращает {reply, widgets} — прокидываем целиком
+        widgets = payload.get("widgets") or []
+        if widgets:
+            return {"reply": reply, "widgets": widgets}
         return reply
 
 
