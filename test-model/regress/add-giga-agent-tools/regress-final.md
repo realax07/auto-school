@@ -1,16 +1,16 @@
 # Regress add-giga-agent-tools — regress-final.md
 
 - change: add-giga-agent-tools
-- date: 2026-11-29T23:56:33+00:00
-- commit: 02a9d74f68c20a7f6753561cbe17f73391a1c407
+- date: 2026-11-30T00:34:01+00:00
+- commit: 27129edf2a282a6f5857230dde7ca871c2685a42
 - worktree: /home/hermes-bot/auto-school
-- verdict: FAIL
+- verdict: PASS
 - tier: domain (эшелон 1: доменный regress)
-- duration: 804.2s
+- duration: 721.6s
 - diff source: git diff main...HEAD
 - domain map: project map test-model/regress-domains.json задана, правил нет — применен дефолт
-- changed files: 23
-- changed files: 23
+- changed files: 26
+- changed files: 26
   - Dockerfile
   - PLAN.md
   - backend/ai/provider.py
@@ -29,65 +29,34 @@
   - services/ai-bridge/s22_harness.py
   - test-model/approved/add-giga-agent-tools/review-001-cases.md
   - test-model/impact/add-giga-agent-tools.md
+  - test-model/regress/add-giga-agent-tools/regress-final.md
+  - test-model/regress/add-roles-theme-landing/regress-final.md
   - test-model/reviews/add-giga-agent-tools/review-001-cases.md
   - tests/api/test_s19_ai_bridge_glm.py
   - tests/api/test_s19_ai_chat.py
   - tests/api/test_s22_ai_tools.py
   - tests/unit/test_s19_ai_chat.py
+  - tests/web/test_ui_playwright.py
 - suites: tests
-- pytest exit code: 1
+- pytest exit code: 0
 
 ## Хвост лога (до 50 строк)
 
 ```
-            # клики до композера доходят (не перехватываются таб-баром):
-            # реальная отправка с мобилки проходит до ответа ассистента
-            page.fill("#ai-input", "Кто главный на круге?")
-            page.locator("#ai-send").click()
->           expect(page.locator(".ai-msg-user .ai-bubble")).to_have_text(
-                "Кто главный на круге?")
-E               AssertionError: Locator expected to have text 'Кто главный на круге?'
-E               Actual value: None
-E               Error: element(s) not found 
-E               Call log:
-E                 - Expect "to_have_text" locator(".ai-msg-user .ai-bubble") with timeout 5000ms
-E                 - waiting for locator(".ai-msg-user .ai-bubble")
-E               
-E               Aria snapshot:
-E               - emphasis: Сбер
-E               - text: Автошкола
-E               - button "Профиль": СО
-E               - navigation "Мобильная навигация":
-E                 - button "Главная":
-E                   - img
-E                   - text: Главная
-E                 - button "Записи":
-E                   - img
-E                   - text: Записи
-E                 - button "Обучение":
-E                   - img
-E                   - text: Обучение
-E                 - button "Кошелек":
-E                   - img
-E                   - text: Кошелек
-E                 - button "Профиль":
-E                   - img
-E                   - text: Профиль
-E               - img
-E               - text: Добрый день! Спроси что угодно про обучение, экзамен или ПДД — помогу подготовиться
-E               - textbox "Спроси что угодно про обучение, экзамен или ПДД...": Кто главный на круге?
-E               - text: Не получилось отправить сообщение. Попробуйте еще раз чуть позже.
-E               - button "Вложения — скоро" [disabled]:
-E                 - img
-E               - text: Скоро
-E               - button "Отправить":
-E                 - img
-E               - contentinfo: СберАвтошкола · кабинет ученика Спринт 1 · визуал
+........................................................................ [ 11%]
+........................................................................ [ 22%]
+........................................................................ [ 33%]
+........................................................................ [ 45%]
+........................................................................ [ 56%]
+........................................................................ [ 67%]
+........................................................................ [ 78%]
+........................................................................ [ 90%]
+...............................sssss..........................           [100%]
+=============================== warnings summary ===============================
+tests/api/test_s9_backend.py::test_tc_s9be_007_parallel_exchanges_exactly_one_200
+  /home/hermes-bot/.hermes/installs/bc3c7f3f7c048e26/environments/4b83f5f31e1241558bbf5d735879fde0/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py:2274: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'target' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+    warnings.warn(
 
-tests/web/test_ui_playwright.py:5036: AssertionError
-=========================== short test summary info ============================
-FAILED tests/web/test_ui_playwright.py::test_s19_home_chat_send_message_bubbles_no_session_tail
-FAILED tests/web/test_ui_playwright.py::test_s19_home_chat_history_survives_reload
-FAILED tests/web/test_ui_playwright.py::test_s19_home_chat_mobile_layout_390
-3 failed, 635 passed in 801.82s (0:13:21)
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+633 passed, 5 skipped, 1 warning in 719.24s (0:11:59)
 ```
