@@ -5,8 +5,10 @@
    стили мокапа не изменялись, новые правила только добавлены в конце). */
 
 *{box-sizing:border-box}html,body{margin:0;min-width:320px;background:#020b13;color:#f7fbfa;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;color:inherit;cursor:pointer}
-.hero{position:relative;min-height:100svh;overflow:hidden;background:radial-gradient(1100px 600px at 80% 10%,rgba(20,90,60,.4),transparent 55%),radial-gradient(800px 500px at 10% 90%,rgba(12,60,80,.35),transparent 55%),#020b13}
-.frame{position:relative;z-index:1;max-width:1300px;margin:auto;padding:26px 24px 40px}
+html,body{height:100%;overflow:hidden}
+body{margin:0;min-width:320px;background:#020b13;color:#f7fbfa;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;color:inherit;cursor:pointer}
+.hero{position:relative;height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(1100px 600px at 80% 10%,rgba(20,90,60,.4),transparent 55%),radial-gradient(800px 500px at 10% 90%,rgba(12,60,80,.35),transparent 55%),#020b13}
+.frame{position:relative;z-index:1;max-width:1300px;margin:auto;width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:26px 24px 40px;scrollbar-width:thin}
 header{display:flex;justify-content:flex-end;align-items:center;height:45px;margin-bottom:8px}
 .brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:650;letter-spacing:-1.2px}.brand em{font-style:normal;color:#55ed9c}
 .check{width:36px;height:36px;display:grid;place-items:center;border:4px solid #49ec9a;border-radius:50%;color:#58efa3;font-size:24px;font-weight:500;transform:rotate(-8deg)}
@@ -47,7 +49,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
    .side-brand/.snav/.side-user, вкл. мобильный @media) переехали в общий
    модуль src/components/StudentSidebar.vue (scoped-стили, CSS вне
    JS-бюджета NFR-26) — здесь осталась только сетка страницы. */
-.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100svh}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
 .hero{min-height:auto}
 /* раздел «Мои заявки» (перенесен из my-requests.html; классы 1в1)
    Замечание Заказчика №2 (2026-11-16): верхний отступ контента правой
@@ -200,7 +202,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
 .bk-car-info small{display:block;font-size:11px;color:#8fa0aa;margin-top:4px;line-height:1.5}
 .bk-car-info .car-badge{margin-top:9px}
 @media(max-width:850px){.req-top{flex-wrap:wrap}.status{margin-left:57px;order:3}}
-@media(max-width:760px){.app{grid-template-columns:1fr}}
+@media(max-width:760px){.app{grid-template-columns:1fr;height:100vh;height:100dvh}} 
 @media(max-width:560px){.filters{overflow-x:auto}.act{flex:1}}
 
 /* Спринт 16 (add-wallet-economy, 16.4.1): раздел «Кошелек» (мокап
@@ -432,7 +434,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
      логотипа сайдбара ~25px — С17/С18-бриф, «на всех ширинах»). */
 @media(max-width:760px){
   aside.side{display:none}
-  .frame{padding:84px 16px 88px} /* 84 = fixed top-bar 58px + отступ логотипа 26px */
+  .frame{padding:calc(58px + env(safe-area-inset-top,0px)) 16px calc(54px + env(safe-area-inset-bottom,0px))} /* fixed top-bar 58px + safe-area-top; низ — таб-бар 54px + safe-area-bottom */
   footer{padding-bottom:6px}
 }
 
@@ -622,7 +624,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
    виден), композер прижат к низу контентной области (в макете 48/16px —
    отступ до низа вьюпорта, здесь — до футера). */
 
-#sec-home{display:flex;flex-direction:column;height:calc(100svh - 142px);min-height:420px}
+#sec-home{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
 .ai-greet{flex:0 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:24px;padding:0 48px;min-height:0}
 .ai-empty .ai-greet{flex:1 1 auto} /* пустой чат: приветствие по центру всего остатка */
 .ai-spark{width:76px;height:76px;flex:none}
@@ -632,8 +634,8 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
    — min-width:0 (flex-переполнение), текст — перенос по словам
    (overflow-wrap:anywhere); ellipsis — на однострочной строке ошибки
    у поля (.ai-error): обрезка текста сообщения теряла бы содержимое */
-.ai-msgs{flex:0 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;padding:10px 2px 6px;scrollbar-width:thin}
-.ai-has-msgs .ai-msgs{flex:1 1 auto}
+.ai-msgs{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:10px 2px 6px;scrollbar-width:thin}
+
 .ai-msgs > :first-child{margin-top:auto} /* переписка прижата к композеру; вариант justify-content:flex-end режет скролл сверху */
 /* Итер.2 (замечание Заказчика 2026-11-30 «шляпа»/«опусти чат пониже»):
    переписка — колонка по центру (не во всю ширину), пузырь и виджеты
@@ -653,7 +655,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
 .ai-typing i:nth-child(3){animation-delay:.4s}
 @keyframes ai-blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
 /* композер прижат к низу (web: 760px по центру — дословно макет) */
-.ai-composer{flex:none;width:760px;max-width:calc(100% - 96px);margin:0 auto;padding:0 24px 16px}
+.ai-composer{flex:none;width:760px;max-width:calc(100% - 96px);margin:0 auto;padding:0 24px calc(16px + env(safe-area-inset-bottom,0px))}
 .ai-input-box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:32px;padding:22px 14px 14px 26px;display:flex;flex-direction:column;gap:18px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
 .ai-input{width:100%;background:transparent;border:0;outline:none;color:#f2f5f3;font-family:inherit;font-size:17px;line-height:1.4;min-height:26px;padding:0}
 .ai-input::placeholder{color:#8f9a93}
@@ -674,12 +676,12 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
    «Добрый день!» 30px, композер во всю ширину (минус 20px, как в макете),
    над таб-баром 54px (без перекрытия — футер/резерв .frame ниже) --- */
 @media(max-width:760px){
-  #sec-home{height:calc(100svh - 269px);min-height:360px} /* 84 шапка+паддинг · 40 margin футера · 57 футер (2 строки) · 88 резерв таб-бара — по измерению 390x844 */
+  #sec-home{height:100%;min-height:0} /* высоту задает каркас: fixed top-bar 58px + safe-area-top в паддинге .frame, таб-бар 54px + safe-area-bottom — на паддинге .frame и композера */
   .ai-greet{gap:20px;padding:0 32px}
   .ai-spark{width:64px;height:64px}
   .ai-hello{font-size:30px;letter-spacing:-.3px}
   .ai-hello-sub{font-size:15px;max-width:280px}
-  .ai-composer{width:auto;max-width:none;margin:0 -16px;padding:0 20px 12px} /* -16 гасит паддинг .frame: 20px до края, как в макете */
+  .ai-composer{width:auto;max-width:none;margin:0 -16px;padding:0 20px calc(12px + env(safe-area-inset-bottom,0px))} /* -16 гасит паддинг .frame; safe-area снизу */
   .ai-input-box{border-radius:28px;padding:18px 10px 12px 20px;gap:14px;box-shadow:none}
   .ai-input{font-size:16px;min-height:24px}
   .ai-plus{width:44px;height:44px}
