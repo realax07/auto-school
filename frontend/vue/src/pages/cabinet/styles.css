@@ -779,3 +779,22 @@ html,body{height:100%;overflow:hidden}
   .frame{padding:calc(58px + env(safe-area-inset-top,0px)) 16px calc(54px + env(safe-area-inset-bottom,0px))} /* fixed top-bar 58px + safe-area-top; низ — таб-бар 54px + safe-area-bottom */
 }
 #sec-home{height:100%;min-height:0;overflow:hidden}
+
+/* BUG-075 (замечание Заказчика 2026-12-01: «при скролле чата должен
+   слегка срабатывать скролл общей страницы, чтобы на мобильном браузере
+   уменьшался интерфейс браузера»): на ≤760px скролл-модель меняется —
+   скроллит ДОКУМЕНТ (body), а не .frame/.ai-msgs: сжатие адресной строки
+   мобильного браузера работает только на документном скролле. Чат
+   растёт с контентом (height:auto), композер прилипает sticky над
+   таб-баром. Десктоп (>760px) — внутренний скролл app-shell (блок
+   BUG-074 выше) без изменений. Дословные строки мокапа не тронуты. */
+@media(max-width:760px){
+  html,body{height:auto;overflow:visible} /* документ скроллится — браузер жмет UI */
+  .app{height:auto;min-height:100dvh;overflow:visible}
+  .app .hero{height:auto;min-height:100dvh;flex:none;display:block;overflow:visible}
+  .frame{height:auto;flex:none;overflow:visible;scrollbar-width:auto}
+  #sec-home{height:auto;min-height:calc(100svh - 190px);overflow:visible} /* чат = первый экран и растёт */
+  .ai-msgs{flex:none;overflow:visible;max-height:none}
+  .ai-has-msgs .ai-msgs{flex:none}
+  .ai-composer{position:sticky;bottom:calc(54px + env(safe-area-inset-bottom,0px));z-index:30;background:#020b13;border-top:1px solid rgba(255,255,255,.06)}
+}
