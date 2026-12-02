@@ -575,10 +575,18 @@ export default {
 
     function aiScrollBottom() {
       nextTick(function () {
+        // Две скролл-модели (BUG-075): десктоп — внутренний скролл #ai-msgs;
+        // мобайл ≤760px — документ (overflow:visible), вниз ведёт window.
         var box = document.getElementById('ai-msgs');
         if (box) box.scrollTop = box.scrollHeight;
+        window.scrollTo(0, document.documentElement.scrollHeight);
+        aiScrollBottomTimer = setTimeout(function () {
+          if (box) box.scrollTop = box.scrollHeight;
+          window.scrollTo(0, document.documentElement.scrollHeight);
+        }, 350); // доводка после рендера виджетов (высота страницы меняется)
       });
     }
+    var aiScrollBottomTimer = null;
 
     // Подхват истории при открытии/входе (FR-19.5): GET за последние 14 дней
     // (глубина — серверная, клиентской глубине не доверяем). Есть история →
