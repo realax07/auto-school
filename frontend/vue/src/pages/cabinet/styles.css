@@ -5,10 +5,9 @@
    стили мокапа не изменялись, новые правила только добавлены в конце). */
 
 *{box-sizing:border-box}html,body{margin:0;min-width:320px;background:#020b13;color:#f7fbfa;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;color:inherit;cursor:pointer}
-html,body{height:100%;overflow:hidden}
-body{margin:0;min-width:320px;background:#020b13;color:#f7fbfa;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;color:inherit;cursor:pointer}
-.hero{position:relative;height:100vh;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(1100px 600px at 80% 10%,rgba(20,90,60,.4),transparent 55%),radial-gradient(800px 500px at 10% 90%,rgba(12,60,80,.35),transparent 55%),#020b13}
-.frame{position:relative;z-index:1;max-width:1300px;margin:auto;width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:26px 24px 40px;scrollbar-width:thin}
+*{box-sizing:border-box}html,body{margin:0;min-width:320px;background:#020b13;color:#f7fbfa;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;color:inherit;cursor:pointer}
+.hero{position:relative;min-height:100svh;overflow:hidden;background:radial-gradient(1100px 600px at 80% 10%,rgba(20,90,60,.4),transparent 55%),radial-gradient(800px 500px at 10% 90%,rgba(12,60,80,.35),transparent 55%),#020b13}
+.frame{position:relative;z-index:1;max-width:1300px;margin:auto;padding:26px 24px 40px}
 header{display:flex;justify-content:flex-end;align-items:center;height:45px;margin-bottom:8px}
 .brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:650;letter-spacing:-1.2px}.brand em{font-style:normal;color:#55ed9c}
 .check{width:36px;height:36px;display:grid;place-items:center;border:4px solid #49ec9a;border-radius:50%;color:#58efa3;font-size:24px;font-weight:500;transform:rotate(-8deg)}
@@ -49,7 +48,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
    .side-brand/.snav/.side-user, вкл. мобильный @media) переехали в общий
    модуль src/components/StudentSidebar.vue (scoped-стили, CSS вне
    JS-бюджета NFR-26) — здесь осталась только сетка страницы. */
-.app{display:grid;grid-template-columns:236px minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100svh}
 .hero{min-height:auto}
 /* раздел «Мои заявки» (перенесен из my-requests.html; классы 1в1)
    Замечание Заказчика №2 (2026-11-16): верхний отступ контента правой
@@ -202,7 +201,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
 .bk-car-info small{display:block;font-size:11px;color:#8fa0aa;margin-top:4px;line-height:1.5}
 .bk-car-info .car-badge{margin-top:9px}
 @media(max-width:850px){.req-top{flex-wrap:wrap}.status{margin-left:57px;order:3}}
-@media(max-width:760px){.app{grid-template-columns:1fr;height:100vh;height:100dvh}} 
+@media(max-width:760px){.app{grid-template-columns:1fr}}
 @media(max-width:560px){.filters{overflow-x:auto}.act{flex:1}}
 
 /* Спринт 16 (add-wallet-economy, 16.4.1): раздел «Кошелек» (мокап
@@ -434,7 +433,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
      логотипа сайдбара ~25px — С17/С18-бриф, «на всех ширинах»). */
 @media(max-width:760px){
   aside.side{display:none}
-  .frame{padding:calc(58px + env(safe-area-inset-top,0px)) 16px calc(54px + env(safe-area-inset-bottom,0px))} /* fixed top-bar 58px + safe-area-top; низ — таб-бар 54px + safe-area-bottom */
+  .frame{padding:84px 16px 88px} /* 84 = fixed top-bar 58px + отступ логотипа 26px */
   footer{padding-bottom:6px}
 }
 
@@ -624,7 +623,7 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
    виден), композер прижат к низу контентной области (в макете 48/16px —
    отступ до низа вьюпорта, здесь — до футера). */
 
-#sec-home{display:flex;flex-direction:column;height:100%;min-height:0;overflow:hidden}
+#sec-home{display:flex;flex-direction:column;height:calc(100svh - 142px);min-height:420px}
 .ai-greet{flex:0 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:24px;padding:0 48px;min-height:0}
 .ai-empty .ai-greet{flex:1 1 auto} /* пустой чат: приветствие по центру всего остатка */
 .ai-spark{width:76px;height:76px;flex:none}
@@ -763,3 +762,20 @@ html[data-theme="light"] video{filter:invert(1) hue-rotate(180deg)}
 /* Волна 23 (add-pdd-game): пункт 3D-тренажёра ПДД — бета-бейдж */
 [data-tab-testid="beta"]{}
 .snav button[data-goto="/game/"] .beta-badge{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;background:rgba(61,220,132,.16);color:#3ddc84;border:1px solid rgba(61,220,132,.35);vertical-align:1px}
+
+/* BUG-074 (замечание Заказчика 2026-11-30 «опусти чат пониже, а то
+   свободное пространство есть»; перенос каркаса соседнего сеанса —
+   коммит 7405614): app-shell — переопределения ПОВЕРХ дословных строк
+   мокапа выше (design-guard: строки мокапа не изменяются, новые правила
+   только в конце). html/body — фиксированный вьюпорт без скролла
+   страницы; .hero/.app — 100dvh; .frame — единственная скроллящаяся
+   область контента; мобильный паддинг — под fixed таб-бар + safe-area. */
+html,body{height:100%;overflow:hidden}
+.hero{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column}
+.app{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+.app .hero{min-height:0;flex:1 1 auto}
+.frame{width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+@media(max-width:760px){
+  .frame{padding:calc(58px + env(safe-area-inset-top,0px)) 16px calc(54px + env(safe-area-inset-bottom,0px))} /* fixed top-bar 58px + safe-area-top; низ — таб-бар 54px + safe-area-bottom */
+}
+#sec-home{height:100%;min-height:0;overflow:hidden}
