@@ -799,6 +799,7 @@ html,body{height:100%;overflow:hidden}
   .app .hero{height:auto;min-height:0;flex:none;display:block;overflow:visible}
   .frame{height:auto;flex:none;overflow:visible;scrollbar-width:auto}
   #sec-home{height:auto;min-height:0;overflow:visible} /* высота = контенту; переписка растягивает страницу */
+  /* итер.5-верификация: vh/dvh/svh на мобиле отсутствуют — проверено computed-прогоном */
   .ai-msgs{flex:none;overflow:visible;max-height:none}
   .ai-has-msgs .ai-msgs{flex:none}
   .ai-composer{position:sticky;bottom:calc(54px + env(safe-area-inset-bottom,0px));z-index:30;background:#020b13;border-top:1px solid rgba(255,255,255,.06)}
