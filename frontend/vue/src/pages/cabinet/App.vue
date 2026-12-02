@@ -1365,9 +1365,9 @@ export default {
       // /api/student/bookings; «Повторить» после отклонения (ОВ-5) — повторный
       // POST по слоту, найденному в текущем графике. Bootstrap-привязки ниже;
       // данные/отрисовка — функции setup-области (выше).
-      document.getElementById('bk-prev').addEventListener('click', function () { bkNavWeek(-7); });
-      document.getElementById('bk-next').addEventListener('click', function () { bkNavWeek(7); });
-      document.getElementById('bk-this').addEventListener('click', function () {
+      bind('bk-prev', 'click', function () { bkNavWeek(-7); });
+      bind('bk-next', 'click', function () { bkNavWeek(7); });
+      bind('bk-this', 'click', function () {
         bkMonday = bkMondayOf(nowMoscow());
         bkRenderNav();
         bkInstances = [];
@@ -1377,7 +1377,7 @@ export default {
       document.querySelectorAll('[data-close-book]').forEach(function (b) {
         b.addEventListener('click', closeBookModal);
       });
-      document.getElementById('m-book').addEventListener('click', function (e) {
+      bind('m-book', 'click', function (e) {
         if (e.target === this) closeBookModal();
       });
       document.addEventListener('keydown', function (e) {
@@ -1388,7 +1388,7 @@ export default {
           closeDispute();
         }
       });
-      document.getElementById('bk-send').addEventListener('click', function () {
+      bind('bk-send', 'click', function () {
         if (!bkPicked) return;
         var btn = this, inst = bkPicked;
         btn.disabled = true;
@@ -1422,17 +1422,26 @@ export default {
           loadSlotsAndBookings();
         });
       });
-      document.getElementById('bk-go-choice').addEventListener('click', function () {
+      bind('bk-go-choice', 'click', function () {
         location.href = '/instructor-choice';
       });
 
       // =====================================================================
       // Спринт 16 (add-wallet-economy, 16.4.1): bootstrap-привязки кошелька
       // (данные/функции — setup-область: loadWallet/sendTopup/sendDispute).
-      document.getElementById('topup-open').addEventListener('click', openTopupModal);
-      document.getElementById('to-bookings').addEventListener('click', function () { navTo('Мои брони'); });
-      document.getElementById('m-close').addEventListener('click', closeTopupModal);
-      document.getElementById('m-backdrop').addEventListener('click', function (e) {
+      // BUG-077 (prod 2026-12-01): topup-open/to-bookings — кнопки УДАЛЕННОГО
+      // Кошелька; привязки остались → TypeError на монтировании падал ВЕСЬ
+      // кабинет (0 секций, «прод лежит»). bind() — getElementById с guard:
+      // отсутствующий элемент не роняет монтирование (DIAG в консоль).
+      function bind(id, ev, fn) {
+        var el = document.getElementById(id);
+        if (!el) { console.warn('DIAG BUG-077: элемент отсутствует:', id); return; }
+        el.addEventListener(ev, fn);
+      }
+      bind('topup-open', 'click', openTopupModal); // удалено вместе с Кошельком
+      bind('to-bookings', 'click', function () { navTo('Мои брони'); }); // удалено
+      bind('m-close', 'click', closeTopupModal);
+      bind('m-backdrop', 'click', function (e) {
         if (e.target === this) closeTopupModal();
       });
       document.querySelectorAll('#m-backdrop .wal-presets button').forEach(function (b) {
@@ -1442,19 +1451,19 @@ export default {
           document.getElementById('m-amount').value = b.dataset.r;
         });
       });
-      document.getElementById('m-confirm').addEventListener('click', function () {
+      bind('m-confirm', 'click', function () {
         sendTopup(this);
       });
-      document.getElementById('wal-dispute-comment').addEventListener('input', function () {
+      bind('wal-dispute-comment', 'input', function () {
         document.getElementById('wal-dispute-go').disabled = !this.value.trim();
       });
-      document.getElementById('wal-dispute-go').addEventListener('click', sendDispute);
-      document.getElementById('wal-dispute-cancel').addEventListener('click', closeDispute);
-      document.getElementById('m-dispute').addEventListener('click', function (e) {
+      bind('wal-dispute-go', 'click', sendDispute);
+      bind('wal-dispute-cancel', 'click', closeDispute);
+      bind('m-dispute', 'click', function (e) {
         if (e.target === this) closeDispute();
       });
       // 402 «недостаточно средств» → переход в раздел «Кошелек» (пополнение)
-      document.getElementById('bk-go-wallet').addEventListener('click', function () {
+      bind('bk-go-wallet', 'click', function () {
         closeBookModal();
         navTo('Кошелек');
       });

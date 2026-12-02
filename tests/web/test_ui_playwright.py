@@ -6020,3 +6020,22 @@ def test_tc_s21_010_quick_logged_in_redirects_to_chat(page, server):
     page.locator(".quick [data-scenario]").first.click()
     page.wait_for_url("**/cabinet**")
     assert "/cabinet" in page.url
+
+
+# BUG-077 (2026-12-01): носитель монтирования кабинета — регресс на класс
+# «удалили UI-элемент, привязка осталась» → TypeError в onMounted ронял
+# ВЕСЬ app (0 секций, «прод лежит»; isWal-семейство). Кабинет монтируется
+# ЦЕЛИКОМ: 0 JS-ошибок на загрузке, чат/заявки/брони в DOM.
+@pytest.mark.skipif(not os.environ.get("UI_TESTS"),
+                    reason="носитель монтирования — боевой app")
+def test_bug077_cabinet_mounts_without_js_errors(page, server):
+    token = _student_token(server)
+    _seed_session(page, "session_token", token)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(f"{server}/cabinet")
+    page.wait_for_timeout(1500)
+    assert page.locator("#ai-msgs").count() == 1, "чат не смонтирован"
+    assert page.locator("#sec-requests").count() == 1, "секция заявок не в DOM"
+    assert page.locator("#sec-bookings").count() == 1, "секция броней не в DOM"
+    assert not errors, f"JS-ошибки на монтировании: {errors[:3]}"
