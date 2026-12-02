@@ -790,15 +790,15 @@ html,body{height:100%;overflow:hidden}
    BUG-074 выше) без изменений. Дословные строки мокапа не тронуты. */
 @media(max-width:760px){
   html,body{height:auto;overflow:visible} /* документ скроллится — браузер жмет UI */
-  /* Итер.4 (правило 3 Gemini-разбора Заказчика 2026-12-01): динамические
-     единицы — секция чата живёт в dvh-вьюпорте и корректно реагирует на
-     скрытие/появление панели URL (svh «замораживал» высоту — панель
-     не поднимала контент). Полноразмерные dvh-минимумы безопасны: они
-     НЕ ограничивают глубину скролла (min-height, контент растёт вниз). */
-  .app{height:auto;min-height:100dvh;overflow:visible}
-  .app .hero{height:auto;min-height:100dvh;flex:none;display:block;overflow:visible}
+  /* Итер.5 (модель Avito/Apple ДОСЛОВНО — отзыв Заказчика «не работает»
+     на итер.2/4): на мобиле НОЛЬ viewport-высот — ни vh/dvh/svh.
+     Высота страницы = высоте контента (тело в обычном потоке).
+     Любой полный-вьюпорт минимум на Android Chrome гасит сжатие бара.
+     Композер sticky, таб-бар fixed, остальное — документный поток. */
+  .app{height:auto;min-height:0;overflow:visible}
+  .app .hero{height:auto;min-height:0;flex:none;display:block;overflow:visible}
   .frame{height:auto;flex:none;overflow:visible;scrollbar-width:auto}
-  #sec-home{height:auto;min-height:calc(100dvh - 190px);overflow:visible} /* чат = первый экран (dvh), растёт с контентом */
+  #sec-home{height:auto;min-height:0;overflow:visible} /* высота = контенту; переписка растягивает страницу */
   .ai-msgs{flex:none;overflow:visible;max-height:none}
   .ai-has-msgs .ai-msgs{flex:none}
   .ai-composer{position:sticky;bottom:calc(54px + env(safe-area-inset-bottom,0px));z-index:30;background:#020b13;border-top:1px solid rgba(255,255,255,.06)}

@@ -2,15 +2,15 @@
   "author_delegation": "hermes:20261102_073213_809545c6",
   "change": "BUG-075",
   "diff_base": null,
-  "diff_digest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "diff_digest": "c626d0a82fe5345b07ca796921348b2a4db9acc265a314e0cecff01a3dbb1be7",
   "project": "auto-school",
   "review_path": "/home/hermes-bot/auto-school/code-reviews/BUG-075/review-BUG-075-001.md",
-  "reviewed_commit_sha": "53959fe96ae5653e8d7a9c8a03f6dd508ec409df",
+  "reviewed_commit_sha": "7d36c8123edc90d55029be079fb8185c168ab981",
   "reviewer_delegation": "pm:root-2026-12-01",
   "schema_version": "review-provenance/1",
   "task_ids": [
     "BUG-075"
   ],
-  "timestamp": "2026-12-02T15:21:40+00:00",
+  "timestamp": "2026-12-02T17:21:14+00:00",
   "verdict": "approve"
 }
