@@ -790,8 +790,12 @@ html,body{height:100%;overflow:hidden}
    BUG-074 выше) без изменений. Дословные строки мокапа не тронуты. */
 @media(max-width:760px){
   html,body{height:auto;overflow:visible} /* документ скроллится — браузер жмет UI */
-  .app{height:auto;min-height:100dvh;overflow:visible}
-  .app .hero{height:auto;min-height:100dvh;flex:none;display:block;overflow:visible}
+  /* dvh на полноразмерных контейнерах НЕ используем (ловушка iOS): при
+     сворачивании бара вьюпорт dvh растёт → контейнер растёт → контента
+     «не хватает» и бар откатывается. svh — стабильный вьюпорт, бар
+     сворачивается свободно (модель Avito: контент в потоке, без dvh). */
+  .app{height:auto;min-height:100svh;overflow:visible}
+  .app .hero{height:auto;min-height:100svh;flex:none;display:block;overflow:visible}
   .frame{height:auto;flex:none;overflow:visible;scrollbar-width:auto}
   #sec-home{height:auto;min-height:calc(100svh - 190px);overflow:visible} /* чат = первый экран и растёт */
   .ai-msgs{flex:none;overflow:visible;max-height:none}
