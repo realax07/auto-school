@@ -790,6 +790,8 @@ html,body{height:100%;overflow:hidden}
    BUG-074 выше) без изменений. Дословные строки мокапа не тронуты. */
 @media(max-width:760px){
   html,body{height:auto;overflow:visible} /* документ скроллится — браузер жмет UI */
+  /* скролл-запас: страница всегда чуть длиннее вьюпорта (как у Avito) */
+  .frame::after{content:"";display:block;height:56px}
   /* dvh на полноразмерных контейнерах НЕ используем (ловушка iOS): при
      сворачивании бара вьюпорт dvh растёт → контейнер растёт → контента
      «не хватает» и бар откатывается. svh — стабильный вьюпорт, бар
@@ -797,7 +799,10 @@ html,body{height:100%;overflow:hidden}
   .app{height:auto;min-height:100svh;overflow:visible}
   .app .hero{height:auto;min-height:100svh;flex:none;display:block;overflow:visible}
   .frame{height:auto;flex:none;overflow:visible;scrollbar-width:auto}
-  #sec-home{height:auto;min-height:calc(100svh - 190px);overflow:visible} /* чат = первый экран и растёт */
+  /* итер.3 (BUG-075, модель Avito): у страницы ВСЕГДА есть запас прокрутки —
+     иначе (каркас ровно во вьюпорт) бару Chrome физически не за что уехать.
+     Свайп по чату → страница уезжает на ~140px → UI браузера сворачивается. */
+  #sec-home{height:auto;min-height:calc(100svh - 60px);overflow:visible}
   .ai-msgs{flex:none;overflow:visible;max-height:none}
   .ai-has-msgs .ai-msgs{flex:none}
   .ai-composer{position:sticky;bottom:calc(54px + env(safe-area-inset-bottom,0px));z-index:30;background:#020b13;border-top:1px solid rgba(255,255,255,.06)}
