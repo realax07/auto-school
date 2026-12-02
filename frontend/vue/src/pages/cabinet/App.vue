@@ -73,44 +73,66 @@
   <div class="ai-hello-sub">Спроси что угодно про обучение, экзамен или ПДД — помогу подготовиться</div>
 </div>
 <div class="ai-msgs" id="ai-msgs">
+  <div class="ai-msgs-inner">
   <div class="ai-msg" v-for="(m, i) in aiMessages" :key="i" :class="m.role === 'user' ? 'ai-msg-user' : 'ai-msg-bot'">
-    <div class="ai-bubble">{{ m.text }}</div>
-    <!-- Волна 22.4: рендерер виджетов (инструментальные данные ГигаЧата) -->
+    <div class="ai-bubble" v-html="mdHtml(m.text)"></div>
+    <!-- Волна 22.4: рендерер виджетов (инструментальные данные ГигаЧата).
+         Итер.2 (замечание Заказчика 2026-11-30 «шляпа»): карточки под
+         пузырем (не сбоку), рейтинг-звёзды из объекта rating, авто-чипы
+         carText() (было [object Object]), слоты группировкой по дням с
+         бейджами состояний, брони со статус-бейджами и авто, жалобы
+         отказа. Хелперы re-use из раздела заявок: initialsOf/carText. -->
     <div v-if="m.widgets && m.widgets.length" class="ai-widgets">
-      <div v-for="(w, wi) in m.widgets" :key="i + '-' + wi" class="ai-widget">
+      <div v-for="(w, wi) in m.widgets" :key="i + '-' + wi" class="ai-widget" :class="'ai-widget-' + w.type">
         <template v-if="w.type === 'instructors_list'">
           <div class="ai-widget-title">Инструкторы</div>
-          <div class="ai-w-instructor" v-for="ins in w.instructors" :key="'ins' + ins.id">
-            <b>{{ ins.full_name }}</b>
-            <span class="ai-w-meta">стаж {{ ins.experience_years }} л. · рейтинг {{ ins.rating || '—' }}</span>
-            <span class="ai-w-meta" v-if="ins.cars && ins.cars.length">{{ ins.cars.join(', ') }}</span>
+          <div class="ai-w-card" v-for="ins in w.instructors" :key="'ins' + ins.id">
+            <div class="ai-w-ava" aria-hidden="true">{{ initialsOf(ins.full_name || '') }}</div>
+            <div class="ai-w-card-main">
+              <b class="ai-w-name">{{ ins.full_name }}</b>
+              <span class="ai-w-meta">{{ expLabel(ins.experience_years) }} · {{ ratingLabel(ins.rating) }}</span>
+              <div class="ai-w-cars" v-if="ins.cars && ins.cars.length">
+                <span class="ai-w-chip" v-for="(c, ci) in ins.cars" :key="'car' + ins.id + '-' + ci">{{ carText(c) }}</span>
+              </div>
+            </div>
+            <button class="ai-w-ghost" type="button" @click="aiAsk('Какое расписание у ' + ins.full_name + '?')">Слоты</button>
           </div>
         </template>
         <template v-else-if="w.type === 'slots_list'">
-          <div class="ai-widget-title">Свободные слоты недели</div>
-          <div class="ai-w-slot" v-for="sl in w.instances" :key="'sl' + sl.availability_id + sl.date + sl.start_time">
-            <span class="ai-w-slot-date">{{ sl.date }} · {{ sl.start_time }}–{{ sl.end_time }}</span>
-            <span class="ai-w-slot-state">{{ sl.state === 'free' ? 'свободно' : sl.state === 'pending' ? 'ваш запрос' : 'занято' }}</span>
-            <button class="ai-w-book" v-if="sl.state === 'free'" :disabled="sl._busy" @click="aiBookSlot(sl)">
-              {{ sl._booked ? '✓ Записан(а)' : 'Записаться' }}
-            </button>
-            <span class="ai-w-book-err" v-if="sl._err">{{ sl._err }}</span>
+          <div class="ai-widget-title">Слоты недели<span v-if="w.week && w.week.monday"> · {{ weekLabel(w.week) }}</span></div>
+          <div class="ai-w-day" v-for="d in groupSlots(w.instances)" :key="'day' + d.date">
+            <div class="ai-w-day-name">{{ dayLabel(d.date) }}</div>
+            <div class="ai-w-slot" v-for="sl in d.items" :key="'sl' + sl.availability_id + sl.start_time">
+              <span class="ai-w-slot-time">{{ hm(sl.start_time) }}–{{ hm(sl.end_time) }}</span>
+              <span class="ai-w-state" :class="'st-' + sl.state">{{ stateLabel(sl.state) }}</span>
+              <button class="ai-w-book" v-if="sl.state === 'free'" :disabled="sl._busy || sl._booked" @click="aiBookSlot(sl)">
+                {{ sl._booked ? '✓ Записан(а)' : 'Записаться' }}
+              </button>
+              <span class="ai-w-slot-err" v-if="sl._err">{{ sl._err }}</span>
+            </div>
           </div>
         </template>
         <template v-else-if="w.type === 'booking_created'">
-          <div class="ai-widget-title">✓ Запись создана</div>
+          <div class="ai-w-done">✓ Запись создана</div>
+          <div class="ai-w-done-sub">Запрос ушёл инструктору — статус увидите в «Мои брони». Отменить или перенести можно там же.</div>
         </template>
         <template v-else-if="w.type === 'bookings_list'">
-          <div class="ai-widget-title">Мои записи</div>
-          <div class="ai-w-instructor" v-for="b in w.bookings" :key="'bk' + (b.id || b.date)">
-            <b>{{ b.lesson_date || b.date || '—' }}</b>
-            <span class="ai-w-meta">{{ b.status || '' }} {{ b.instructor_name || '' }}</span>
+          <div class="ai-widget-title">Мои брони</div>
+          <div class="ai-w-card" v-for="(b, bi) in w.bookings" :key="'bk' + (b.id || bi)">
+            <div class="ai-w-card-main">
+              <b class="ai-w-name">{{ b.instructor_full_name || 'Инструктор' }}</b>
+              <span class="ai-w-meta">{{ dayLabel(b.lesson_date) }} · {{ hm(b.start_time) }}–{{ hm(b.end_time) }}</span>
+              <div class="ai-w-cars" v-if="b.car"><span class="ai-w-chip">{{ carText(b.car) }}</span></div>
+              <div class="ai-w-reject" v-if="b.status === 'rejected' && b.reject_comment">Причина: {{ b.reject_comment }}</div>
+            </div>
+            <span class="ai-w-badge" :class="bkBadge(b.status)[1]">{{ bkBadge(b.status)[0] }}</span>
           </div>
         </template>
       </div>
     </div>
   </div>
   <div class="ai-typing" id="ai-typing" v-if="aiBusy" aria-label="Ассистент печатает"><i></i><i></i><i></i></div>
+  </div>
 </div>
 <div class="ai-composer" id="ai-composer">
   <div class="ai-input-box">
@@ -583,6 +605,98 @@ export default {
       });
     }
 
+    // Хелперы рендера виджетов (итер.2 — замечание Заказчика 2026-11-30).
+    // mdHtml: escape → markdown (таблицы |…|, **жирный**, списки) → безопасный
+    // HTML (v-html); сырые пайпы таблиц модели больше не видны как текст.
+    function escHtml(s){return String(s==null?'':s).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]})}
+    function mdInline(s){return escHtml(s).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')}
+    function mdHtml(text){
+      var lines=String(text==null?'':text).split('\n'), out=[], i=0;
+      while(i<lines.length){
+        var ln=lines[i];
+        if(/^\s*\|.*\|\s*$/.test(ln)){
+          var rows=[];
+          while(i<lines.length && /^\s*\|.*\|\s*$/.test(lines[i])){
+            var cells=lines[i].trim().replace(/^\|/,'').replace(/\|$/,'').split('|');
+            if(!cells.every(function(c){return /^\s*:?-{2,}:?\s*$/.test(c)}))
+              rows.push(cells.map(function(c){return c.trim()}));
+            i++;
+          }
+          if(rows.length){
+            var t='<table class="ai-md-table">';
+            for(var r=0;r<rows.length;r++){
+              t+='<tr>';
+              for(var c=0;c<rows[r].length;c++) t+=(r===0?'<th>':'<td>')+mdInline(rows[r][c]||'')+(r===0?'</th>':'</td>');
+              t+='</tr>';
+            }
+            out.push(t+'</table>');
+          }
+        } else if(/^\s*[-*]\s+/.test(ln)){
+          var items=[];
+          while(i<lines.length && /^\s*[-*]\s+/.test(lines[i])){
+            items.push('<li>'+mdInline(lines[i].replace(/^\s*[-*]\s+/,''))+'</li>'); i++;
+          }
+          out.push('<ul>'+items.join('')+'</ul>');
+        } else if(ln.trim()===''){ i++; }
+        else { out.push('<p>'+mdInline(ln)+'</p>'); i++; }
+      }
+      return out.join('');
+    }
+    // «стаж 0 л.» → по-человечески: 0 — «без стажа», иначе годы с плюралями
+    function expLabel(n){
+      n=Number(n)||0;
+      if(n<=0)return 'без стажа';
+      var mod10=n%10, mod100=n%100;
+      var word=(mod10===1&&mod100!==11)?'год':(mod10>=2&&mod10<=4&&(mod100<10||mod100>=20))?'года':'лет';
+      return 'стаж '+n+' '+word;
+    }
+    function plural(n,one,few,many){
+      var mod10=n%10, mod100=n%100;
+      return (mod10===1&&mod100!==11)?one:(mod10>=2&&mod10<=4&&(mod100<10||mod100>=20))?few:many;
+    }
+    // rating из бэкенда — ОБЪЕКТ {has_reviews, average, count}; было [object Object]
+    function ratingLabel(r){
+      if(!r||!r.has_reviews)return 'нет отзывов';
+      var cnt=Number(r.count)||0;
+      return '★ '+(Number(r.average)||0).toFixed(1)+' ('+cnt+' '+plural(cnt,'отзыв','отзыва','отзывов')+')';
+    }
+    var WD=['пн','вт','ср','чт','пт','сб','вс'];
+    function dayLabel(iso){
+      if(!iso)return '—';
+      var d=new Date(String(iso)+'T00:00:00');
+      if(isNaN(d))return String(iso);
+      var now=new Date(); now.setHours(0,0,0,0);
+      if(d.getTime()===now.getTime())return 'сегодня';
+      var tm=new Date(now); tm.setDate(tm.getDate()+1);
+      if(d.getTime()===tm.getTime())return 'завтра';
+      return WD[(d.getDay()+6)%7]+', '+String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0');
+    }
+    function hm(t){return String(t==null?'':t).slice(0,5)}
+    function weekLabel(w){
+      if(!w||!w.monday||!w.sunday)return '';
+      var a=new Date(w.monday+'T00:00:00'), b=new Date(w.sunday+'T00:00:00');
+      return String(a.getDate()).padStart(2,'0')+'.'+String(a.getMonth()+1).padStart(2,'0')+'–'+String(b.getDate()).padStart(2,'0')+'.'+String(b.getMonth()+1).padStart(2,'0');
+    }
+    function groupSlots(instances){
+      var days=[], by={};
+      (instances||[]).forEach(function(sl){
+        if(!by[sl.date]){by[sl.date]=[];days.push({date:sl.date,items:by[sl.date]})}
+        by[sl.date].push(sl);
+      });
+      return days;
+    }
+    function stateLabel(s){return s==='free'?'свободно':s==='pending'?'ваш запрос':'занято'}
+    // статусы броней бэкенда → [текст, css-бейдж] (жёлтый/зелёный/красный/серый)
+    function bkBadge(s){
+      return {new:['На подтверждении','st-new'],confirmed:['Подтверждена','st-acc'],
+              rejected:['Отклонена','st-den'],cancelled:['Отменена','st-den'],
+              completed:['Завершена','st-done'],done:['Завершена','st-done']}[s]||['?','st-new'];
+    }
+    // кнопка «Слоты» на карточке инструктора: подставить вопрос и отправить
+    function aiAsk(q){
+      if(aiBusy.value)return;
+      aiDraft.value=q; aiSend();
+    }
     function aiLoadHistory() {
       aiApi('/api/ai/chat/history').then(function (res) {
         if (handleAuthFail(res)) return;
@@ -1368,6 +1482,11 @@ export default {
       curTab: curTab, navTo: navTo, onMe: onMe,
       // Спринт 19 (add-ai-chat-home): ИИ-чат «Главной»
       aiMessages: aiMessages, aiDraft: aiDraft, aiBusy: aiBusy, aiError: aiError, aiSend: aiSend,
+      // Волна 22.4/итер.2: виджеты — рендер-хелперы + запись на слот
+      aiBookSlot: aiBookSlot, aiAsk: aiAsk, mdHtml: mdHtml,
+      expLabel: expLabel, ratingLabel: ratingLabel, dayLabel: dayLabel,
+      hm: hm, weekLabel: weekLabel, groupSlots: groupSlots,
+      stateLabel: stateLabel, bkBadge: bkBadge,
     };
   },
 };
