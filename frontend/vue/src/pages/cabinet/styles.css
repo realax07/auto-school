@@ -790,14 +790,15 @@ html,body{height:100%;overflow:hidden}
    BUG-074 выше) без изменений. Дословные строки мокапа не тронуты. */
 @media(max-width:760px){
   html,body{height:auto;overflow:visible} /* документ скроллится — браузер жмет UI */
-  /* dvh на полноразмерных контейнерах НЕ используем (ловушка iOS): при
-     сворачивании бара вьюпорт dvh растёт → контейнер растёт → контента
-     «не хватает» и бар откатывается. svh — стабильный вьюпорт, бар
-     сворачивается свободно (модель Avito: контент в потоке, без dvh). */
-  .app{height:auto;min-height:100svh;overflow:visible}
-  .app .hero{height:auto;min-height:100svh;flex:none;display:block;overflow:visible}
+  /* Итер.4 (правило 3 Gemini-разбора Заказчика 2026-12-01): динамические
+     единицы — секция чата живёт в dvh-вьюпорте и корректно реагирует на
+     скрытие/появление панели URL (svh «замораживал» высоту — панель
+     не поднимала контент). Полноразмерные dvh-минимумы безопасны: они
+     НЕ ограничивают глубину скролла (min-height, контент растёт вниз). */
+  .app{height:auto;min-height:100dvh;overflow:visible}
+  .app .hero{height:auto;min-height:100dvh;flex:none;display:block;overflow:visible}
   .frame{height:auto;flex:none;overflow:visible;scrollbar-width:auto}
-  #sec-home{height:auto;min-height:calc(100svh - 190px);overflow:visible} /* чат = первый экран и растёт */
+  #sec-home{height:auto;min-height:calc(100dvh - 190px);overflow:visible} /* чат = первый экран (dvh), растёт с контентом */
   .ai-msgs{flex:none;overflow:visible;max-height:none}
   .ai-has-msgs .ai-msgs{flex:none}
   .ai-composer{position:sticky;bottom:calc(54px + env(safe-area-inset-bottom,0px));z-index:30;background:#020b13;border-top:1px solid rgba(255,255,255,.06)}
