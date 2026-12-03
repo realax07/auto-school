@@ -550,6 +550,7 @@ export default {
     } catch (e) {}
     var aiBusy = ref(false);    // отправка блокируется на время ответа (FR-19.3)
     var aiError = ref('');      // человеческий текст ошибки у поля
+    var mobileChat = window.matchMedia('(max-width:760px)');
 
     function aiApi(path, method, payload) {
       var opts = {
@@ -576,7 +577,9 @@ export default {
     function aiScrollBottom() {
       nextTick(function () {
         var box = document.getElementById('ai-msgs');
-        if (box) box.scrollTop = box.scrollHeight;
+        if (!box || !box.getClientRects().length) return;
+        var scroller = mobileChat.matches ? document.scrollingElement : box;
+        scroller.scrollTop = scroller.scrollHeight;
       });
     }
 
@@ -718,6 +721,8 @@ export default {
       aiScrollBottom();
       var at = aiMessages.value.length - 1;
       aiApi('/api/ai/chat', 'POST', { message: text }).then(function (res) {
+        var scroller = mobileChat.matches && document.scrollingElement;
+        var followReply = !scroller || scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop <= 24;
         aiBusy.value = false;
         if (handleAuthFail(res)) { aiMessages.value.splice(at, 1); return; }
         if (res.status === 200 && res.data && res.data.ok) {
@@ -725,7 +730,7 @@ export default {
           var msg = { role: 'assistant', text: res.data.reply,
                       widgets: res.data.widgets || [] };
           aiMessages.value.push(msg);
-          aiScrollBottom();
+          if (followReply) aiScrollBottom();
         } else {
           // Ошибка/таймаут: пузырь пользователя убираем — сервер обмен НЕ
           // сохранял (история только из состоявшихся обменов); текст
@@ -1242,6 +1247,7 @@ export default {
     // Замечание Заказчика 2026-11-16: navTo — ВЫШЕ onMounted (setup-область):
     // шаблон вызывает его напрямую как обработчик @tab StudentSidebar.
     function navTo(name) {
+        var wasHome = curTab.value === 'Главная';
         // Замечание Заказчика 2026-11-16: активный пункт сайдбара — props
         // curTab компонента StudentSidebar (подсветка — :class в компоненте)
         curTab.value = name;
@@ -1262,7 +1268,8 @@ export default {
         var isPdd = isSigns || isRules || isTickets || isFines;
         // Спринт 19 (19.3.1): «Главная» — flex-колонка чата (лейаут #sec-home
         // в styles.css): приветствие по центру, композер прижат к низу
-        document.getElementById('sec-home').style.display = (isReq || isBk || isWal || isPdd) ? 'none' : 'flex';
+        var showHome = !isReq && !isBk && !isWal && !isPdd;
+        document.getElementById('sec-home').style.display = showHome ? 'flex' : 'none';
         document.getElementById('sec-requests').style.display = isReq ? 'block' : 'none';
         document.getElementById('sec-bookings').style.display = isBk ? 'block' : 'none';
         // Спринт 17: div#sec-pdd-* добавляет задача своей секции (17.4.1 —
@@ -1301,7 +1308,8 @@ export default {
         if (isBk) loadBookingsSection();
         if (isWal) loadWallet();
         // Спринт 19 (19.3.2): возврат на «Главную» — подхват истории чата
-        if (!isReq && !isBk && !isWal && !isPdd) aiLoadHistory();
+        if (showHome) aiLoadHistory();
+        else if (wasHome && mobileChat.matches) window.scrollTo(0, 0);
         // Спринт 17 (NFR-26): чанк секции грузится при ПЕРВОМ открытии
         if (isSigns) pddSignsVisited.value = true;
         if (isRules) pddRulesVisited.value = true;
