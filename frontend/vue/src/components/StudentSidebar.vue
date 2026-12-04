@@ -210,6 +210,13 @@ export default {
 /* 1:1 из src/pages/cabinet/styles.css (канон кабинета; строки мокапа в
    page-CSS носителей не трогаются — design-guard test_cabinet_page). */
 .side{position:sticky;top:0;height:100svh;padding:25px 17px;border-right:1px solid rgba(234,255,249,.12);background:rgba(4,16,24,.72);display:flex;flex-direction:column;gap:26px;overflow:hidden}
+/* BUG-078 (web): переключатель тем — стили В КОМПОНЕНТЕ (перенос из
+   page-level cabinet/styles.css): сайдбар рендерится на всех MPA-входах
+   (в т.ч. instructor-choice, где cabinet/styles.css не подключается),
+   иначе кнопки оставались «голыми» системными (белые блоки). */
+.theme-seg{display:flex;gap:6px;margin:10px 14px 14px;border:1px solid rgba(128,128,128,.25);border-radius:12px;overflow:hidden}
+.theme-seg button{flex:1;padding:8px 6px;font-size:12px;font-weight:600;background:rgba(255,255,255,.04);border:0;color:#9aa39d;cursor:pointer}
+.theme-seg button.on{background:#3ddc84;color:#04120a;border-radius:0}
 .side-brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;letter-spacing:-.04em;padding:0 8px}
 .side-brand em{font-style:normal;color:#55ed9c}
 .side-brand small{display:block;font-size:9px;color:#7d939a;letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
