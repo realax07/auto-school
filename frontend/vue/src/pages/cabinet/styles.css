@@ -791,8 +791,12 @@ html,body{height:100%;overflow:hidden}
 @media(max-width:760px){
   html,body{height:auto;overflow:visible}
   /* Фильтр на body привязывает fixed-панели к прокручиваемому документу. */
-  html[data-theme="light"]{filter:var(--cabinet-light-filter)}
-  html[data-theme="light"] body{filter:none}
+  /* BUG-078: root-фильтр (html) на Chrome Android рендерит слои выборочно —
+     контент оставался тёмным, кнопки инвертировались («поехавшая» тема-сег).
+     Фильтр — на .hero (обычный контейнер): инверсия контента целиком,
+     body/html чистые → документный скролл и сжатие бара работают.
+     Fixed-элементы (MobileTabBar) вне .hero — не задеты. */
+  .hero{filter:var(--cabinet-light-filter)}
   .app{height:auto;min-height:100svh;overflow:visible}
   .app .hero{height:auto;min-height:100svh;flex:none;display:block;overflow:visible}
   .frame{height:auto;flex:none;overflow:visible;scrollbar-width:auto}
