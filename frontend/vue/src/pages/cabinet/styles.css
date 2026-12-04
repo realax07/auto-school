@@ -696,7 +696,8 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
    волна). data-theme ставится boot-скриптом cabinet.html (localStorage
    'theme' | prefers-color-scheme). Изображения/иконки возвращаются
    обратным фильтром. */
-html[data-theme="light"] body{filter:invert(0.92) hue-rotate(180deg)}
+html[data-theme="light"]{--cabinet-light-filter:invert(0.92) hue-rotate(180deg)}
+html[data-theme="light"] body{filter:var(--cabinet-light-filter)}
 html[data-theme="light"] img,
 html[data-theme="light"] svg,
 html[data-theme="light"] video{filter:invert(1) hue-rotate(180deg)}
@@ -776,29 +777,27 @@ html,body{height:100%;overflow:hidden}
 .app .hero{min-height:0;flex:1 1 auto}
 .frame{width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
 @media(max-width:760px){
-  .frame{padding:calc(58px + env(safe-area-inset-top,0px)) 16px calc(54px + env(safe-area-inset-bottom,0px))} /* fixed top-bar 58px + safe-area-top; низ — таб-бар 54px + safe-area-bottom */
+  .frame{
+    --cabinet-top:calc(58px + env(safe-area-inset-top,0px));
+    --cabinet-bottom:calc(54px + env(safe-area-inset-bottom,0px));
+    padding:var(--cabinet-top) 16px var(--cabinet-bottom);
+  }
 }
 #sec-home{height:100%;min-height:0;overflow:hidden}
 
-/* BUG-075 (замечание Заказчика 2026-12-01: «при скролле чата должен
-   слегка срабатывать скролл общей страницы, чтобы на мобильном браузере
-   уменьшался интерфейс браузера»): на ≤760px скролл-модель меняется —
-   скроллит ДОКУМЕНТ (body), а не .frame/.ai-msgs: сжатие адресной строки
-   мобильного браузера работает только на документном скролле. Чат
-   растёт с контентом (height:auto), композер прилипает sticky над
-   таб-баром. Десктоп (>760px) — внутренний скролл app-shell (блок
-   BUG-074 выше) без изменений. Дословные строки мокапа не тронуты. */
+/* BUG-075: история в потоке документа позволяет браузеру сворачивать
+   адресную панель. При длинной истории высоту чата задают сообщения;
+   ограничение по вьюпорту прижимает композер к таб-бару в коротком чате. */
 @media(max-width:760px){
-  html,body{height:auto;overflow:visible} /* документ скроллится — браузер жмет UI */
-  /* dvh на полноразмерных контейнерах НЕ используем (ловушка iOS): при
-     сворачивании бара вьюпорт dvh растёт → контейнер растёт → контента
-     «не хватает» и бар откатывается. svh — стабильный вьюпорт, бар
-     сворачивается свободно (модель Avito: контент в потоке, без dvh). */
+  html,body{height:auto;overflow:visible}
+  /* Фильтр на body привязывает fixed-панели к прокручиваемому документу. */
+  html[data-theme="light"]{filter:var(--cabinet-light-filter)}
+  html[data-theme="light"] body{filter:none}
   .app{height:auto;min-height:100svh;overflow:visible}
   .app .hero{height:auto;min-height:100svh;flex:none;display:block;overflow:visible}
   .frame{height:auto;flex:none;overflow:visible;scrollbar-width:auto}
-  #sec-home{height:auto;min-height:calc(100svh - 190px);overflow:visible} /* чат = первый экран и растёт */
-  .ai-msgs{flex:none;overflow:visible;max-height:none}
-  .ai-has-msgs .ai-msgs{flex:none}
-  .ai-composer{position:sticky;bottom:calc(54px + env(safe-area-inset-bottom,0px));z-index:30;background:#020b13;border-top:1px solid rgba(255,255,255,.06)}
+  #sec-home{height:auto;min-height:calc(100dvh - var(--cabinet-top) - var(--cabinet-bottom));overflow:visible}
+  .ai-msgs{flex:none;overflow:visible;overscroll-behavior:auto}
+  .ai-has-msgs .ai-msgs{margin-top:auto}
+  .ai-composer{position:sticky;bottom:var(--cabinet-bottom);z-index:30;background:#020b13;border-top:1px solid rgba(255,255,255,.06)}
 }
