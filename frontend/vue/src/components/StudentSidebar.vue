@@ -107,7 +107,15 @@ export default {
         } else {
           localStorage.setItem('theme', mode);
         }
+        var cur = document.documentElement.getAttribute('data-theme');
         document.documentElement.setAttribute('data-theme', mode);
+        // BUG-078 (web): динамическая смена filter-инверсии на живой странице
+        // рендерится Chrome выборочно по слоям (кнопки выгорали, контент
+        // тёмный) — «переключатель не работает». Надёжный путь: чистая
+        // перезагрузка — boot cabinet.html применит тему ДО CSS, рендер цел.
+        if (cur !== mode) {
+          setTimeout(function () { location.reload(); }, 60);
+        }
       } catch (e) {}
     }
 
