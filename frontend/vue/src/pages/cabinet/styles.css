@@ -791,8 +791,13 @@ html,body{height:100%;overflow:hidden}
 @media(max-width:760px){
   html,body{height:auto;overflow:visible}
   /* Фильтр на body привязывает fixed-панели к прокручиваемому документу. */
+  /* BUG-078: root-фильтр (html) на Chrome Android рендерит слои выборочно —
+     контент оставался тёмным, кнопки инвертировались («поехавшая» тема-сег).
+     Лечение v3: body в принудительный композитный слой (translateZ(0)) —
+     root-фильтр рендерит содержимое целиком; body сам БЕЗ фильтра →
+     документный скролл и сжатие бара (BUG-075) сохранены. */
   html[data-theme="light"]{filter:var(--cabinet-light-filter)}
-  html[data-theme="light"] body{filter:none}
+  html[data-theme="light"] body{filter:none;transform:translateZ(0)}
   .app{height:auto;min-height:100svh;overflow:visible}
   .app .hero{height:auto;min-height:100svh;flex:none;display:block;overflow:visible}
   .frame{height:auto;flex:none;overflow:visible;scrollbar-width:auto}
