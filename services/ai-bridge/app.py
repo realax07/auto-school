@@ -267,7 +267,15 @@ def _glm_call(messages: list[dict]) -> dict:
     )
     with urllib.request.urlopen(
             request, timeout=GLM_TIMEOUT_SECONDS) as response:
-        return json.loads(response.read().decode("utf-8"))
+        payload = json.loads(response.read().decode("utf-8"))
+        # Учёт токенов (BUG-079, запрос Заказчика 2026-12-01): usage каждого
+        # вызова GLM — в stderr лог контейнера (учёт по чату на стороне
+        # дашборда Z.AI без разбивки; здесь — контроль на нашей стороне).
+        usage = payload.get("usage") or {}
+        if usage:
+            print("GLM usage:", json.dumps(usage, ensure_ascii=False),
+                  file=sys.stderr)
+        return payload
 
 
 def _agent_generate(query: str, session_token: str) -> tuple[str, list]:
