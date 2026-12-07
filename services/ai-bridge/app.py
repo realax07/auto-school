@@ -198,6 +198,33 @@ def _backend_call(method: str, path: str, token: str,
         return response.status, (json.loads(raw) if raw.strip() else {})
 
 
+_PII_DROP_SUBSTR = ("phone", "email")  # instructor_phone, contact_email, …
+_PII_NAME_KEYS = {"full_name", "name", "surname", "student_name"}
+
+
+def _sanitize_tool_result(value: object) -> object:
+    """BUG-081 (аудит 2026-12-07): обезличенная КОПИЯ tool-ответа для
+    контекста модели — ПДн не уходят во внешний GLM сверх текста вопроса.
+    ФИО/имена -> псевдоним «Инструктор <id>» (id остаётся — модели нужен
+    для инструментов), phone/email удаляются. Оригинал (для виджетов
+    клиента) не искажается. Рекурсивно по dict/list."""
+    if isinstance(value, list):
+        return [_sanitize_tool_result(v) for v in value]
+    if not isinstance(value, dict):
+        return value
+    out: dict = {}
+    instructor_no = value.get("id")
+    for k, v in value.items():
+        if any(s in k.lower() for s in _PII_DROP_SUBSTR):
+            continue
+        if k in _PII_NAME_KEYS and isinstance(v, str):
+            out[k] = (f"Инструктор {instructor_no}"
+                      if instructor_no is not None else "инструктор")
+            continue
+        out[k] = _sanitize_tool_result(v)
+    return out
+
+
 def _execute_tool(name: str, args: dict, token: str) -> object:
     """Исполнение инструмента: HTTP к бэкенду с токеном ученика.
     Возвращает (dict|list) — данные бэкенда; исключения → {"error": str}."""
@@ -309,9 +336,12 @@ def _agent_generate(query: str, session_token: str) -> tuple[str, list]:
                 except ValueError:
                     args = {}
                 result = _execute_tool(name, args, session_token)
+                # BUG-081: модели — обезличенная копия; виджетам клиента —
+                # оригинальные данные (карточки инструкторов в UI)
                 messages.append({"role": "tool", "tool_call_id":
                                  call.get("tool_call_id", ""), "content":
-                                 json.dumps(result, ensure_ascii=False)})
+                                 json.dumps(_sanitize_tool_result(result),
+                                            ensure_ascii=False)})
                 widgets.extend(_widgets_from_tool(name, result))
             continue
         text = str(message.get("content") or "").strip()
