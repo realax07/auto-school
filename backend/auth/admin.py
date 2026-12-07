@@ -12,7 +12,7 @@ import time
 from datetime import datetime, timezone
 
 import bcrypt
-from fastapi import APIRouter, Header, HTTPException
+from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel
 
@@ -29,6 +29,19 @@ _ROLE_STUDENT = "Ученик"
 # реестр выданных токенов: token -> expires (unix time)
 _tokens: dict[str, float] = {}
 
+# Анти-брутфорс админ-входа (BUG-080, аудит 2026-12-07): та же механика,
+# что в auth.py (R-BF1–R-BF4), но СВОЙ реестр — отдельная корзина от
+# пользовательского логина. Порог/окно/эскалация — те же значения.
+_BF_MAX_FAILURES = 5
+_BF_BASE_BLOCK_SECONDS = 30
+_BF_MAX_BLOCK_SECONDS = 15 * 60
+_BF_WINDOW_SECONDS = 15 * 60
+_bf: dict[str, dict] = {}
+
+# Фиктивный хэш: bcrypt выполняется всегда — тайминг не отличает
+# неверный логин от неверного пароля (audit 01 #22).
+_DUMMY_HASH = bcrypt.hashpw(secrets.token_bytes(18), bcrypt.gensalt(rounds=12))
+
 
 class AdminLoginRequest(BaseModel):
     login: str = ""
@@ -39,21 +52,71 @@ def _unauthorized() -> JSONResponse:
     return JSONResponse(status_code=401, content={"ok": False})
 
 
+def _block_seconds(level: int) -> float:
+    # нарастающая эскалация: 30с, 2 мин, 8 мин, …, потолок 15 мин
+    return min(_BF_BASE_BLOCK_SECONDS * (2 ** (level - 1)),
+               _BF_MAX_BLOCK_SECONDS)
+
+
+def _is_blocked(ip: str, now: float) -> bool:
+    st = _bf.get(ip)
+    if st is None:
+        return False
+    if now < st["blocked_until"]:
+        return True
+    if st["blocked_until"]:
+        st["blocked_until"] = 0.0  # блокировка истекла — счетчик с нуля
+    return False
+
+
+def _record_failure(ip: str, now: float) -> None:
+    st = _bf.setdefault(
+        ip, {"fails": 0, "last_fail": 0.0, "level": 0, "blocked_until": 0.0}
+    )
+    if now - st["last_fail"] > _BF_WINDOW_SECONDS:
+        st["fails"] = 0
+    st["fails"] += 1
+    st["last_fail"] = now
+    if st["fails"] >= _BF_MAX_FAILURES:
+        st["level"] += 1
+        st["blocked_until"] = now + _block_seconds(st["level"])
+        st["fails"] = 0
+
+
+def _reset_failures(ip: str) -> None:
+    st = _bf.get(ip)
+    if st is not None:
+        st["fails"] = 0
+        st["last_fail"] = 0.0
+        st["level"] = 0
+        st["blocked_until"] = 0.0
+
+
 @router.post("/api/admin/login")
-def admin_login(data: AdminLoginRequest):
-    login_ok = data.login == config.admin_user()
-    password_ok = False
-    if login_ok:
-        try:
-            password_ok = bcrypt.checkpw(
-                data.password.encode("utf-8"),
-                config.admin_password_hash().encode("utf-8"),
-            )
-        except ValueError:
-            password_ok = False
-    if not (login_ok and password_ok):
+def admin_login(data: AdminLoginRequest, request: Request):
+    ip = request.client.host if request.client else ""
+    now = time.time()
+
+    # BUG-080: блокировка без проверки учетных данных, тот же 401
+    if _is_blocked(ip, now):
         return _unauthorized()
 
+    # постоянное время: compare_digest для логина + bcrypt всегда
+    login_ok = secrets.compare_digest(data.login, config.admin_user())
+    password_ok = False
+    try:
+        password_ok = bcrypt.checkpw(
+            data.password.encode("utf-8"),
+            (config.admin_password_hash() if login_ok
+             else _DUMMY_HASH.decode("utf-8")).encode("utf-8"),
+        )
+    except ValueError:
+        password_ok = False
+    if not (login_ok and password_ok):
+        _record_failure(ip, now)
+        return _unauthorized()
+
+    _reset_failures(ip)
     token = secrets.token_urlsafe(32)
     _tokens[token] = time.time() + _TOKEN_TTL_SECONDS
     return {"ok": True, "token": token}
