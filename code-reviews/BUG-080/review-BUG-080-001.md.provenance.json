@@ -10,5 +10,6 @@
     "BUG-080"
   ],
   "timestamp": "2026-12-07T15:24:46+00:00",
-  "verdict": "approve"
+  "verdict": "approve",
+  "reviewed_commit_sha": "2dce79e7dd4904cf8e3f026c5c189f370f3e6198"
 }
