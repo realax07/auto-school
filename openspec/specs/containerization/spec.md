@@ -143,16 +143,14 @@ deploy/nginx-autoschool.conf) MUST остаться рабочим без изм
 - **WHEN** режим переключается
 - **THEN** изменяются только окружение и конфигурации (env, compose, nginx-конфиг), код backend/ и frontend/ не меняется, оба режима описаны в документации репозитория
 
-### Requirement: Compose-стек из двух сервисов (app + nginx)
+### Requirement: Compose-стек app + nginx + ai-bridge
 
-Репозиторий MUST содержать docker-compose-стек из ДВУХ сервисов: app
-(образ из Dockerfile) и nginx (reverse proxy: статика и /api/* на app,
-TLS из монтируемых файлов вне образов). Данные БД и загрузок — на
-именованных томах (db, uploads), переживают пересоздание контейнеров.
-Сервисов minio и тома minio-data в стеке быть не должно.
-
-Источник: решение Заказчика 2026-11-14 («Закрой minio»); BACKLOG п.4
-(PR#134); FR-52, NFR-15.
+Репозиторий MUST содержать docker-compose-стек из ТРЁХ сервисов: app,
+nginx (как в ред. 16.0) и ai-bridge — внутренний сервис GLM-инференса
+ассистента «ГигаЧат» (без публикации портов, только сеть frontend;
+конфиг с ключом монтируется :ro и gitignored). Данные БД и загрузок —
+на именованных томах (db, uploads). Сервисов minio и тома minio-data
+в стеке быть не должно.
 
 #### Scenario: Данные переживают пересоздание контейнеров
 
@@ -160,12 +158,11 @@ TLS из монтируемых файлов вне образов). Данны�
 - **WHEN** выполняется `docker compose down` и затем `docker compose up`
 - **THEN** записи БД и загруженные файлы доступны без восстановительных действий (named volumes db и uploads)
 
-#### Scenario: В стеке ровно два сервиса и нет MinIO
+#### Scenario: Сервисы стека — {app, nginx, ai-bridge}, без MinIO
 
 - **GIVEN** docker-compose.yml репозитория
-- **WHEN** перечислены сервисы и volumes
-- **THEN** services = {app, nginx} (ровно); сервиса minio и volume minio-data нет; `docker compose config` валиден
-
+- **WHEN** перечислены сервисы, volumes и сети
+- **THEN** services = {app, nginx, ai-bridge} (ровно); сервиса minio и volume minio-data нет; у ai-bridge нет секции ports; `docker compose config` валиден
 ### Requirement: Секреты вне образа и публикация только портов nginx
 
 Секреты (админ-креды, TLS-ключи) MUST попадать в контейнеры только через
