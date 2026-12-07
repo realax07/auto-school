@@ -14,7 +14,7 @@ glm-5.3-flash)**: в стек добавляется сервис ai-bridge (GLM
 
 ## ADDED Requirements
 
-### Requirement: Compose-стек app + nginx + ai-bridge
+### Requirement: Compose-стек трёх сервисов: app, nginx, ai-bridge
 
 Репозиторий MUST содержать docker-compose-стек из ТРЁХ сервисов: app,
 nginx (как в ред. 16.0) и ai-bridge — внутренний сервис GLM-инференса
