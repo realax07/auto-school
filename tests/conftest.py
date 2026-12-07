@@ -86,6 +86,17 @@ def admin_password_hash() -> str:
     ).decode()
 
 
+@pytest.fixture(autouse=True)
+def _reset_admin_bf():
+    """BUG-080: BF-корзина админ-входа — per-«testclient», без сброса
+    неудачи копятся между тестами (порог 5 → блокировка валит соседей).
+    Продуктовое per-IP поведение не меняется."""
+    import backend.auth.admin as _admin
+    _admin._bf.clear()
+    yield
+    _admin._bf.clear()
+
+
 @pytest.fixture()
 def client(monkeypatch, tmp_path):
     """TestClient над create_app() с чистой БД в tmp_path (без сети)."""

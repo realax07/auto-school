@@ -1,0 +1,14 @@
+{
+  "author_delegation": "hermes:20261102_073213_809545c6",
+  "change": "BUG-080",
+  "diff_digest": "29025a87a360c503dc5105050c70b704767cf81e8be59d26efd381810da741e3",
+  "project": "auto-school",
+  "review_path": "/home/hermes-bot/auto-school/code-reviews/BUG-080/review-BUG-080-001.md",
+  "reviewer_delegation": "pm:root-2026-12-07",
+  "schema_version": "review-provenance/1",
+  "task_ids": [
+    "BUG-080"
+  ],
+  "timestamp": "2026-12-07T15:24:46+00:00",
+  "verdict": "approve"
+}
