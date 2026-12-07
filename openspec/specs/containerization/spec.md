@@ -143,7 +143,7 @@ deploy/nginx-autoschool.conf) MUST остаться рабочим без изм
 - **WHEN** режим переключается
 - **THEN** изменяются только окружение и конфигурации (env, compose, nginx-конфиг), код backend/ и frontend/ не меняется, оба режима описаны в документации репозитория
 
-### Requirement: Compose-стек из трёх сервисов (app, nginx, ai-bridge)
+### Requirement: Compose-стек трёх сервисов: app, nginx, ai-bridge
 
 Репозиторий MUST содержать docker-compose-стек из ТРЁХ сервисов: app,
 nginx (как в ред. 16.0) и ai-bridge — внутренний сервис GLM-инференса
