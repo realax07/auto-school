@@ -184,7 +184,9 @@ def test_s9_policy_api_and_page_guest(client):
     # «страница отдаёт свой скрипт» — сверка review-001-architecture п.4)
     assert '/vue/assets/' in page.text
     # в исходнике страницы текста политики нет (он приходит из API)
-    assert artifact["version"] not in page.text
+    # версия не «вшита» в оболочку: проверяем по смыслу — текст политики
+    # (первая строка артефакта) не присутствует в статичном HTML
+    assert artifact["text"].splitlines()[0] not in page.text
     assert artifact["text"][:60] not in page.text
 
 
@@ -434,6 +436,7 @@ def test_s9_apply_version_swap_new_application_records_new_version(
     resp = client.post("/api/instructors/apply", json=_APPLY_BODY)
     assert resp.status_code == 200
 
+    version_before_swap = _artifact_version()  # BUG-081: артефакт 1.1
     artifact_v2 = tmp_path / "policy-v2.md"
     artifact_v2.write_text(
         "policy-version: 2.0\npolicy-date: 2026-12-01\n---\nНОВЫЙ ТЕКСТ\n\n"
@@ -452,7 +455,7 @@ def test_s9_apply_version_swap_new_application_records_new_version(
         ).fetchall()
     )
     conn.close()
-    assert versions[_APPLY_BODY["email"]] == _artifact_version()
+    assert versions[_APPLY_BODY["email"]] == version_before_swap
     assert versions[body2["email"]] == "2.0"
 
 
@@ -551,13 +554,14 @@ def test_s9_register_version_swap_new_user_records_new_version(
     артефакта на момент сабмита».
     """
     assert register(client).status_code == 200
+    version_before_swap = _artifact_version()  # BUG-081: артефакт 1.1
     conn = sqlite3.connect(db_path())
     first_before = conn.execute(
         "SELECT consent_at, consent_policy_version FROM users"
         " WHERE email = 'petrova@example.com'"
     ).fetchone()
     conn.close()
-    assert first_before[1] == _artifact_version()
+    assert first_before[1] == version_before_swap
 
     artifact_v2 = tmp_path / "policy-v2.md"
     artifact_v2.write_text(
