@@ -233,8 +233,9 @@ def _execute_tool(name: str, args: dict, token: str) -> object:
             params = "&".join(f"{k}={v}" for k, v in args.items() if v)
             path = "/api/student/instructors" + (f"?{params}" if params else "")
             status, data = _backend_call("GET", path, token)
-            print("HARNESS tool result:", status, json.dumps(data,
-                  ensure_ascii=False)[:160], file=sys.stderr)
+            # BUG-082 (аудит 2026-12-07): тело ответа с ПДн (ФИО/брони)
+            # в stderr не печатается — только статус (NFR-3)
+            print("HARNESS tool result:", status, file=sys.stderr)
         elif name == "get_instructor_slots":
             instructor_id = int(args.get("instructor_id", 0))
             # БЕЗ date бэкенд отдаёт пустую неделю — всегда подставляем
@@ -243,20 +244,23 @@ def _execute_tool(name: str, args: dict, token: str) -> object:
             path = (f"/api/student/instructors/{instructor_id}/slots"
                     + f"?date={date}")
             status, data = _backend_call("GET", path, token)
-            print("HARNESS tool result:", status, json.dumps(data,
-                  ensure_ascii=False)[:160], file=sys.stderr)
+            # BUG-082 (аудит 2026-12-07): тело ответа с ПДн (ФИО/брони)
+            # в stderr не печатается — только статус (NFR-3)
+            print("HARNESS tool result:", status, file=sys.stderr)
         elif name == "create_booking":
             payload = {"availability_id": int(args.get("availability_id", 0))}
             if args.get("date"):
                 payload["date"] = str(args["date"])
             status, data = _backend_call(
                 "POST", "/api/student/bookings", token, payload)
-            print("HARNESS tool result:", status, json.dumps(data,
-                  ensure_ascii=False)[:160], file=sys.stderr)
+            # BUG-082 (аудит 2026-12-07): тело ответа с ПДн (ФИО/брони)
+            # в stderr не печатается — только статус (NFR-3)
+            print("HARNESS tool result:", status, file=sys.stderr)
         elif name == "get_my_bookings":
             status, data = _backend_call("GET", "/api/student/bookings", token)
-            print("HARNESS tool result:", status, json.dumps(data,
-                  ensure_ascii=False)[:160], file=sys.stderr)
+            # BUG-082 (аудит 2026-12-07): тело ответа с ПДн (ФИО/брони)
+            # в stderr не печатается — только статус (NFR-3)
+            print("HARNESS tool result:", status, file=sys.stderr)
         else:
             return {"error": f"неизвестный инструмент {name}"}
         if status != 200:
