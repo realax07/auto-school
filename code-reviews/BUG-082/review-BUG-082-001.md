@@ -2,6 +2,11 @@
 
 # Review-BUG-082-001
 
-Периметр: services/ai-bridge/app.py — 4 HARNESS-принта; носитель tests/api/test_bug082_harness_logs.py (статус в логе есть, ПДн нет; для list_instructors и get_my_bookings). Диагностируемость сохранена (статус).
+Периметр: services/ai-bridge/app.py — 4 HARNESS-принта переведены на
+status-only (тела tool-ответов больше не в stderr). Носитель:
+tests/api/test_bug082_harness_logs.py — для list_instructors и
+get_my_bookings: статус в логе есть, ФИО/телефоны/email — нет.
+Диагностируемость сохранена. Виджеты/клиентский канал не тронуты
+(исправление касается только логирования).
 
 ## Вердикт: approve

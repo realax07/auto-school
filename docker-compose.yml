@@ -33,11 +33,6 @@ services:
       # ai-bridge (ключ в его конфиге, монтируемом :ro и gitignored;
       # в app ключа нет). AI_PROVIDER_URL ниже.
       AI_PROVIDER_URL: http://ai-bridge:8790/chat
-      # BUG-084 (аудит 2026-12-07): uvicorn за nginx — доверяем XFF только
-      # внутренней сети (порты app не публикуются, ходит лишь nginx).
-      # Без этого BF-учет логина сворачивает всех клиентов в одну корзину
-      # (5 неудач от кого угодно = глобальная блокировка входа).
-      FORWARDED_ALLOW_IPS: "*"
     volumes:
       - db:/data/db
       - uploads:/data/uploads
