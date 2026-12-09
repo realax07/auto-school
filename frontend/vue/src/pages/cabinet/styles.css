@@ -201,7 +201,13 @@ footer{margin-top:40px;padding-top:20px;border-top:1px solid rgba(217,239,238,.1
 .bk-car-info small{display:block;font-size:11px;color:#8fa0aa;margin-top:4px;line-height:1.5}
 .bk-car-info .car-badge{margin-top:9px}
 @media(max-width:850px){.req-top{flex-wrap:wrap}.status{margin-left:57px;order:3}}
-@media(max-width:760px){.app{grid-template-columns:1fr}}
+/* BUG-087 (пожелание Заказчика 2026-12-08 #17): одиночная колонка —
+   minmax(0,1fr), а не «голый» 1fr (= minmax(auto,1fr)): auto-минимум
+   пропускает min-content детей (лента чипов групп nowrap, лист шита
+   таб-бара) в трек — .app растягивался до ~1300px, вся страница
+   «Знаки» уезжала в горизонтальный скролл. Поймано probe-измерением
+   (docW 1300→390). Desktop >760px не меняется (236px+minmax(0,1fr)). */
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.filters{overflow-x:auto}.act{flex:1}}
 
 /* Спринт 16 (add-wallet-economy, 16.4.1): раздел «Кошелек» (мокап
