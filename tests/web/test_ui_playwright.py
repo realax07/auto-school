@@ -6065,3 +6065,38 @@ def test_bug087_signs_mobile_no_hscroll(browser, server):
     m2 = pg.evaluate(measure)
     assert m2["docW"] <= m2["vw"], f"горизонтальный скролл с модалкой: {m2}"
     ctx.close()
+
+
+# ------------------------------------------------- BUG-088 (пожелание #16)
+def test_bug088_tab_back_button_walks_history(page, server):
+    """BUG-088 (пожелание Заказчика 2026-12-08 #16): движения по вкладкам
+    кабинета создают записи истории (pushState вместо replaceState) —
+    кнопка «назад» браузера возвращается к предыдущей вкладке, «вперед»
+    снова открывает её; стартовая запись /cabinet без фрагмента = «Главная»."""
+    from playwright.sync_api import expect
+    _seed_session(page, "session_token", _student_token(server))
+    page.goto(f"{server}/cabinet")
+    expect(page.locator("#sec-home")).to_be_visible()
+
+    # Главная → Знаки → Мои брони: два движения — два фрагмента
+    page.locator('.snav button[data-tab="Знаки"]').click()
+    expect(page.locator("#sec-pdd-signs")).to_be_visible()
+    assert page.evaluate("location.hash") == "#/pdd-signs"
+    page.locator('.snav button[data-tab="Мои брони"]').click()
+    expect(page.locator("#sec-bookings")).to_be_visible()
+    assert page.evaluate("location.hash") == "#/my-bookings"
+
+    # «назад» — к Знакам, еще «назад» — к Главная (стартовая запись)
+    page.go_back()
+    expect(page.locator("#sec-pdd-signs")).to_be_visible()
+    expect(page.locator("#sec-bookings")).to_be_hidden()
+    assert page.evaluate("location.hash") == "#/pdd-signs"
+    page.go_back()
+    expect(page.locator("#sec-home")).to_be_visible()
+    expect(page.locator("#sec-pdd-signs")).to_be_hidden()
+
+    # «вперед» — снова Мои брони
+    page.go_forward()
+    page.go_forward()
+    expect(page.locator("#sec-bookings")).to_be_visible()
+    assert page.evaluate("location.hash") == "#/my-bookings"
