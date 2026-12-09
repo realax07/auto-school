@@ -237,6 +237,19 @@
   </div>
 </div>
 
+<!-- С24 (add-profile-readtracking, задача 2.1): раздел «Профиль» — pre-boot
+     зеркало page-head из App.vue («правило двух копий», синхронно до
+     гидрации); формы/статистика рендерятся App.vue -->
+<div id="sec-profile" style="display:none">
+  <div class="page-head">
+    <div>
+      <div class="kicker">Кабинет · Аккаунт</div>
+      <h1>Профиль</h1>
+      <p>Личные данные, пароль и статистика обучения. Данные используются для связи и записей на занятия.</p>
+    </div>
+  </div>
+</div>
+
 <!-- модалка: пополнение кошелька (мок эквайринга; POST /api/wallet/topup
      с X-Idempotency-Key) -->
 <div class="wal-backdrop" id="m-backdrop" role="dialog" aria-modal="true" aria-labelledby="wal-topup-title">
