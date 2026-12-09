@@ -886,3 +886,13 @@ html,body{height:100%;overflow:hidden}
   .pf-note{margin:10px 2px 0;font-size:12px;color:#64748b}
   .pf-logout{margin-top:14px;width:100%}
 }
+
+/* С24 (add-profile-readtracking, задача 2.3): подсветка прочитанных
+   знаков — классы дословно из мокапа design/mocks/pdd-read-tracking.html
+   (аппрув «Окей» 2026-12-08): непрочитано — зелёная рамка + точка в углу,
+   прочитано — приглушено + галочка. (.zn{position:relative} — уже в
+   стилях секции «Знаки» выше; новые правила — в конце файла.) */
+.zn.unread{border-color:rgba(85,237,156,.4)}
+.zn.unread::after{content:"";position:absolute;top:12px;right:12px;width:10px;height:10px;border-radius:50%;background:#55ed9c;box-shadow:0 0 8px rgba(85,237,156,.6)}
+.zn.read{opacity:.72}
+.zn.read::after{content:"✓";position:absolute;top:9px;right:9px;width:16px;height:16px;border-radius:50%;border:1px solid rgba(85,237,156,.45);background:rgba(73,236,154,.12);color:#55ed9c;font-size:9px;line-height:15px;text-align:center}
