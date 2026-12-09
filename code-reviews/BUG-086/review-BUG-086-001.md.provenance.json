@@ -1,0 +1,13 @@
+{
+  "author_delegation": "hermes:20261102_073213_809545c6",
+  "change": "BUG-086",
+  "diff_digest": "494508ef85f49d4b1a8602a5647243628c04db2460f7b24b3a7f325611ad0696",
+  "project": "auto-school",
+  "review_path": "/home/hermes-bot/auto-school/code-reviews/BUG-086/review-BUG-086-001.md",
+  "reviewed_commit_sha": "24078d6d1080f16f0757479b0ace47b62b6c55f6",
+  "reviewer_delegation": "pm:root-2026-12-08",
+  "schema_version": "review-provenance/1",
+  "task_ids": ["BUG-086"],
+  "timestamp": "2026-12-08T18:32:00+00:00",
+  "verdict": "approve"
+}
