@@ -6039,3 +6039,29 @@ def test_bug077_cabinet_mounts_without_js_errors(page, server):
     assert page.locator("#sec-requests").count() == 1, "секция заявок не в DOM"
     assert page.locator("#sec-bookings").count() == 1, "секция броней не в DOM"
     assert not errors, f"JS-ошибки на монтировании: {errors[:3]}"
+
+
+# ------------------------------------------------- BUG-087 (пожелание #17)
+def test_bug087_signs_mobile_no_hscroll(browser, server):
+    """BUG-087 (пожелание Заказчика 2026-12-08 #17): «Знаки» на 390px —
+    без горизонтального скролла страницы: docW <= vw и на списке, и с
+    открытой модалкой детали. Причина была в «голом» 1fr колонки .app
+    (auto-минимум пропускал min-content детей) — fix minmax(0,1fr).
+    Мера-носитель: document.scrollWidth против innerWidth."""
+    from playwright.sync_api import expect
+    ctx = browser.new_context(viewport={"width": 390, "height": 844})
+    pg = ctx.new_page()
+    _seed_session(pg, "session_token", _student_token(server))
+    pg.goto(f"{server}/cabinet#/pdd-signs")
+    expect(pg.locator("#sec-pdd-signs")).to_be_visible()
+    expect(pg.locator('[data-test="pdd-grid"] .zn').first).to_be_visible()
+    measure = ("() => ({vw: window.innerWidth, "
+               "docW: Math.max(document.documentElement.scrollWidth, "
+               "document.body.scrollWidth)})")
+    m = pg.evaluate(measure)
+    assert m["docW"] <= m["vw"], f"горизонтальный скролл страницы: {m}"
+    pg.locator('[data-test="pdd-grid"] .zn').first.click()
+    expect(pg.locator('[data-test="pdd-modal"]')).to_be_visible()
+    m2 = pg.evaluate(measure)
+    assert m2["docW"] <= m2["vw"], f"горизонтальный скролл с модалкой: {m2}"
+    ctx.close()
