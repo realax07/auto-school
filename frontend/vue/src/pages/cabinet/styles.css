@@ -896,3 +896,13 @@ html,body{height:100%;overflow:hidden}
 .zn.unread::after{content:"";position:absolute;top:12px;right:12px;width:10px;height:10px;border-radius:50%;background:#55ed9c;box-shadow:0 0 8px rgba(85,237,156,.6)}
 .zn.read{opacity:.72}
 .zn.read::after{content:"✓";position:absolute;top:9px;right:9px;width:16px;height:16px;border-radius:50%;border:1px solid rgba(85,237,156,.45);background:rgba(73,236,154,.12);color:#55ed9c;font-size:9px;line-height:15px;text-align:center}
+
+/* С24 (add-profile-readtracking, задача 2.4): подсветка прочитанных глав
+   «Правил» — язык того же мокапа design/mocks/pdd-read-tracking.html
+   (рамка/точка — непрочитано; приглушение/галочка — прочитано), примененный
+   к пункту toc (.toc-item — position:relative добавлен для ::after). */
+.toc-item{position:relative}
+.toc-item.unread{border-color:rgba(85,237,156,.4)}
+.toc-item.unread::after{content:"";position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:#55ed9c;box-shadow:0 0 8px rgba(85,237,156,.6)}
+.toc-item.read{opacity:.72}
+.toc-item.read::after{content:"✓";position:absolute;top:8px;right:8px;width:15px;height:15px;border-radius:50%;border:1px solid rgba(85,237,156,.45);background:rgba(73,236,154,.12);color:#55ed9c;font-size:9px;line-height:14px;text-align:center}
