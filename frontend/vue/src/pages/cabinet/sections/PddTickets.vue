@@ -52,6 +52,11 @@
           </button>
         </div>
         <div v-if="revealed" class="tip" data-test="pdd-tip"><b>Пояснение:</b> {{ activeQuestion.explanation }}</div>
+        <!-- BUG-086 (пожелание Заказчика 2026-12-08 #20): «Далее» — переход к
+             следующему вопросу без клика по сетке навигации; появляется после
+             фиксации ответа; на последнем вопросе — «Завершить» (= «Сдать») -->
+        <button v-if="revealed" type="button" class="tk-next" data-test="pdd-next"
+                @click="nextQ">{{ cur < questions.length - 1 ? 'Далее' : 'Завершить' }}</button>
       </div>
       <div class="q-nav" data-test="pdd-q-nav">
         <button v-for="(st, i) in statuses" :key="i" type="button" class="qn"
@@ -226,6 +231,15 @@ export default {
     },
     go(i) {
       this.cur = i;
+    },
+    // BUG-086: «Далее» после фиксации ответа — следующий вопрос; на
+    // последнем — завершение экзамена (эквивалент «Сдать»)
+    nextQ() {
+      if (this.cur < this.questions.length - 1) {
+        this.cur = this.cur + 1;
+      } else {
+        this.finish();
+      }
     },
     // «Сдать» досрочно — итог по отвеченному
     finish() {
