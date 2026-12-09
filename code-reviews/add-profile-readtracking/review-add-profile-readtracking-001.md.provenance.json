@@ -1,0 +1,13 @@
+{
+  "author_delegation": "hermes:20261102_073213_809545c6",
+  "change": "add-profile-readtracking",
+  "diff_digest": "dab3862de908609647d79a73d26437d11e6680657d1afdae88bc2264ac1ac405",
+  "project": "auto-school",
+  "review_path": "/home/hermes-bot/wt-s24/code-reviews/add-profile-readtracking/review-add-profile-readtracking-001.md",
+  "reviewed_commit_sha": "503e82f300f52c850196b504eaae4f374cbe8622",
+  "reviewer_delegation": "pm:root-2026-12-09",
+  "schema_version": "review-provenance/1",
+  "task_ids": ["1.1", "1.2", "1.3", "1.4", "1.5", "2.1", "2.2", "2.3", "2.4", "2.5", "3.1", "3.2", "3.3"],
+  "timestamp": "2026-12-09T12:40:00+00:00",
+  "verdict": "approve"
+}
