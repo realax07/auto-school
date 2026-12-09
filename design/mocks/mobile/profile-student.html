@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- Мокап (пожелание Заказчика 2026-12-08 #14, мобайл, на согласование): «Профиль» —
+     раздел кабинета на мобильной ширине. Канон: mobile-*.html С18 (топ-бар, карточки,
+     таб-бар 5 разделов). Глазки — canon BUG-085. -->
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Профиль — мобайл (мокап)</title><style>
+*{box-sizing:border-box}html,body{margin:0;background:#060b10;color:#e9eff1;font-family:Inter,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.app{max-width:390px;margin:0 auto;min-height:100vh;background:#060b10;position:relative;padding-bottom:64px}
+.tb{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:rgba(6,11,16,.92);backdrop-filter:blur(12px)}
+.tb .lg{font-size:14px;font-weight:700}.tb .lg em{font-style:normal;color:#34d399}
+.tb .av{width:30px;height:30px;border-radius:50%;background:#123524;color:#34d399;display:grid;place-items:center;font-size:11px;font-weight:700;border:1px solid rgba(52,211,153,.35)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;max-width:390px;margin:0 auto;height:54px;background:rgba(8,14,20,.96);backdrop-filter:blur(14px);border-top:1px solid rgba(148,163,164,.12);display:flex}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#5b6b76;font-size:9px;font-weight:600;text-decoration:none}
+.tab svg{opacity:.85}
+.tab.on{color:#34d399}.tab.on svg{stroke:#34d399;filter:drop-shadow(0 0 6px rgba(52,211,153,.45))}
+.pad{padding:14px 16px 0}
+.h{font-size:20px;font-weight:750;letter-spacing:-.3px;margin:2px 0 12px}
+.se{font-size:11px;font-weight:700;letter-spacing:.08em;color:#64748b;text-transform:uppercase;margin:20px 2px 10px}
+.c{background:#0d151d;border:1px solid rgba(148,163,164,.1);border-radius:14px;padding:14px;margin-bottom:10px}
+label{display:block;margin:12px 2px 6px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em}
+label:first-child{margin-top:0}
+input{width:100%;padding:12px 42px 12px 14px;border-radius:12px;border:1px solid rgba(148,163,164,.16);background:#0d151d;color:#e9eff1;font-size:14px;outline:none}
+input:focus{border-color:#10b981}
+input[readonly]{color:#94a3b8;background:#0a1017}
+.fld{position:relative}
+.pw-eye{position:absolute;right:8px;bottom:9px;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#64748b}
+.pw-eye svg{width:19px;height:19px}
+.pw-eye:hover,.pw-eye.on{color:#34d399}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;margin-top:12px;border:0;border-radius:12px;background:#10b981;color:#04211a;font-weight:700;font-size:14px;cursor:pointer}
+.btn.gh{background:#13202b;color:#cbd5e1;border:1px solid rgba(148,163,164,.16)}
+.mt{color:#64748b;font-size:12px;line-height:1.45}
+.srow{display:flex;justify-content:space-between;font-size:13px;color:#cbd5e1;margin-top:10px}
+.srow b{color:#34d399;font-weight:700}
+.srow:first-child{margin-top:0}
+.bar{height:6px;border-radius:6px;background:rgba(148,163,164,.16);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#10b981,#34d399)}
+.big{font-size:24px;font-weight:750;color:#34d399;letter-spacing:-.3px}
+.sub2{font-size:11px;color:#64748b;margin-top:2px}
+</style></head><body>
+
+<div class="app">
+<div class="tb"><span class="lg"><em>Сбер</em>Автошкола</span><span class="av">ИК</span></div>
+<div class="pad">
+  <div class="h">Профиль</div>
+
+  <div class="se">Личные данные</div>
+  <div class="c">
+    <label>ФИО</label>
+    <div class="fld"><input readonly value="Иван Ковалёв"></div>
+    <label>Мобильный телефон</label>
+    <div class="fld"><input value="+7 (912) 345-67-89"></div>
+    <label>Почта</label>
+    <div class="fld"><input value="ivan@example.ru"></div>
+    <button class="btn">Сохранить данные</button>
+  </div>
+
+  <div class="se">Смена пароля</div>
+  <div class="c">
+    <label>Текущий пароль</label>
+    <div class="fld"><input type="password" placeholder="••••••••"><button class="pw-eye" aria-label="Показать пароль"><svg viewBox="0 0 24 24" fill="none" width="19" height="19"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+    <label>Новый пароль</label>
+    <div class="fld"><input type="password" placeholder="Минимум 8 символов"><button class="pw-eye" aria-label="Показать пароль"><svg viewBox="0 0 24 24" fill="none" width="19" height="19"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+    <label>Повторите новый пароль</label>
+    <div class="fld"><input type="password" placeholder="Повтори пароль"><button class="pw-eye" aria-label="Показать пароль"><svg viewBox="0 0 24 24" fill="none" width="19" height="19"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+    <button class="btn gh">Сменить пароль</button>
+  </div>
+
+  <div class="se">Статистика обучения</div>
+  <div class="c">
+    <div class="srow"><span>Попыток билетов</span><b>12</b></div>
+    <div class="srow"><span>Средний результат</span><b>16 / 20</b></div>
+    <div class="srow"><span>Лучший</span><b>19 / 20</b></div>
+    <div class="srow" style="margin-top:14px"><span>Знаков изучено</span><b>96 / 321</b></div>
+    <div class="bar"><i style="width:30%"></i></div>
+    <div class="srow"><span>Глав правил</span><b>8 / 26</b></div>
+    <div class="bar"><i style="width:31%"></i></div>
+  </div>
+  <p class="mt" style="margin:10px 2px 0">Результаты сохраняются с 2026-12-08 — попытки до этой даты не учитываются.</p>
+</div>
+
+<div class="tabs"><a class="tab" href="#"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h5v-6h4v6h5V9.5"/></svg>Главная</a><a class="tab" href="#"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Записи</a><a class="tab" href="#"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M20 18v3H6.5"/></svg>Обучение</a><a class="tab on" href="#"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Профиль</a></div>
+</div>
+</body></html>
