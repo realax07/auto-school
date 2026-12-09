@@ -1,5 +1,6 @@
 """PATCH /api/auth/profile и POST /api/auth/password (change
-add-profile-readtracking, задачи 1.2/1.3).
+add-profile-readtracking, задачи 1.2/1.3); GET /api/auth/profile —
+предзаполнение раздела «Профиль» (задача 2.2).
 
 PATCH /api/auth/profile {phone, email} — правка контактных данных
 СОБСТВЕННОЙ учетной записи (FR-P1): guard сессии — guards.require_role
@@ -54,6 +55,44 @@ class PasswordChange(BaseModel):
 def _contract_422(message: str) -> JSONResponse:
     """Контрактный формат Спринта 0: 422 {ok:false, error:"<Поле>: …"}."""
     return JSONResponse(status_code=422, content={"ok": False, "error": message})
+
+
+@router.get("/api/auth/profile")
+def get_profile(
+    x_session_token: str | None = Header(default=None, alias="X-Session-Token"),
+):
+    """Текущие данные СВОЕЙ учетной записи для предзаполнения раздела
+    «Профиль» (С24 2.2): ФИО (в форме readonly) + телефон/почта. Guard —
+    require_role('student') (механика PATCH ниже: без/с неверным токеном —
+    401 {"ok": false}, чужая роль — 403). ПДн — только в ответе своей
+    сессии (impact «Аудит-трекер», NFR-P2): в логи не пишутся, SQL —
+    параметризованный ?-запрос (NFR-2)."""
+    user_id, denial = guards.require_role(x_session_token, "student")
+    if denial is not None:
+        return denial
+
+    conn = db.get_conn()
+    try:
+        row = conn.execute(
+            "SELECT surname, name, patronymic, phone, email FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if row is None:
+        # запись users по сессии отсутствует (вырожденный случай) — 401
+        return JSONResponse(status_code=401, content={"ok": False})
+    return {
+        "ok": True,
+        "user": {
+            "surname": row["surname"],
+            "name": row["name"],
+            "patronymic": row["patronymic"],
+            "phone": row["phone"],
+            "email": row["email"],
+        },
+    }
 
 
 def _email_format_error(email: str) -> str | None:

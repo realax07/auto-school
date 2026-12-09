@@ -1380,11 +1380,89 @@ export default {
       var m = profileStats.value.materials;
       return (Number(m.signs_read) || 0) + (Number(m.rules_read) || 0);
     });
-    // --- wiring раздела: тела — задачи 2.2 (профиль/пароль) и 2.5 (статистика) ---
-    function loadProfile() {}
+    // --- wiring раздела (С24 2.2 — профиль/пароль; 2.5 — статистика) ---
+    // Данные раздела: GET /api/auth/profile — ФИО + телефон/почта СВОЕЙ
+    // записи (ПДн только в ответе своей сессии, NFR-P2); 401/403 → toLogin.
+    function loadProfile() {
+      localApi('/api/auth/profile', {}, function (res) {
+        if (handleAuthFail(res)) return;
+        if (!res.data || !res.data.ok) {
+          toast((res.data && res.data.error) || 'Не удалось загрузить профиль');
+          return;
+        }
+        var u = res.data.user || {};
+        profileFio.value = [u.surname, u.name, u.patronymic].filter(Boolean).join(' ');
+        profilePhone.value = u.phone || '';
+        profileEmail.value = u.email || '';
+        profilePhoneErr.value = '';
+        profileEmailErr.value = '';
+      });
+    }
+    // Сохранение контактов: PATCH /api/auth/profile {phone, email} (FR-P1).
+    // 422 — контрактный {ok:false, error:"<Поле>: <причина>"}: текст — У
+    // СООТВЕТСТВУЮЩЕГО ПОЛЯ (префикс «Телефон:»/«Email:»), прочее — тостом.
+    function saveProfile() {
+      if (profileBusy.value) return;
+      profilePhoneErr.value = '';
+      profileEmailErr.value = '';
+      profileBusy.value = true;
+      localApi('/api/auth/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ phone: profilePhone.value, email: profileEmail.value }),
+      }, function (res) {
+        profileBusy.value = false;
+        if (handleAuthFail(res)) return;
+        if (res.status === 200 && res.data && res.data.ok) {
+          toast('Данные сохранены');
+          loadProfile();
+          return;
+        }
+        var msg = (res.data && res.data.error) || 'Не удалось сохранить данные';
+        if (msg.indexOf('Телефон:') === 0) profilePhoneErr.value = msg;
+        else if (msg.indexOf('Email:') === 0) profileEmailErr.value = msg;
+        else toast(msg);
+      });
+    }
+    // Смена пароля: POST /api/auth/password {old_password, new_password}
+    // (FR-P2). Совпадение повтора/длина — клиентская проверка (мокап
+    // «Повторите новый пароль», канон ≥ 8), серверная 422 — у поля по
+    // префиксу («Текущий пароль:» → старое, «Новый пароль:» → новое).
+    // Успех: старый пароль больше не подходит, СЕССИЯ СОХРАНЯЕТСЯ.
+    function savePassword() {
+      if (passBusy.value) return;
+      passOldErr.value = '';
+      passNewErr.value = '';
+      passNew2Err.value = '';
+      if ((passNew.value || '').length < 8) {
+        passNewErr.value = 'Новый пароль: не менее 8 символов';
+        return;
+      }
+      if (passNew.value !== passNew2.value) {
+        passNew2Err.value = 'Пароли не совпадают';
+        return;
+      }
+      passBusy.value = true;
+      localApi('/api/auth/password', {
+        method: 'POST',
+        body: JSON.stringify({ old_password: passOld.value, new_password: passNew.value }),
+      }, function (res) {
+        passBusy.value = false;
+        if (handleAuthFail(res)) return;
+        if (res.status === 200 && res.data && res.data.ok) {
+          toast('Пароль изменен');
+          passOld.value = '';
+          passNew.value = '';
+          passNew2.value = '';
+          return;
+        }
+        var msg = (res.data && res.data.error) || 'Не удалось сменить пароль';
+        if (msg.indexOf('Текущий пароль:') === 0) passOldErr.value = msg;
+        else if (msg.indexOf('Новый пароль:') === 0) passNewErr.value = msg;
+        else toast(msg);
+      });
+    }
+    // Статистика (2.5): GET /api/student/stats — тело в задаче 2.5
     function loadStats() {}
-    function saveProfile() {}
-    function savePassword() {}
     // «Выйти» (FR-8) — дословно паттерн StudentSidebar.logout: POST
     // /api/auth/logout → очистка сессии → редирект на главную (после
     // любого ответа — design поток 3)
