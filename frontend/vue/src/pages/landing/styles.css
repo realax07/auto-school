@@ -49,3 +49,12 @@
 .reg-role-ic{width:44px;height:44px;border-radius:12px;flex:none;background:rgba(73,236,154,.14);display:grid;place-items:center}
 .reg-role-ic .dot{width:12px;height:12px;border-radius:50%;background:var(--acc)}
 .reg-role-ic .dot.solid{width:14px;height:10px;border-radius:4px}
+
+/* BUG-085 (пожелание Заказчика 2026-12-08 #19): «показать пароль» — глазок
+   в полях пароля модалок входа/регистрации. Новые правила — в конце файла. */
+.field{position:relative}
+.field input[type="password"]{padding-right:48px}
+.pw-eye{position:absolute;right:12px;bottom:9px;width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#7d939a;cursor:pointer;border-radius:8px}
+.pw-eye svg{width:20px;height:20px}
+.pw-eye:hover,.pw-eye.on{color:#55ed9c}
+.pw-eye.on::after{content:"";position:absolute;width:24px;height:1.8px;background:currentColor;transform:rotate(-45deg);border-radius:2px}
