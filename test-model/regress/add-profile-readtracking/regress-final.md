@@ -1,16 +1,16 @@
 # Regress add-profile-readtracking — regress-final.md
 
 - change: add-profile-readtracking
-- date: 2026-12-09T11:53:04+00:00
-- commit: 7d494003b856ae9784c90e465bb0b39dac9a9656
+- date: 2026-12-09T12:23:19+00:00
+- commit: 9886daafa9814cb662f6dacce5991ab63fde9146
 - worktree: /home/hermes-bot/wt-s24
 - verdict: FAIL
 - tier: domain (эшелон 1: доменный regress)
-- duration: 682.1s
+- duration: 1013.0s
 - diff source: git diff main...HEAD
 - domain map: project map test-model/regress-domains.json задана, правил нет — применен дефолт
-- changed files: 32
-- changed files: 32
+- changed files: 35
+- changed files: 35
   - PLAN.md
   - backend/app.py
   - backend/auth/profile.py
@@ -38,10 +38,13 @@
   - test-model/approved/add-profile-readtracking/TC-S24-003.md
   - test-model/approved/add-profile-readtracking/coverage.md
   - test-model/impact/add-profile-readtracking.md
+  - test-model/regress/add-profile-readtracking/regress-final.md
   - test-model/reviews/add-profile-readtracking/review-001-cases.md
   - tests/api/test_qa_s24_profile.py
   - tests/api/test_qa_s24_reads_attempts.py
+  - tests/web/test_mobile_tabbar.py
   - tests/web/test_pdd_sections.py
+  - tests/web/test_sidebar_unified.py
   - tests/web/test_ui_playwright.py
 - suites: tests
 - pytest exit code: 1
@@ -49,54 +52,54 @@
 ## Хвост лога (до 50 строк)
 
 ```
-        объекте setup (иначе клики падают TypeError в рантайме, сборка это не
-        ловит)."""
-        src = read(TABBAR)
-        ret = src.split("return {", 1)[1].split("};", 1)[0]
-        for fn in ("openTab", "openProfile", "closeSheet", "pickEdu", "logout"):
->           assert f"{fn}: {fn}" in ret, fn
-E           AssertionError: logout
-E           assert 'logout: logout' in '\n      visible: visible, active: active,\n      // BUG-068: openTab отсутствовал в возвращаемых bindings setup — кли...      // (App.vue) вбирает их (profileLogout)\n      uname: uname, initials: initials, openProfile: openProfile,\n    '
+>       page.click('.mtab:has-text("Кошелек")')
 
-tests/web/test_mobile_tabbar.py:114: AssertionError
-___________ test_mtabs_sheets_edu_profile_and_wiring_self_contained ____________
+tests/web/test_ui_playwright.py:5795: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../.hermes/installs/bc3c7f3f7c048e26/environments/4b83f5f31e1241558bbf5d735879fde0/venv/lib/python3.14/site-packages/playwright/sync_api/_generated.py:16300: in click
+    self._sync(
+../.hermes/installs/bc3c7f3f7c048e26/environments/4b83f5f31e1241558bbf5d735879fde0/venv/lib/python3.14/site-packages/playwright/_impl/page.py:1125: in click
+    return await self._main_frame.click(
+../.hermes/installs/bc3c7f3f7c048e26/environments/4b83f5f31e1241558bbf5d735879fde0/venv/lib/python3.14/site-packages/playwright/_impl/frame.py:587: in click
+    return await self._channel.click(
+../.hermes/installs/bc3c7f3f7c048e26/environments/4b83f5f31e1241558bbf5d735879fde0/venv/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:387: in finish
+    raise e from None
+../.hermes/installs/bc3c7f3f7c048e26/environments/4b83f5f31e1241558bbf5d735879fde0/venv/lib/python3.14/site-packages/playwright/_impl/channel_owner.py:352: in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 
-    def test_mtabs_sheets_edu_profile_and_wiring_self_contained():
-        """TC-S18-001/004: шиты — bottom-sheet с grab-хендлом: «Обучение» — 4 раздела ПДД
-        (сохранение действий desktop-сайдбара), «Профиль» — ФИО + «Выйти»;
-        wiring учетки внутри компонента (GET /api/auth/me с X-Session-Token —
-        FR-5, лениво при первом открытии; 401/403/!ok → toLogin — FR-7;
-        «Выйти» — POST /api/auth/logout → clearSession → главная — FR-8)."""
-        src = read(TABBAR)
-        assert "sheet = 'edu'" in src and "'profile'" in src
-        assert '.grab{width:38px;height:4px' in src
-        assert ".mtab-backdrop{position:fixed;inset:0" in src
-        for name in EDU_ITEMS:
-            assert f"tab: '{name}'" in src, name
->       assert "/api/auth/me" in src and "/api/auth/logout" in src
-E       AssertionError: assert ('/api/auth/me' in '<!-- МОБИЛЬНЫЙ ТАБ-БАР (Спринт 18, change add-mobile-adaptive, задача 18.1.1;\n     мокапы design/mocks/mobile/*.html...45deg,#2c4f3d,#132119);color:#a0f2bd;font-size:16px}\n.mi-go{color:#55ed9c;font-weight:200;font-size:18px}\n</style>\n' and '/api/auth/logout' in '<!-- МОБИЛЬНЫЙ ТАБ-БАР (Спринт 18, change add-mobile-adaptive, задача 18.1.1;\n     мокапы design/mocks/mobile/*.html...45deg,#2c4f3d,#132119);color:#a0f2bd;font-size:16px}\n.mi-go{color:#55ed9c;font-weight:200;font-size:18px}\n</style>\n')
+self = <playwright._impl.utils.zones.Zone object at 0x7cc4cf753700>
+func = <function ChannelOwner._wrap_api_call.<locals>.finish.<locals>.<lambda> at 0x7cc4cf89e2a0>
 
-tests/web/test_mobile_tabbar.py:129: AssertionError
-_________________ test_snav_nine_items_canonical_in_component __________________
+    async def run_async(self, func: Callable[[], Awaitable[R]]) -> R:
+        # Python: run() of an async function. The coroutine runs when it is awaited,
+        # so the zone must be current while it is awaited, not while it is created.
+        token = _async_local_storage.set(self)
+        try:
+>           return await func()
+                   ^^^^^^^^^^^^
+E           playwright._impl._errors.TimeoutError: Page.click: Timeout 30000ms exceeded.
+E           Call log:
+E             - waiting for locator(".mtab:has-text(\"Кошелек\")")
 
-    def test_snav_nine_items_canonical_in_component():
-        """Канонический список — 9 пунктов в модуле StudentSidebar.vue: порядок
-        data-tab/data-goto, иконки, состав (7 кнопок + 2 data-goto; Кошелек
-        удален решением Заказчика 2026-11-23; 3D-тренажёр добавлен волной 23)."""
-        nav = read(SIDEBAR).split('<nav class="snav">', 1)[1].split("</nav>", 1)[0]
-        attrs = re.findall(r'data-(?:tab|goto)="([^"]+)"', nav)
->       assert attrs == [value for _, _, value in ITEMS], attrs
-E       AssertionError: ['Главная', 'Мои заявки', '/instructor-choice', 'Мои брони', 'Знаки', 'Правила', ...]
-E       assert ['Главная', '...Правила', ...] == ['Главная', '...Правила', ...]
-E         
-E         At index 8 diff: 'Профиль' != '/game/'
-E         Left contains one more item: '/game/'
-E         Use -v to get more diff
+../.hermes/installs/bc3c7f3f7c048e26/environments/4b83f5f31e1241558bbf5d735879fde0/venv/lib/python3.14/site-packages/playwright/_impl/utils/zones.py:58: TimeoutError
+=============================== warnings summary ===============================
+tests/api/test_s9_backend.py::test_tc_s9be_007_parallel_exchanges_exactly_one_200
+  /home/hermes-bot/.hermes/installs/bc3c7f3f7c048e26/environments/4b83f5f31e1241558bbf5d735879fde0/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py:2274: UnsupportedFieldAttributeWarning: The 'alias' attribute with value 'application_id' was provided to the `Field()` function, which has no effect in the context it was used. 'alias' is field-specific metadata, and can only be attached to a model field using `Annotated` metadata or by assignment. This may have happened because an `Annotated` type alias using the `type` statement was used, or if the `Field()` function was attached to a single member of a union type.
+    warnings.warn(
 
-tests/web/test_sidebar_unified.py:56: AssertionError
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
-FAILED tests/web/test_mobile_tabbar.py::test_mtabs_setup_bindings_exposed - A...
-FAILED tests/web/test_mobile_tabbar.py::test_mtabs_sheets_edu_profile_and_wiring_self_contained
-FAILED tests/web/test_sidebar_unified.py::test_snav_nine_items_canonical_in_component
-3 failed, 573 passed, 6 skipped, 92 errors in 679.41s (0:11:19)
+FAILED tests/web/test_qa_s18_mobile.py::test_qa_s18_mobile_cards_live_390 - p...
+FAILED tests/web/test_ui_playwright.py::test_s19_home_chat_send_message_bubbles_no_session_tail
+FAILED tests/web/test_ui_playwright.py::test_s19_home_chat_history_survives_reload
+FAILED tests/web/test_ui_playwright.py::test_s19_home_chat_mobile_layout_390
+FAILED tests/web/test_ui_playwright.py::test_tc_ui_061_student_wallet_topup_updates_balance
+FAILED tests/web/test_ui_playwright.py::test_tc_ui_072_pdd_rules_toc_opens_chapter_without_reload
+FAILED tests/web/test_ui_playwright.py::test_tc_ui_076_pdd_tickets_fines_snav_tabs
+FAILED tests/web/test_ui_playwright.py::test_s18_mobile_login_bottomsheet_tabbar_cabinet
+FAILED tests/web/test_ui_playwright.py::test_s18_desktop_tabbar_hidden_and_fines_table_intact
+FAILED tests/web/test_ui_playwright.py::test_s18_mobile_geometry_hit_targets
+10 failed, 664 passed, 1 warning in 1010.15s (0:16:50)
 ```
