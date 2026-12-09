@@ -32,7 +32,7 @@
   <div v-if="variant !== 'instructors'" class="overlay" id="m-login"><button class="login-close" id="login-close" type="button" data-close aria-label="Закрыть" title="Закрыть">×</button><div class="modal" role="dialog" aria-label="Вход">
     <h2>Вход</h2><p class="sub">Войдите в личный кабинет</p>
     <div class="field"><label>Логин</label><input type="text" id="login-email" placeholder="email или телефон"></div>
-    <div class="field"><label>Пароль</label><input type="password" id="login-password" placeholder="••••••••"></div>
+    <div class="field"><label>Пароль</label><input type="password" id="login-password" placeholder="••••••••"><button type="button" class="pw-eye" data-eye="login-password" aria-label="Показать пароль" title="Показать или скрыть пароль" onclick="var t=document.getElementById(this.getAttribute('data-eye'));if(t){t.type=t.type==='password'?'text':'password';this.classList.toggle('on');}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
     <p class="err" id="login-error" :style="{display: error ? 'block' : 'none'}" style="margin:14px 0 0;font-size:13px;color:#ff9c9c;">{{ error }}</p>
     <div class="actions"><button class="btn btn-primary" id="login-submit">Войти</button><button class="btn btn-ghost" data-close>Отмена</button></div>
     <p class="alt">Нет аккаунта? <button id="to-register">Зарегистрироваться</button></p>
@@ -43,7 +43,7 @@
   <div v-else class="overlay" id="m-login"><button class="login-close" id="login-close" type="button" aria-label="Закрыть" title="Закрыть">×</button><div class="modal" role="dialog" aria-label="Вход">
     <h2>Вход</h2><p>Войдите в личный кабинет</p>
     <div class="field"><span>Логин</span><input type="text" id="login-email" placeholder="email или телефон"></div>
-    <div class="field"><span>Пароль</span><input type="password" id="login-password" placeholder="••••••••"></div>
+    <div class="field"><span>Пароль</span><input type="password" id="login-password" placeholder="••••••••"><button type="button" class="pw-eye" data-eye="login-password" aria-label="Показать пароль" title="Показать или скрыть пароль" onclick="var t=document.getElementById(this.getAttribute('data-eye'));if(t){t.type=t.type==='password'?'text':'password';this.classList.toggle('on');}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
     <p class="err" id="login-error" :style="{display: error ? 'block' : 'none'}" style="color:#ff9c9c;">{{ error }}</p>
     <div class="actions"><button class="btn primary" id="login-submit">Войти</button><button class="btn ghost" data-close>Отмена</button></div>
   </div></div>

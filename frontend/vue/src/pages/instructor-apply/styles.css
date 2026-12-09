@@ -16,3 +16,12 @@ label.upload{border:1px dashed #ffffff2c;border-radius:13px;padding:14px;display
 .upload-error{display:none;margin-top:7px;color:#ff9c9c;font-size:10px;line-height:1.5}
 .upload-error.show{display:block}
 @media(max-width:850px){.layout{grid-template-columns:1fr;gap:30px;padding-top:35px}.intro p{max-width:650px}.path{grid-template-columns:repeat(3,1fr);gap:12px}.path-row{gap:9px}.side-note{margin-top:20px}.form-card{max-width:none}}@media(max-width:560px){.wrap{width:calc(100% - 30px)}header{height:70px}.brand{font-size:17px}.check{width:27px;height:27px;font-size:17px;border-width:3px}.back{font-size:11px}.layout{padding:30px 0 45px;gap:24px}.intro h1{font-size:42px}.intro p{font-size:13px}.path{grid-template-columns:1fr;gap:14px}.path-row span{font-size:10px}.form-card{padding:19px;border-radius:20px}.form-head h2{font-size:21px}.badge{font-size:9px}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.choice{flex-direction:column}.choice label{width:100%}.submit-row{align-items:flex-start;flex-direction:column}.submit{width:100%}.foot{flex-direction:column}}
+
+/* BUG-085 (пожелание Заказчика 2026-12-08 #19): «показать пароль» — глазок
+   в полях пароля анкеты инструктора. Новые правила — в конце файла. */
+.field{position:relative}
+.field input[type="password"]{padding-right:40px}
+.pw-eye{position:absolute;right:8px;bottom:5px;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#7e9099;cursor:pointer;border-radius:8px}
+.pw-eye svg{width:19px;height:19px}
+.pw-eye:hover,.pw-eye.on{color:#75eca4}
+.pw-eye.on::after{content:"";position:absolute;width:22px;height:1.6px;background:currentColor;transform:rotate(-45deg);border-radius:2px}

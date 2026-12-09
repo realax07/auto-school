@@ -41,8 +41,8 @@
     <div class="field"><label>Email</label><input type="email" id="reg-email" placeholder="you@example.com"></div>
     <div class="field"><label>Телефон</label><input type="tel" id="reg-phone" placeholder="+7 (___) ___-__-__"><div class="hint">Используем для связи по расписанию и экзаменам</div></div>
     <div class="row">
-      <div class="field"><label>Пароль</label><input type="password" id="reg-password" placeholder="••••••••"></div>
-      <div class="field"><label>Подтверждение</label><input type="password" id="reg-password-confirm" placeholder="••••••••"></div>
+      <div class="field"><label>Пароль</label><input type="password" id="reg-password" placeholder="••••••••"><button type="button" class="pw-eye" data-eye="reg-password" aria-label="Показать пароль" title="Показать или скрыть пароль" onclick="var t=document.getElementById(this.getAttribute('data-eye'));if(t){t.type=t.type==='password'?'text':'password';this.classList.toggle('on');}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+      <div class="field"><label>Подтверждение</label><input type="password" id="reg-password-confirm" placeholder="••••••••"><button type="button" class="pw-eye" data-eye="reg-password-confirm" aria-label="Показать пароль" title="Показать или скрыть пароль" onclick="var t=document.getElementById(this.getAttribute('data-eye'));if(t){t.type=t.type==='password'?'text':'password';this.classList.toggle('on');}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
     </div>
     <!-- Спринт 9 (change add-personal-data-policy, задача 5.2, FR-78):
        обязательный чекбокс согласия с политикой персональных данных

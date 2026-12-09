@@ -16,7 +16,7 @@
   <div class="modal" role="dialog" aria-label="Вход">
     <h2>Вход</h2><p>Войдите в личный кабинет</p>
     <div class="field"><span>Логин</span><input type="text" id="login-email" placeholder="email или телефон"></div>
-    <div class="field"><span>Пароль</span><input type="password" id="login-password" placeholder="••••••••"></div>
+    <div class="field"><span>Пароль</span><input type="password" id="login-password" placeholder="••••••••"><button type="button" class="pw-eye" data-eye="login-password" aria-label="Показать пароль" title="Показать или скрыть пароль" onclick="var t=document.getElementById(this.getAttribute('data-eye'));if(t){t.type=t.type==='password'?'text':'password';this.classList.toggle('on');}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
     <p class="err" id="login-error" style="display:none;color:#ff9c9c;"></p>
     <div class="actions"><button class="btn primary" id="login-submit">Войти</button><button class="btn ghost" data-close>Отмена</button></div>
   </div>
