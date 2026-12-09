@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- Мокап (пожелание Заказчика 2026-12-08 #14, на согласование): раздел «Профиль» кабинета ученика.
+     Канон: сайдбар (добавлен пункт «Профиль»), shell — как в реализованных разделах С17/С19.
+     Глазки полей пароля — canon BUG-085 (показать-пароль). Статистика: билеты (попытки), материалы (прочитано). -->
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>СберАвтошкола — Профиль (мокап)</title><style>
+*{box-sizing:border-box}html,body{margin:0;min-width:320px;background:#020b13;color:#f7fbfa;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;color:inherit;cursor:pointer}
+.cabinet{display:grid;grid-template-columns:260px 1fr;min-height:100svh}
+.side{display:flex;flex-direction:column;gap:26px;padding:26px 22px;border-right:1px solid rgba(217,239,238,.12);background:rgba(6,16,22,.55)}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:650;letter-spacing:-1.2px}.brand em{font-style:normal;color:#55ed9c}
+.check{width:34px;height:34px;display:grid;place-items:center;border:4px solid #49ec9a;border-radius:50%;color:#58efa3;font-size:22px;font-weight:500;transform:rotate(-8deg)}
+.brand small{display:block;font-size:11px;color:#8fa3aa;font-weight:400;letter-spacing:0}
+.side-nav{display:flex;flex-direction:column;gap:6px}
+.side-nav a{display:block;padding:11px 16px;border-radius:14px;color:#c9d6da;font-size:14px;text-decoration:none}
+.side-nav a:hover{background:rgba(73,236,154,.08);color:#f7fbfa}
+.side-nav a.on{background:rgba(73,236,154,.14);color:#55ed9c;border:1px solid rgba(73,236,154,.3)}
+.side-user{margin-top:auto;display:flex;flex-direction:column;gap:10px;font-size:14px;color:#dcebe9}
+.logout{padding:8px 20px;border:1px solid #ffffff40;border-radius:999px;background:transparent;font-size:13px}
+.logout:hover{border-color:#49ec9a}
+.frame{padding:26px 34px 46px}
+.kicker{font-size:12px;letter-spacing:.2em;color:#8fa3aa;text-transform:uppercase}
+h1{margin:10px 0 6px;font-size:30px;font-weight:550;letter-spacing:-.02em}
+.sub{color:#93a4ac;font-size:14px;margin:0 0 24px;line-height:1.5}
+.card{border:1px solid rgba(221,249,245,.14);border-radius:18px;background:rgba(9,22,28,.9);padding:22px;margin-bottom:18px;max-width:640px}
+.card h3{margin:0 0 16px;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:13px;color:#b7c6ca;margin-bottom:7px}
+.fld input{width:100%;height:52px;padding:0 46px 0 18px;border:1px solid rgba(230,250,248,.2);border-radius:16px;background:rgba(10,26,33,.7);color:#f2faf9;font-size:16px;outline:none}
+.fld input:focus{border-color:#49ec9a;box-shadow:0 0 0 3px rgba(73,236,154,.14)}
+.fld input[readonly]{color:#93a4ac;background:rgba(10,26,33,.4)}
+.fld{position:relative}
+.fld input[type=password]{padding-right:48px}
+.pw-eye{position:absolute;right:12px;bottom:9px;width:34px;height:34px;display:grid;place-items:center;padding:0;border:0;background:transparent;color:#7d939a;cursor:pointer;border-radius:8px}
+.pw-eye svg{width:20px;height:20px}
+.pw-eye:hover,.pw-eye.on{color:#55ed9c}
+.fld .hint{font-size:12px;color:#7d939a;margin-top:6px}
+.btnp{display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 26px;border:0;border-radius:999px;background:linear-gradient(95deg,#3fe58f,#2bd47e);color:#04241a;font-size:15px;font-weight:600;cursor:pointer}
+.btnp.gh{background:transparent;border:1px solid rgba(230,250,248,.28);color:#e8f5f3}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.stat{border:1px solid rgba(221,249,245,.1);border-radius:14px;padding:16px;background:rgba(10,26,33,.5)}
+.stat b{display:block;font-size:26px;font-weight:650;letter-spacing:-.02em;color:#55ed9c}
+.stat span{font-size:12px;color:#8fa3aa}
+.bar{height:6px;border-radius:6px;background:rgba(148,163,164,.16);margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#3fe58f,#2bd47e)}
+.sline{display:flex;justify-content:space-between;font-size:13px;color:#c9d6da;margin-top:12px}
+.sline:first-child{margin-top:0}
+.alink{color:#55ed9c;font-size:13px;text-decoration:none;border-bottom:1px dashed rgba(85,237,156,.5)}
+</style></head><body>
+
+<div class="cabinet">
+<aside class="side">
+  <div class="brand"><span class="check">✓</span><span><em>Сбер</em>Автошкола<small>Кабинет ученика</small></span></div>
+  <nav class="side-nav">
+    <a href="#">Главная</a>
+    <a href="#">Мои заявки</a>
+    <a href="#">Выбрать инструктора</a>
+    <a href="#">Мои брони</a>
+    <a href="#">Знаки</a>
+    <a href="#">Правила</a>
+    <a href="#">Билеты</a>
+    <a href="#">Штрафы</a>
+    <a href="#" class="on">Профиль</a>
+  </nav>
+  <div class="side-user"><span class="uname">Иван Ковалёв</span><button class="logout">Выйти</button></div>
+</aside>
+<main class="frame">
+
+<div class="page-head"><div><div class="kicker">Кабинет · Аккаунт</div><h1>Профиль</h1>
+<p class="sub">Личные данные, пароль и статистика обучения. Данные используются для связи и записей на занятия.</p></div></div>
+
+<div class="card">
+  <h3>Личные данные</h3>
+  <div class="fld"><label>ФИО</label><input readonly value="Иван Ковалёв"><div class="hint">Изменение ФИО — через заявку в автошколу</div></div>
+  <div class="row2">
+    <div class="fld"><label>Мобильный телефон</label><input value="+7 (912) 345-67-89"></div>
+    <div class="fld"><label>Почта</label><input value="ivan@example.ru"></div>
+  </div>
+  <div class="fld"><label>Логин</label><input readonly value="+7 (912) 345-67-89"><div class="hint">Вход по телефону</div></div>
+  <button class="btnp">Сохранить данные</button>
+</div>
+
+<div class="card">
+  <h3>Смена пароля</h3>
+  <div class="fld"><label>Текущий пароль</label><input type="password" placeholder="••••••••"><button class="pw-eye" aria-label="Показать пароль"><svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+  <div class="row2">
+    <div class="fld"><label>Новый пароль</label><input type="password" placeholder="Минимум 8 символов"><button class="pw-eye" aria-label="Показать пароль"><svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+    <div class="fld"><label>Повторите новый пароль</label><input type="password" placeholder="Повтори пароль"><button class="pw-eye" aria-label="Показать пароль"><svg viewBox="0 0 24 24" fill="none" width="20" height="20"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
+  </div>
+  <button class="btnp gh">Сменить пароль</button>
+</div>
+
+<div class="card">
+  <h3>Статистика обучения</h3>
+  <div class="stats">
+    <div class="stat"><b>12</b><span>попыток билетов</span>
+      <div class="bar"><i style="width:80%"></i></div>
+      <div class="sline"><span>Средний результат</span><b style="font-size:13px;color:#55ed9c">16 / 20</b></div>
+      <div class="sline"><span>Лучший</span><b style="font-size:13px;color:#55ed9c">19 / 20</b></div>
+    </div>
+    <div class="stat"><b>96 / 321</b><span>знаков изучено</span>
+      <div class="bar"><i style="width:30%"></i></div>
+      <div class="sline"><span>Правила</span><b style="font-size:13px;color:#55ed9c">8 / 26 глав</b></div>
+      <div class="sline"><span>Прочитано</span><b style="font-size:13px;color:#55ed9c">104 материала</b></div>
+    </div>
+  </div>
+  <p style="margin:16px 0 0"><a class="alink" href="#">К тренажёру билетов →</a></p>
+</div>
+
+</main>
+</div>
+</body></html>
