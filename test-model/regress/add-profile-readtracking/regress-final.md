@@ -2,7 +2,7 @@
 
 - change: add-profile-readtracking
 - date: 2026-12-09T15:02:02+00:00
-- commit: 317281f581287726c93b756288073c20fb82c0f1
+- commit: d84b8f658e5b22a9a506ebf400224db9faa4a2b1
 - worktree: /home/hermes-bot/wt-s24
 - verdict: PASS
 - tier: domain (эшелон 1: доменный regress)
