@@ -1,4 +1,4 @@
-<!-- Reviewer-Delegation: hermes (ПМ-сеанс 20261102_073213_809545c6) | 2026-12-09 -->
+<!-- Reviewer-Delegation: deleg-20261102_073213_809545c6 (ПМ-сеанс, автор ревью) | 2026-12-09 -->
 
 # Review-add-profile-readtracking-001
 
