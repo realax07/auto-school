@@ -6100,3 +6100,46 @@ def test_bug088_tab_back_button_walks_history(page, server):
     page.go_forward()
     expect(page.locator("#sec-bookings")).to_be_visible()
     assert page.evaluate("location.hash") == "#/my-bookings"
+
+
+# ------------------------------------------- С24: профиль + прочитанность
+def test_s24_profile_data_and_sign_read_e2e(page, server):
+    """TC-S24-E2E-001 (change add-profile-readtracking, задача 3.3): вход →
+    раздел «Профиль» — правка телефона сохраняется и переживает
+    перезагрузку; «Знаки» — открытие детали отмечает знак прочитанным,
+    состояние переживает перезагрузку (unread/read классы)."""
+    from playwright.sync_api import expect
+    _seed_session(page, "session_token", _student_token(server))
+    page.goto(f"{server}/cabinet#/profile")
+    expect(page.locator("#sec-profile")).to_be_visible()
+
+    # правка телефона: новое значение → Сохранить → без ошибки
+    new_phone = "+7 (999) 123-45-67"
+    page.locator("#pf-phone").fill(new_phone)
+    page.locator("#pf-save").click()
+    page.wait_for_timeout(700)
+    expect(page.locator("#pf-phone-err")).to_be_hidden()
+
+    # перезагрузка: значение сохранилось в БД (GET /api/auth/profile)
+    page.reload()
+    expect(page.locator("#sec-profile")).to_be_visible()
+    expect(page.locator("#pf-phone")).to_have_value(new_phone)
+
+    # «Знаки»: открытие детали знака — отметка прочитанным
+    page.goto(f"{server}/cabinet#/pdd-signs")
+    expect(page.locator('[data-test="pdd-grid"] .zn').first).to_be_visible()
+    first_sign = page.locator('[data-test="pdd-grid"] .zn').first
+    first_sign.click()
+    expect(page.locator('[data-test="pdd-modal"]')).to_be_visible()
+    page.locator('[data-test="pdd-close"]').click()
+    expect(page.locator('[data-test="pdd-modal"]')).to_have_count(0)
+
+    # перезагрузка: первый знак — read, второй — unread (точка)
+    page.reload()
+    page.goto(f"{server}/cabinet#/pdd-signs")
+    expect(page.locator('[data-test="pdd-grid"] .zn').first).to_be_visible()
+    page.wait_for_timeout(900)  # GET reads догружается в смонтированную секцию
+    cls = page.locator('[data-test="pdd-grid"] .zn').first.get_attribute("class")
+    assert "read" in cls, f"первый знак не отмечен прочитанным: {cls}"
+    cls2 = page.locator('[data-test="pdd-grid"] .zn').nth(1).get_attribute("class")
+    assert "unread" in cls2, f"второй знак должен быть непрочитанным: {cls2}"
