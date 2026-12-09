@@ -16,6 +16,9 @@ from backend.ai.routes import router as ai_router
 from backend.auth.admin import router as admin_router
 from backend.auth.application_status import router as application_status_router
 from backend.auth.auth import router as auth_router
+# С24 (add-profile-readtracking, задачи 1.2/1.3): правка профиля и смена
+# пароля ученика (/api/auth/* — guard сессии, механика guards.require_role)
+from backend.auth.profile import router as profile_router
 from backend.student.booking import router as booking_router
 from backend.instructor.dashboard import router as dashboard_router
 from backend.auth.instructor_admin import router as instructor_admin_router
@@ -27,6 +30,9 @@ from backend.instructor.instructors import router as instructors_router
 from backend.policy.policy import router as policy_router
 from backend.auth.register import router as register_router
 from backend.student.reviews import router as reviews_router
+# С24 (add-profile-readtracking, задачи 1.4/1.5): отметки прочитанности,
+# попытки билетов и статистика профиля (/api/student/* — правило префиксов)
+from backend.student.reads import router as student_reads_router
 from backend.student.student_marketplace import router as student_marketplace_router
 from backend.student.student_requests import router as student_requests_router
 from backend.wallet.wallets import router as wallet_router
@@ -125,6 +131,9 @@ def create_app() -> FastAPI:
     app.include_router(register_router)
     app.include_router(admin_router)
     app.include_router(auth_router)
+    # С24 (add-profile-readtracking, задачи 1.2/1.3): PATCH /api/auth/profile
+    # и POST /api/auth/password — правка данных/пароля СВОЕЙ сессии
+    app.include_router(profile_router)
     # Спринт 2, часть 1 (задача 5.1): заявки и модерация
     app.include_router(instructors_router)
     app.include_router(instructor_admin_router)
@@ -146,6 +155,9 @@ def create_app() -> FastAPI:
     app.include_router(student_marketplace_router)
     app.include_router(reviews_router)
     app.include_router(student_requests_router)
+    # С24 (add-profile-readtracking, задачи 1.4/1.5): reads/ticket-attempts/
+    # stats — контур ученика (правило префиксов design.md)
+    app.include_router(student_reads_router)
     app.include_router(instructor_summary_router)
     # Спринт 16 (add-wallet-economy, задача 16.2.1): кошелек ученика
     # (правило префиксов: /api/wallet/* — контур ученика)

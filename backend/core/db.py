@@ -310,6 +310,41 @@ CREATE TABLE IF NOT EXISTS ai_messages (
 );
 CREATE INDEX IF NOT EXISTS idx_ai_messages_user
   ON ai_messages(user_id, created_at);
+
+-- С24 (add-profile-readtracking, задача 1.1): отметки прочитанности
+-- материалов (канон С17/С16 — CREATE TABLE IF NOT EXISTS в _SCHEMA, только
+-- параметризованные ?-запросы, NFR-2). kind — тип материала ('sign' —
+-- дорожные знаки, 'rule' — глава правил), item_id — номер знака ('1.13')
+-- или id главы правил ('1'…'26'). UNIQUE(user_id,kind,item_id) —
+-- идемпотентный upsert (INSERT OR IGNORE): повторное открытие того же
+-- материала не создает дубль; isolation — выборки строго по user_id
+-- сессии (per-аккаунт отметки, design.md «Хранилище»).
+CREATE TABLE IF NOT EXISTS material_reads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('sign','rule')),
+  item_id TEXT NOT NULL,
+  read_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (user_id, kind, item_id)
+);
+CREATE INDEX IF NOT EXISTS idx_material_reads_user
+  ON material_reads(user_id, kind);
+
+-- С24 (задача 1.1, снято решение С17 «результаты билетов без
+-- персистентности»): попытки билетов тренажера — append-only журнал
+-- (попытка пишется при финише, DELETE/UPDATE доменом не выполняются —
+-- статистика профиля агрегирует по user_id сессии; учёт с 2026-12-08).
+CREATE TABLE IF NOT EXISTS ticket_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  ticket_id TEXT NOT NULL,
+  category TEXT NOT NULL,
+  correct INTEGER NOT NULL,
+  total INTEGER NOT NULL,
+  finished_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_ticket_attempts_user
+  ON ticket_attempts(user_id, finished_at);
 """
 
 # Спринт 0–1: users.role (add-instructor-flow, задача 1.2, sdd.md §16).
@@ -614,7 +649,11 @@ def init_db() -> None:
     перестройка booking под статус 'completed' и снапшот-колонки
     (легаси-строки: price NULL / hold 0 / completed_at NULL — вне
     экономики) + бэкфилл instructors из users (role='instructor',
-    INSERT OR IGNORE — идемпотентно, комиссия по умолчанию 10)."""
+    INSERT OR IGNORE — идемпотентно, комиссия по умолчанию 10).
+    С24 (add-profile-readtracking, задача 1.1) — таблицы material_reads
+    (UNIQUE(user_id,kind,item_id) — идемпотентные отметки прочитанного)
+    и ticket_attempts (журнал попыток билетов) — CREATE TABLE IF NOT
+    EXISTS, прецедент ai_messages (С16)."""
     conn = get_conn()
     try:
         conn.executescript(_SCHEMA)
