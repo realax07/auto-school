@@ -110,7 +110,10 @@ def test_mtabs_setup_bindings_exposed():
     ловит)."""
     src = read(TABBAR)
     ret = src.split("return {", 1)[1].split("};", 1)[0]
-    for fn in ("openTab", "openProfile", "closeSheet", "pickEdu", "logout"):
+    # С24 (change add-profile-readtracking): «Профиль» таб открывает РАЗДЕЛ
+    # (открытие раздела берет на себя App.vue) — logout ушел из шита в
+    # раздел (profileLogout в App.vue), из setup-возврата компонента убран.
+    for fn in ("openTab", "openProfile", "closeSheet", "pickEdu"):
         assert f"{fn}: {fn}" in ret, fn
 
 
@@ -126,10 +129,16 @@ def test_mtabs_sheets_edu_profile_and_wiring_self_contained():
     assert ".mtab-backdrop{position:fixed;inset:0" in src
     for name in EDU_ITEMS:
         assert f"tab: '{name}'" in src, name
-    assert "/api/auth/me" in src and "/api/auth/logout" in src
-    assert "X-Session-Token" in src and "getToken" in src
-    assert "toLogin" in src and "clearSession" in src
-    assert "location.href = '/'" in src
+    # С24: /api/auth/me остался в компоненте (uname/initials);
+    # «Выйти» (POST /api/auth/logout → clearSession → главная, FR-8)
+    # перенесен в раздел «Профиль» — App.vue (profileLogout, #pf-logout)
+    assert "/api/auth/me" in src
+    app_src = read(ROOT / "frontend/vue/src/pages/cabinet/App.vue")
+    assert "/api/auth/logout" in app_src and "profileLogout" in app_src
+    # токен-механика — в shared api/getToken (импорт в компоненте,
+    # заголовок ставит общий клиент); 401/403 → toLogin на месте
+    assert "import { api, getToken, toLogin }" in src
+    assert "toLogin" in src and "getToken()" in src
 
 
 def test_cabinet_integrates_tabbar_sidebar_hidden_le760():
