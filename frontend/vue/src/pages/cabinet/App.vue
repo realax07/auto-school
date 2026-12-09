@@ -1301,8 +1301,15 @@ export default {
           : isTickets ? '#/pdd-tickets'
           : isFines ? '#/pdd-fines'
           : '';
+        // BUG-088 (пожелание Заказчика 2026-12-08 #16): pushState вместо
+        // replaceState — каждое движение по вкладкам кабинета создает запись
+        // истории: кнопка «назад» браузера возвращается к предыдущей вкладке
+        // (обход записей, отличающихся только фрагментом, fireEvent'ит
+        // hashchange — роутит routeHash ниже). Замена фрагмента на равный
+        // не дублирует запись (guard). «Главная» — без хеша (стартовая
+        // запись /cabinet остается без фрагмента).
         if (location.hash !== wantHash) {
-          try { history.replaceState(null, '', location.pathname + location.search + (wantHash || '')); } catch (e) {}
+          try { history.pushState(null, '', location.pathname + location.search + (wantHash || '')); } catch (e) {}
         }
         if (isReq) loadRequests();
         if (isBk) loadBookingsSection();
@@ -1342,6 +1349,13 @@ export default {
       // хеш-бутстрап BUG-047/Спринт 16/17/замечание 2026-11-16: ссылки вида
       // /cabinet#/pdd-* работают И вживую (hashchange), а не только при загрузке
       function routeHash() {
+        // BUG-088: «назад» со вкладки на стартовую запись (/cabinet без
+        // фрагмента) возвращает «Главную»; при загрузке curTab уже
+        // «Главная» — повторный navTo (и повторный aiLoadHistory) не нужен
+        if (!location.hash || location.hash === '#/') {
+          if (curTab.value !== 'Главная') navTo('Главная');
+          return;
+        }
         if (location.hash === '#/my-requests') navTo('Мои заявки');
         else if (location.hash === '#/my-bookings') navTo('Мои брони');
         else if (location.hash === '#/wallet') navTo('Кошелек');
