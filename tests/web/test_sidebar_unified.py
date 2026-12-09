@@ -39,6 +39,9 @@ ITEMS = [
     ("Правила", "☰", "Правила"),
     ("Билеты", "◉", "Билеты"),
     ("Штрафы", "⚠", "Штрафы"),
+    # С24 (change add-profile-readtracking): пункт «Профиль» — по пожеланию
+    # Заказчика 2026-12-08 (мокап profile-student.html, аппрув «Окей»)
+    ("Профиль", "☺", "Профиль"),
     ("3D-тренажёр ПДД", "▶", "/game/"),
 ]
 
@@ -48,7 +51,7 @@ def read(p: Path) -> str:
 
 
 def test_snav_nine_items_canonical_in_component():
-    """Канонический список — 9 пунктов в модуле StudentSidebar.vue: порядок
+    """Канонический список — 10 пунктов в модуле StudentSidebar.vue (С24: +Профиль): порядок
     data-tab/data-goto, иконки, состав (7 кнопок + 2 data-goto; Кошелек
     удален решением Заказчика 2026-11-23; 3D-тренажёр добавлен волной 23)."""
     nav = read(SIDEBAR).split('<nav class="snav">', 1)[1].split("</nav>", 1)[0]
@@ -56,7 +59,7 @@ def test_snav_nine_items_canonical_in_component():
     assert attrs == [value for _, _, value in ITEMS], attrs
     icons = re.findall(r'<span class="ico">([^<]+)</span>', nav)
     assert icons == [ico for _, ico, _ in ITEMS], icons
-    assert nav.count("<button") == 9
+    assert nav.count("<button") == 10  # С24: +Профиль
 
 
 def test_sidebar_wiring_self_contained():

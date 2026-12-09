@@ -157,9 +157,8 @@ def test_qa_s18_mobile_cards_live_390(browser, server):
     «Главной» НЕТ в live 390px) — без ослабления инвариантов кошелька,
     знаков и штрафов."""
     token = _student_token(server)
-    status, data = api("POST", "/api/wallet/topup", base=server, token=token,
-                       body={"amount_kop": 300000})
-    assert status == 200 and data and data["ok"], (status, data)
+    # С22: POST /api/wallet/topup + нога истории кошелька сняты — раздел
+    # удален по решению Заказчика («из ученика убрать раздел кошелек»)
 
     page, ctx = _mobile_page(browser, token)
     try:
@@ -175,22 +174,8 @@ def test_qa_s18_mobile_cards_live_390(browser, server):
         expect(page.locator(".ai-hello")).to_have_text("Добрый день!")
         expect(page.locator("#ai-composer")).to_be_visible()
 
-        # 18.2.4: история кошелька — карточки вместо таблицы (есть 1 topup)
-        page.locator(".mtab", has_text="Кошелек").click()
-        expect(page.locator("#sec-wallet")).to_be_visible()
-        expect(page.locator("#hist .wal-ttype").first).to_have_text("Пополнение")
-        assert page.locator("#hist").evaluate(
-            "el => getComputedStyle(el.closest('table')"
-            ".querySelector('thead')).display") == "none"
-        assert page.locator("#hist").evaluate(
-            "el => getComputedStyle(el).display") == "grid"
-        row = page.locator("#hist tr").first
-        assert row.evaluate(
-            "el => getComputedStyle(el).display") == "grid"
-        radius = row.evaluate("el => getComputedStyle(el).borderTopLeftRadius")
-        assert radius not in ("", "0px"), radius  # карточка, не строка таблицы
-        assert page.locator("#hist .wal-amount").first.evaluate(
-            "el => getComputedStyle(el).order") == "2"
+        # С22: нога 18.2.4 (история кошелька карточками) снята вместе
+        # с разделом — инвариант карточек-вместо-таблицы ушел с фичей
 
         # 18.3.1: сетка знаков — ровно 2 колонки на мобиле (шит «Обучение»;
         # pickEdu закрывает шит и открывает раздел — повторное открытие чисто)

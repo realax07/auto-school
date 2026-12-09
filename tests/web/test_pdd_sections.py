@@ -249,7 +249,11 @@ def test_pdd_rules_mockup_fragments_in_component():
         'class="prav-wrap"',
         'class="toc"',
         'class="toc-item"',
-        ':class="{ on: c.id === activeId }"',
+        # С24 (2.4, change add-profile-readtracking): к канону мокапа
+        # добавлены read/unread классы (одобренный Заказчиком
+        # мокап pdd-read-tracking 2026-12-08) — новое канонное
+        # состояние toc-item
+        ':class="{ on: c.id === activeId, unread: !chapterRead(c.id), read: chapterRead(c.id) }"',
         '@click="openChapter(c.id)"',
         'class="chapter"',
         '<h2>{{ activeChapter.title }}</h2>',
@@ -527,7 +531,8 @@ def test_pdd_four_section_skeletons_in_both_carriers():
 
 
 def test_pdd_snav_nine_items_order():
-    """Сайдбар — 8 пунктов (Кошелек удален решением Заказчика 2026-11-23
+    """Сайдбар — 9 пунктов (С24: +Профиль по пожеланию 2026-12-08;
+    Кошелек удален решением Заказчика 2026-11-23
     «из ученика убрать раздел кошелек»): 7 data-tab + data-goto;
     обучающие ПДД — после «Мои брони» в порядке Знаки→Правила→Билеты→Штрафы
     (без перегруппировки). Носитель — StudentSidebar.vue (единый модуль,
@@ -535,9 +540,12 @@ def test_pdd_snav_nine_items_order():
     src = SIDEBAR.read_text(encoding="utf-8")
     nav = src.split('<nav class="snav">')[1].split("</nav>")[0]
     buttons = re.findall(r'data-(?:tab|goto)="([^"]+)"', nav)
+    # С24 (change add-profile-readtracking): пункт «Профиль» добавлен
+    # по пожеланию Заказчика 2026-12-08 (бэклог #14, мокап profile-student
+    # одобрен «Окей») — после «Штрафы», перед ссылкой на игру
     assert buttons == [
         "Главная", "Мои заявки", "/instructor-choice", "Мои брони",
-        "Знаки", "Правила", "Билеты", "Штрафы", "/game/",
+        "Знаки", "Правила", "Билеты", "Штрафы", "Профиль", "/game/",
     ], buttons
     # разметка .snav — ровно в одном месте (в модуле), дублей на страницах нет
     assert '<nav class="snav">' not in cabinet_html()

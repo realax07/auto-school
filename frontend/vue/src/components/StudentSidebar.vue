@@ -7,10 +7,12 @@
      — на страницах вне «активного» переноса терялись ФИО и «Выйти»
      внизу слева (BUG-065).
 
-     Состав (канонический список ученика, Замечание 2026-11-15 №1):
+     Состав (канонический список ученика, Замечание 2026-11-15 №1 + С24):
      логотип (side-brand) → навигация (snav: Главная/Мои заявки/Выбрать
-     инструктора/Мои брони/Кошелек/Знаки/Правила/Билеты/Штрафы) → учётка
-     внизу слева (side-user: uname ФИО + «Выйти», замечание №4).
+     инструктора/Мои брони/Знаки/Правила/Билеты/Штрафы/Профиль — пункт
+     «Профиль» добавлен по пожеланию Заказчика, change
+     add-profile-readtracking, задача 2.1) → учётка внизу слева (side-user:
+     uname ФИО + «Выйти», замечание №4).
 
      Самодостаточность wiring (независимо от страницы):
      - ФИО — компонент тянет САМ: GET /api/auth/me с X-Session-Token из
@@ -52,6 +54,11 @@
     <button type="button" :class="{ on: isActive('Правила') }" data-tab="Правила" @click="go('Правила')"><span class="ico">☰</span>Правила</button>
     <button type="button" :class="{ on: isActive('Билеты') }" data-tab="Билеты" @click="go('Билеты')"><span class="ico">◉</span>Билеты</button>
     <button type="button" :class="{ on: isActive('Штрафы') }" data-tab="Штрафы" @click="go('Штрафы')"><span class="ico">⚠</span>Штрафы</button>
+    <!-- BUG/С24: пункт добавлен по пожеланию Заказчика (change
+         add-profile-readtracking, задача 2.1 — мокап
+         design/mocks/profile-student.html, аппрув «Окей» 2026-12-08);
+         открывает раздел «Профиль» (#sec-profile, хеш #/profile) -->
+    <button type="button" :class="{ on: isActive('Профиль') }" data-tab="Профиль" @click="go('Профиль')"><span class="ico">☺</span>Профиль</button>
     <button type="button" data-goto="/game/" @click="gotoExternal('/game/')"><span class="ico">▶</span>3D-тренажёр ПДД<span class="beta-badge">бета</span></button>
   </nav>
   <!-- Волна 21.4 (add-roles-theme-landing): переключатель тем — сегмент
@@ -129,6 +136,9 @@ export default {
       'Правила': '#/pdd-rules',
       'Билеты': '#/pdd-tickets',
       'Штрафы': '#/pdd-fines',
+      // С24 (add-profile-readtracking, 2.1): раздел «Профиль» — канонический
+      // хеш (BUG-047-паттерн: вне кабинета вход сразу на разделе)
+      'Профиль': '#/profile',
     };
 
     function page() {

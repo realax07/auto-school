@@ -245,6 +245,28 @@ export default {
     finish() {
       this.stopTimer();
       this.finished = true;
+      // С24 (2.5, FR-P3): попытка билета — в пер-аккаунтную статистику
+      // (POST /api/student/ticket-attempts). Fire-and-forget: сбой запроса
+      // не мешает экрану результата (статистика догонит следующей попыткой)
+      if (this.ticketId && this.questions.length) {
+        try {
+          fetch('/api/student/ticket-attempts', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-Session-Token': (function () {
+                try { return sessionStorage.getItem('session_token') || ''; } catch (e) { return ''; }
+              })(),
+            },
+            body: JSON.stringify({
+              ticket_id: this.ticketId,
+              category: this.category,
+              correct: this.score.good,
+              total: this.questions.length,
+            }),
+          }).catch(function () {});
+        } catch (e) { /* silent — FR-P3 */ }
+      }
     },
     again() {
       this.restartRun();

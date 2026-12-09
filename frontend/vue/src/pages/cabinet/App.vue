@@ -368,6 +368,99 @@
   <pdd-fines v-if="pddFinesVisited"></pdd-fines>
 </div>
 
+<!-- С24 (add-profile-readtracking, задачи 2.1/2.2/2.5): раздел «Профиль» —
+     мокап design/mocks/profile-student.html (аппрув «Окей» 2026-12-08,
+     вёрстка дословно по каркасу; классы pf-* — префикс раздела, стили в
+     конце styles.css — design-guard). Данные: ФИО readonly, телефон/почта
+     (PATCH /api/auth/profile; 422 — текст у поля), логин = телефон
+     (вход по телефону). Пароль: 3 поля с глазками — canon BUG-085
+     (.pw-eye, data-eye + инлайн onclick — механика RegisterModal).
+     Статистика: GET /api/student/stats (попытки/средний/лучший — бар,
+     знаки/главы — прогресс-бары из данных API). «Выйти» — в низу раздела
+     (мобайл: сайдбар скрыт, шит «Профиль» таб-бара заменен разделом). -->
+<div id="sec-profile" style="display:none">
+  <div class="page-head">
+    <div>
+      <div class="kicker">Кабинет · Аккаунт</div>
+      <h1>Профиль</h1>
+      <p>Личные данные, пароль и статистика обучения. Данные используются для связи и записей на занятия.</p>
+    </div>
+  </div>
+
+  <div class="pf-card">
+    <h3>Личные данные</h3>
+    <div class="pf-fld">
+      <label>ФИО</label>
+      <input id="pf-fio" readonly :value="profileFio">
+      <div class="pf-hint">Изменение ФИО — через заявку в автошколу</div>
+    </div>
+    <div class="pf-row2">
+      <div class="pf-fld">
+        <label>Мобильный телефон</label>
+        <input id="pf-phone" v-model="profilePhone">
+        <div class="pf-err" id="pf-phone-err" v-if="profilePhoneErr">{{ profilePhoneErr }}</div>
+      </div>
+      <div class="pf-fld">
+        <label>Почта</label>
+        <input id="pf-email" v-model="profileEmail">
+        <div class="pf-err" id="pf-email-err" v-if="profileEmailErr">{{ profileEmailErr }}</div>
+      </div>
+    </div>
+    <div class="pf-fld">
+      <label>Логин</label>
+      <input id="pf-login" readonly :value="profilePhone">
+      <div class="pf-hint">Вход по телефону</div>
+    </div>
+    <button class="pf-btnp" id="pf-save" type="button" :disabled="profileBusy" @click="saveProfile">Сохранить данные</button>
+  </div>
+
+  <div class="pf-card">
+    <h3>Смена пароля</h3>
+    <div class="pf-fld">
+      <label>Текущий пароль</label>
+      <input type="password" id="pf-pass-old" v-model="passOld" placeholder="••••••••"><button type="button" class="pw-eye" data-eye="pf-pass-old" aria-label="Показать пароль" title="Показать или скрыть пароль" onclick="var t=document.getElementById(this.getAttribute('data-eye'));if(t){t.type=t.type==='password'?'text':'password';this.classList.toggle('on');}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button>
+      <div class="pf-err" id="pf-pass-old-err" v-if="passOldErr">{{ passOldErr }}</div>
+    </div>
+    <div class="pf-row2">
+      <div class="pf-fld">
+        <label>Новый пароль</label>
+        <input type="password" id="pf-pass-new" v-model="passNew" placeholder="Минимум 8 символов"><button type="button" class="pw-eye" data-eye="pf-pass-new" aria-label="Показать пароль" title="Показать или скрыть пароль" onclick="var t=document.getElementById(this.getAttribute('data-eye'));if(t){t.type=t.type==='password'?'text':'password';this.classList.toggle('on');}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="pf-err" id="pf-pass-new-err" v-if="passNewErr">{{ passNewErr }}</div>
+      </div>
+      <div class="pf-fld">
+        <label>Повторите новый пароль</label>
+        <input type="password" id="pf-pass-new2" v-model="passNew2" placeholder="Повтори пароль"><button type="button" class="pw-eye" data-eye="pf-pass-new2" aria-label="Показать пароль" title="Показать или скрыть пароль" onclick="var t=document.getElementById(this.getAttribute('data-eye'));if(t){t.type=t.type==='password'?'text':'password';this.classList.toggle('on');}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <div class="pf-err" id="pf-pass-new2-err" v-if="passNew2Err">{{ passNew2Err }}</div>
+      </div>
+    </div>
+    <button class="pf-btnp gh" id="pf-pass-save" type="button" :disabled="passBusy" @click="savePassword">Сменить пароль</button>
+  </div>
+
+  <div class="pf-card">
+    <h3>Статистика обучения</h3>
+    <div class="pf-stats">
+      <div class="pf-stat">
+        <b>{{ profileStats.tickets.attempts }}</b><span>попыток билетов</span>
+        <div class="pf-bar"><i :style="{ width: ticketsBarPercent + '%' }"></i></div>
+        <div class="pf-sline"><span>Средний результат</span><b>{{ ticketsAvgLabel }} / 20</b></div>
+        <div class="pf-sline"><span>Лучший</span><b>{{ profileStats.tickets.best }} / 20</b></div>
+      </div>
+      <div class="pf-stat">
+        <b>{{ profileStats.materials.signs_read }} / {{ profileStats.materials.signs_total }}</b><span>знаков изучено</span>
+        <div class="pf-bar"><i :style="{ width: signsBarPercent + '%' }"></i></div>
+        <div class="pf-sline"><span>Правила</span><b>{{ profileStats.materials.rules_read }} / {{ profileStats.materials.rules_total }} глав</b></div>
+        <div class="pf-sline"><span>Прочитано</span><b>{{ materialsReadTotal }} материалов</b></div>
+      </div>
+    </div>
+    <p class="pf-note">Результаты сохраняются с 2026-12-08 — попытки до этой даты не учитываются. Прочитанные материалы: открой карточку знака или главу правил — отметка ставится автоматически.</p>
+    <p class="pf-linkline"><a class="pf-alink" href="#/pdd-tickets">К тренажёру билетов →</a></p>
+  </div>
+
+  <!-- «Выйти» в низу раздела (С24 2.1: шит «Профиль» таб-бара заменен
+       разделом; на мобайле сайдбар скрыт — выход доступен отсюда) -->
+  <button class="pf-logout" id="pf-logout" type="button" @click="profileLogout">Выйти</button>
+</div>
+
 <!-- модалка: пополнение кошелька (мок эквайринга; POST /api/wallet/topup
      с X-Idempotency-Key — повтор той же операции не удваивает зачисление) -->
 <div class="wal-backdrop" id="m-backdrop" role="dialog" aria-modal="true" aria-labelledby="wal-topup-title">
@@ -1237,6 +1330,155 @@ export default {
     }
 
     // =====================================================================
+    // С24 (add-profile-readtracking, задачи 2.1/2.2/2.5): раздел «Профиль»
+    // (#sec-profile — разметка выше; мокап design/mocks/profile-student.html,
+    // аппрув «Окей» 2026-12-08). ФИО — readonly (изменение — через заявку в
+    // автошколу), телефон/почта — PATCH /api/auth/profile (422 — текст у
+    // поля), пароль — POST /api/auth/password (глазки canon BUG-085 —
+    // .pw-eye в разметке раздела). Статистика — GET /api/student/stats
+    // (2.5). «Выйти» — в низу раздела: мобайл-шит «Профиль» С18 заменен
+    // разделом (MobileTabBar.openProfile открывает его тем же emit'ом),
+    // на десктопе дубль «Выйти» из учетки сайдбара не мешает.
+    var profileFio = ref('');
+    var profilePhone = ref('');
+    var profilePhoneErr = ref('');
+    var profileEmail = ref('');
+    var profileEmailErr = ref('');
+    var profileBusy = ref(false);
+    var passOld = ref('');
+    var passOldErr = ref('');
+    var passNew = ref('');
+    var passNewErr = ref('');
+    var passNew2 = ref('');
+    var passNew2Err = ref('');
+    var passBusy = ref(false);
+    // статистика обучения (2.5): шейп GET /api/student/stats; нулевые
+    // дефолты — раздел рендерится сразу, ответ подставит значения
+    var profileStats = ref({
+      tickets: { attempts: 0, avg_correct: 0, best: 0 },
+      materials: { signs_read: 0, signs_total: 0, rules_read: 0, rules_total: 0 },
+    });
+    // прогресс-бары (мокап .bar > i): доля 0–100; total = 0 → 0% (деление)
+    function percentOf(part, total) {
+      total = Number(total) || 0;
+      if (total <= 0) return 0;
+      return Math.max(0, Math.min(100, Math.round(((Number(part) || 0) / total) * 100)));
+    }
+    // бар «попыток билетов» — средний результат (мокап: 16/20 → width:80%)
+    var ticketsBarPercent = computed(function () {
+      return percentOf(profileStats.value.tickets.avg_correct, 20);
+    });
+    var signsBarPercent = computed(function () {
+      return percentOf(profileStats.value.materials.signs_read, profileStats.value.materials.signs_total);
+    });
+    // «16 / 20» — целое без хвоста; дробное — с запятой (17.5 → «17,5»)
+    var ticketsAvgLabel = computed(function () {
+      var r = Math.round((Number(profileStats.value.tickets.avg_correct) || 0) * 10) / 10;
+      return r % 1 === 0 ? String(Math.round(r)) : String(r).replace('.', ',');
+    });
+    var materialsReadTotal = computed(function () {
+      var m = profileStats.value.materials;
+      return (Number(m.signs_read) || 0) + (Number(m.rules_read) || 0);
+    });
+    // --- wiring раздела (С24 2.2 — профиль/пароль; 2.5 — статистика) ---
+    // Данные раздела: GET /api/auth/profile — ФИО + телефон/почта СВОЕЙ
+    // записи (ПДн только в ответе своей сессии, NFR-P2); 401/403 → toLogin.
+    function loadProfile() {
+      localApi('/api/auth/profile', {}, function (res) {
+        if (handleAuthFail(res)) return;
+        if (!res.data || !res.data.ok) {
+          toast((res.data && res.data.error) || 'Не удалось загрузить профиль');
+          return;
+        }
+        var u = res.data.user || {};
+        profileFio.value = [u.surname, u.name, u.patronymic].filter(Boolean).join(' ');
+        profilePhone.value = u.phone || '';
+        profileEmail.value = u.email || '';
+        profilePhoneErr.value = '';
+        profileEmailErr.value = '';
+      });
+    }
+    // Сохранение контактов: PATCH /api/auth/profile {phone, email} (FR-P1).
+    // 422 — контрактный {ok:false, error:"<Поле>: <причина>"}: текст — У
+    // СООТВЕТСТВУЮЩЕГО ПОЛЯ (префикс «Телефон:»/«Email:»), прочее — тостом.
+    function saveProfile() {
+      if (profileBusy.value) return;
+      profilePhoneErr.value = '';
+      profileEmailErr.value = '';
+      profileBusy.value = true;
+      localApi('/api/auth/profile', {
+        method: 'PATCH',
+        body: JSON.stringify({ phone: profilePhone.value, email: profileEmail.value }),
+      }, function (res) {
+        profileBusy.value = false;
+        if (handleAuthFail(res)) return;
+        if (res.status === 200 && res.data && res.data.ok) {
+          toast('Данные сохранены');
+          loadProfile();
+          return;
+        }
+        var msg = (res.data && res.data.error) || 'Не удалось сохранить данные';
+        if (msg.indexOf('Телефон:') === 0) profilePhoneErr.value = msg;
+        else if (msg.indexOf('Email:') === 0) profileEmailErr.value = msg;
+        else toast(msg);
+      });
+    }
+    // Смена пароля: POST /api/auth/password {old_password, new_password}
+    // (FR-P2). Совпадение повтора/длина — клиентская проверка (мокап
+    // «Повторите новый пароль», канон ≥ 8), серверная 422 — у поля по
+    // префиксу («Текущий пароль:» → старое, «Новый пароль:» → новое).
+    // Успех: старый пароль больше не подходит, СЕССИЯ СОХРАНЯЕТСЯ.
+    function savePassword() {
+      if (passBusy.value) return;
+      passOldErr.value = '';
+      passNewErr.value = '';
+      passNew2Err.value = '';
+      if ((passNew.value || '').length < 8) {
+        passNewErr.value = 'Новый пароль: не менее 8 символов';
+        return;
+      }
+      if (passNew.value !== passNew2.value) {
+        passNew2Err.value = 'Пароли не совпадают';
+        return;
+      }
+      passBusy.value = true;
+      localApi('/api/auth/password', {
+        method: 'POST',
+        body: JSON.stringify({ old_password: passOld.value, new_password: passNew.value }),
+      }, function (res) {
+        passBusy.value = false;
+        if (handleAuthFail(res)) return;
+        if (res.status === 200 && res.data && res.data.ok) {
+          toast('Пароль изменен');
+          passOld.value = '';
+          passNew.value = '';
+          passNew2.value = '';
+          return;
+        }
+        var msg = (res.data && res.data.error) || 'Не удалось сменить пароль';
+        if (msg.indexOf('Текущий пароль:') === 0) passOldErr.value = msg;
+        else if (msg.indexOf('Новый пароль:') === 0) passNewErr.value = msg;
+        else toast(msg);
+      });
+    }
+    // Статистика (2.5): GET /api/student/stats — тело в задаче 2.5
+    function loadStats() {}
+    // «Выйти» (FR-8) — дословно паттерн StudentSidebar.logout: POST
+    // /api/auth/logout → очистка сессии → редирект на главную (после
+    // любого ответа — design поток 3)
+    function profileLogout() {
+      fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { 'X-Session-Token': token || '' },
+      })
+        .catch(function () {})
+        .then(function () {
+          clearSession();
+          location.href = '/';
+        });
+    }
+
+    // =====================================================================
     // BUG-047: единый лейаут кабинета — переключение разделов «Главная» /
     // «Мои заявки»; «Выбрать инструктора» — переход на /instructor-choice.
     // Спринт 5 (change add-booking-docs): раздел «Мои брони» — тоже ВНУТРИ
@@ -1266,9 +1508,12 @@ export default {
         var isTickets = (name === 'Билеты');
         var isFines = (name === 'Штрафы');
         var isPdd = isSigns || isRules || isTickets || isFines;
+        // С24 (2.1): «Профиль» — девятый раздел кабинета (мокап
+        // profile-student.html, аппрув «Окей» 2026-12-08)
+        var isProf = (name === 'Профиль');
         // Спринт 19 (19.3.1): «Главная» — flex-колонка чата (лейаут #sec-home
         // в styles.css): приветствие по центру, композер прижат к низу
-        var showHome = !isReq && !isBk && !isWal && !isPdd;
+        var showHome = !isReq && !isBk && !isWal && !isPdd && !isProf;
         document.getElementById('sec-home').style.display = showHome ? 'flex' : 'none';
         document.getElementById('sec-requests').style.display = isReq ? 'block' : 'none';
         document.getElementById('sec-bookings').style.display = isBk ? 'block' : 'none';
@@ -1286,6 +1531,10 @@ export default {
         if (ticketsSec) ticketsSec.style.display = isTickets ? 'block' : 'none';
         var finesSec = document.getElementById('sec-pdd-fines');
         if (finesSec) finesSec.style.display = isFines ? 'block' : 'none';
+        // С24 (2.1): #sec-profile — скелет и в pre-boot cabinet.html
+        // («правило двух копий»); display — только для существующих
+        var profSec = document.getElementById('sec-profile');
+        if (profSec) profSec.style.display = isProf ? 'block' : 'none';
         // Замечание Заказчика 2026-11-16: подсветка активного пункта — в
         // StudentSidebar (props curTab); прежний classList-цикл по .snav
         // button удален вместе с локальным aside
@@ -1300,6 +1549,8 @@ export default {
           : isRules ? '#/pdd-rules'
           : isTickets ? '#/pdd-tickets'
           : isFines ? '#/pdd-fines'
+          // С24 (2.1): раздел «Профиль» — канонический хеш #/profile
+          : isProf ? '#/profile'
           : '';
         // BUG-088 (пожелание Заказчика 2026-12-08 #16): pushState вместо
         // replaceState — каждое движение по вкладкам кабинета создает запись
@@ -1314,6 +1565,8 @@ export default {
         if (isReq) loadRequests();
         if (isBk) loadBookingsSection();
         if (isWal) loadWallet();
+        // С24 (2.1/2.2/2.5): данные профиля и статистика — при открытии раздела
+        if (isProf) { loadProfile(); loadStats(); }
         // Спринт 19 (19.3.2): возврат на «Главную» — подхват истории чата
         if (showHome) aiLoadHistory();
         else if (wasHome && mobileChat.matches) window.scrollTo(0, 0);
@@ -1363,6 +1616,8 @@ export default {
         else if (location.hash === '#/pdd-rules') navTo('Правила');
         else if (location.hash === '#/pdd-tickets') navTo('Билеты');
         else if (location.hash === '#/pdd-fines') navTo('Штрафы');
+        // С24 (2.1): прямые ссылки /cabinet#/profile — сразу раздел «Профиль»
+        else if (location.hash === '#/profile') navTo('Профиль');
       }
       routeHash();
       window.addEventListener('hashchange', routeHash);
@@ -1518,6 +1773,19 @@ export default {
       expLabel: expLabel, ratingLabel: ratingLabel, dayLabel: dayLabel,
       hm: hm, weekLabel: weekLabel, groupSlots: groupSlots,
       stateLabel: stateLabel, bkBadge: bkBadge,
+      // С24 (2.1/2.2/2.5): раздел «Профиль» — формы, статистика, «Выйти»
+      profileFio: profileFio, profilePhone: profilePhone,
+      profilePhoneErr: profilePhoneErr, profileEmail: profileEmail,
+      profileEmailErr: profileEmailErr, profileBusy: profileBusy,
+      saveProfile: saveProfile,
+      passOld: passOld, passOldErr: passOldErr,
+      passNew: passNew, passNewErr: passNewErr,
+      passNew2: passNew2, passNew2Err: passNew2Err,
+      passBusy: passBusy, savePassword: savePassword,
+      profileStats: profileStats,
+      ticketsBarPercent: ticketsBarPercent, ticketsAvgLabel: ticketsAvgLabel,
+      signsBarPercent: signsBarPercent, materialsReadTotal: materialsReadTotal,
+      profileLogout: profileLogout,
     };
   },
 };

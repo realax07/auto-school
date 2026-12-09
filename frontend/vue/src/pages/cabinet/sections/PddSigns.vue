@@ -19,7 +19,15 @@
      номер+название, описание, блок штрафа при наличии). Закрытие: ✕,
      ESC, клик по бэкдропу (@click.self); на время модалки скролл страницы
      заблокирован (document.body.style.overflow — прецедент модалок
-     кабинета в App.vue). -->
+     кабинета в App.vue).
+     С24 (add-profile-readtracking, задача 2.3 — мокап
+     design/mocks/pdd-read-tracking.html, аппрув «Окей» 2026-12-08):
+     прочитанные знаки СВОЕГО аккаунта — GET /api/student/reads?kind=sign
+     при монтировании чанка (= первое открытие секции); классы read/unread
+     на карточках (.zn.unread/.zn.read из мокапа — стили в конце
+     styles.css); открытие детали знака — POST /api/student/reads
+     {kind:'sign', item_id} (item_id — номер знака, selected.number;
+     идемпотентно — INSERT OR IGNORE на сервере). -->
 <template>
   <div>
     <div class="chips" data-test="pdd-chips">
@@ -28,7 +36,8 @@
               @click="selectGroup(g.id)">{{ g.name }} <b>{{ g.count }}</b></button>
     </div>
     <div class="zn-grid" data-test="pdd-grid">
-      <figure v-for="s in groupSigns" :key="s.number" class="zn" data-test="pdd-card"
+      <figure v-for="s in groupSigns" :key="s.number" class="zn"
+              :class="isRead(s.number) ? 'read' : 'unread'" data-test="pdd-card"
               @click="openSign(s)">
         <img :src="s.image" :alt="s.number" loading="lazy">
         <figcaption><b>{{ s.number }}</b> {{ s.name }}</figcaption>
@@ -79,7 +88,10 @@
 <script>
 // Данные всей выборки (321 знак) уже в чанке — фильтр группы/деталь
 // клиентские, без запросов (design «Решение 4»).
+// С24 (2.3): wiring прочитанности — общий клиент сессии shared/api.js
+// (чанк shared, ADR-008): api (X-Session-Token из sessionStorage) + toLogin.
 import znakiData from '../pdd-data/pdd-znaki.json';
+import { api, toLogin } from '../../../shared/api.js';
 
 export default {
   name: 'PddSigns',
@@ -90,6 +102,10 @@ export default {
       // мокап начинает с активной первой группы («Все» не вводится)
       activeGroup: znakiData.groups.length ? znakiData.groups[0].id : 't1',
       selected: null,
+      // С24 (2.3): прочитанные знаки СВОЕГО аккаунта — item_id из GET
+      // /api/student/reads?kind=sign (пусто, пока ответ не пришел —
+      // все карточки «непрочитано», состояние — зелёная точка/рамка)
+      readIds: [],
     };
   },
   computed: {
@@ -143,6 +159,9 @@ export default {
     // переход по hash (например «все штрафы →») уводит из раздела — модалку закрыть
     this._hashClose = function () { if (location.hash !== '#/pdd-signs') this.closeSign(); }.bind(this);
     window.addEventListener('hashchange', this._hashClose);
+    // С24 (2.3): список прочитанного — при первом открытии секции (чанк
+    // монтируется по visited-флагу App.vue, NFR-26)
+    this.loadReads();
   },
   beforeUnmount() {
     window.removeEventListener('hashchange', this._hashClose);
@@ -153,12 +172,43 @@ export default {
     onKeydown(e) {
       if (e.key === 'Escape') this.closeSign();
     },
+    // --- С24 (2.3): прочитанность (FR-P4, мокап pdd-read-tracking.html) ---
+    // GET /api/student/reads?kind=sign — id прочитанных СВОЕГО аккаунта
+    // ({ok, items}); 401/403/!ok → toLogin (FR-7, механика StudentSidebar).
+    loadReads() {
+      api('/api/student/reads?kind=sign', {}, function (res) {
+        if (res.status === 401 || res.status === 403 || !res.data || !res.data.ok) { toLogin(); return; }
+        this.readIds = res.data.items || [];
+      }.bind(this));
+    },
+    isRead(id) {
+      return this.readIds.indexOf(id) !== -1;
+    },
+    // отметка при открытии детали знака: POST идемпотентен (INSERT OR
+    // IGNORE), item_id — номер знака (selected.number). Класс карточки —
+    // оптимистично (деталь уже открыта), откат — если сервер не сохранил.
+    markRead(id) {
+      if (this.isRead(id)) return;
+      this.readIds.push(id);
+      api('/api/student/reads', {
+        method: 'POST',
+        body: JSON.stringify({ kind: 'sign', item_id: id }),
+      }, function (res) {
+        if (res.status === 401 || res.status === 403) { toLogin(); return; }
+        if (!res.data || !res.data.ok) {
+          var i = this.readIds.indexOf(id);
+          if (i !== -1) this.readIds.splice(i, 1);
+        }
+      }.bind(this));
+    },
     selectGroup(id) {
       this.activeGroup = id;
       this.selected = null;
     },
     openSign(sign) {
       this.selected = sign;
+      // С24 (2.3): открытие детали = знак прочитан (FR-P6)
+      this.markRead(sign.number);
     },
     closeSign() {
       this.selected = null;

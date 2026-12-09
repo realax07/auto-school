@@ -1,19 +1,30 @@
 <!-- МОБИЛЬНЫЙ ТАБ-БАР (Спринт 18, change add-mobile-adaptive, задача 18.1.1;
      мокапы design/mocks/mobile/*.html v3 — источник дизайна, согласованы
      Заказчиком 2026-11-17 «Давай реализуем»). Фиксированный таб-бар снизу
-     с пятью разделами (Главная, Записи, Обучение, Кошелек, Профиль) —
+     с четырьмя разделами (Главная, Записи, Обучение, Профиль — Кошелек
+     удален решением Заказчика 2026-11-23; С24: «Профиль» — раздел
+     кабинета вместо шита) —
      SVG-иконки дословно из мокапов (mobile-home.html строка 109), подписи;
      высота 54px ≤ 64px (спека mobile-adaptive). Показ — ТОЛЬКО на мобильных
      ширинах: matchMedia('(max-width:760px)') (требование задачи — показ при
      matchMedia) + CSS-страховка @media(min-width:761px){display:none} —
      desktop (>760px) не меняется (носители e2e 84 защищают).
 
+     С24 (add-profile-readtracking, задача 2.1 — мокап
+     design/mocks/mobile/profile-student.html, аппрув «Окей» 2026-12-08):
+     таб «Профиль» и mtop-ava открывают РАЗДЕЛ кабинета #sec-profile
+     (emit 'tab' → navTo; вне кабинета — переход на /cabinet#/profile) —
+     bottom-sheet «Профиль» (ФИО + «Выйти») УБРАН: раздел вбирает шит,
+     «Выйти» перенесена в низ раздела «Профиль» (design.md «Фронтенд»).
+     Шит «Обучение» (4 раздела ПДД) сохранен без изменений.
+
      Активный таб — по props.activeTab (канонические имена разделов кабинета,
      те же, что у StudentSidebar) и/или location-производной:
      «Мои заявки»/«Мои брони» → «Записи», «Знаки»/«Правила»/«Билеты»/
-     «Штрафы» → «Обучение», «Кошелек» → «Кошелек», «Главная»/пусто/
+     «Штрафы» → «Обучение», «Профиль» → «Профиль», «Главная»/пусто/
      «Выбрать инструктора» → «Главная» (мокап mobile-choice.html: активен
-     домик; мокап mobile-bookings.html: активна «Записи»).
+     домик; мокап mobile-bookings.html: активна «Записи»; мокап
+     mobile/profile-student.html: активен «Профиль»).
 
      Навигация (паттерн StudentSidebar.go — самодостаточность wiring):
      в кабинете (/cabinet) — emit('tab', каноническое имя) — раздел
@@ -25,21 +36,16 @@
 
      «Обучение» — bottom-sheet-выбор из 4 разделов ПДД (Знаки/Правила/
      Билеты/Штрафы): все разделы С17 остаются доступными с одной кнопки
-     (сохранение действий desktop-версии). «Профиль» — bottom-sheet с
-     ФИО и «Выйти» (спека mobile-adaptive: ФИО и «Выйти» доступны через
-     раздел «Профиль» и top-bar (инициалы) — MAJ-1 итер.003/004: fixed
-     полоса сверху, бренд + аватар-инициалы из /me при mount, MIN-7:
-     загрузка ФИО только на мобильных ширинах; клик по аватару — Профиль-шит).
+     (сохранение действий desktop-версии).
 
      Sheets — bottom-sheet с grab-хендлом и блюром фона (язык мокапов
      .shb/.grab — mobile-login/mobile-book-slot/mobile-dispute; тот же
      язык, что у модалок кабинета).
 
-     Wiring учетки — самодостаточность (данные Hermes ядру не нужны):
-     ФИО — GET /api/auth/me при mount (для top-bar-инициалов и Профиля),
-     кеш meLoaded; 401/403/!ok → toLogin (FR-7). «Выйти» — POST
-     /api/auth/logout → очистка сессии →
-     редирект на главную (FR-8, design поток 3). -->
+     Wiring учетки — самодостаточность: ФИО — GET /api/auth/me при mount
+     (для top-bar-инициалов), кеш meLoaded; 401/403/!ok → toLogin (FR-7).
+     «Выйти» — в разделе «Профиль» (App.vue, profileLogout) — механизм
+     logout из шита С18 удален вместе с шитом. -->
 <template>
 <div class="mtab-root">
 <div v-if="visible" class="mtop" data-test="mtop">
@@ -61,6 +67,8 @@
     <span>Обучение</span>
   </button>
   
+  <!-- С24 (2.1): «Обучение» — шит выбора ПДД; «Профиль» и mtop-ava —
+       РАЗДЕЛ кабинета (emit/openTab — шит «Профиль» убран) -->
   <button type="button" class="mtab" :class="{ on: active === 'Профиль' }" @click="openProfile">
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
     <span>Профиль</span>
@@ -70,24 +78,14 @@
 <!-- bottom-sheet: выбор раздела ПДД (спека: разделы ПДД сохраняют всю
      функциональность С17 — доступ с таб-бара сохраняет навигацию) -->
 <div v-if="sheet" class="mtab-backdrop" @click.self="closeSheet">
-  <div class="mtab-sheet" role="dialog" aria-modal="true" :aria-label="sheet === 'edu' ? 'Обучение — разделы ПДД' : 'Профиль'">
+  <div class="mtab-sheet" role="dialog" aria-modal="true" aria-label="Обучение — разделы ПДД">
     <div class="grab"></div>
-    <template v-if="sheet === 'edu'">
-      <div class="sh-t"><b>Обучение · ПДД</b><button class="x" type="button" aria-label="Закрыть" @click="closeSheet">×</button></div>
-      <button v-for="s in EDU" :key="s.tab" type="button" class="mi" @click="pickEdu(s.tab)">
-        <span class="mi-ico">{{ s.ico }}</span>
-        <span class="mi-body"><b>{{ s.tab }}</b><small>{{ s.sub }}</small></span>
-        <span class="mi-go">→</span>
-      </button>
-    </template>
-    <template v-else>
-      <div class="sh-t"><b>Профиль</b><button class="x" type="button" aria-label="Закрыть" @click="closeSheet">×</button></div>
-      <div class="me">
-        <span class="mav">{{ initials }}</span>
-        <span class="mi-body"><b>{{ uname }}</b><small>кабинет ученика</small></span>
-      </div>
-      <button class="mi out" type="button" @click="logout"><span class="mi-ico">⎋</span><span class="mi-body"><b>Выйти</b><small>завершить сессию на этом устройстве</small></span></button>
-    </template>
+    <div class="sh-t"><b>Обучение · ПДД</b><button class="x" type="button" aria-label="Закрыть" @click="closeSheet">×</button></div>
+    <button v-for="s in EDU" :key="s.tab" type="button" class="mi" @click="pickEdu(s.tab)">
+      <span class="mi-ico">{{ s.ico }}</span>
+      <span class="mi-body"><b>{{ s.tab }}</b><small>{{ s.sub }}</small></span>
+      <span class="mi-go">→</span>
+    </button>
   </div>
 </div>
 </div>
@@ -95,10 +93,11 @@
 
 <script>
 // Общий клиент сессии — vue/src/shared/api.js (чанк shared, ADR-008;
-// тот же набор, что у StudentSidebar): api/getToken/clearSession/toLogin;
+// тот же набор, что у StudentSidebar): api/getToken/toLogin — «Выйти»
+// переехал в раздел «Профиль» (С24, clearSession/logout здесь не нужны);
 // fioOf — из shared/utils.js (FR-5).
 import { ref, computed } from 'vue';
-import { api, getToken, clearSession, toLogin } from '../shared/api.js';
+import { api, getToken, toLogin } from '../shared/api.js';
 import { fioOf } from '../shared/utils.js';
 
 export default {
@@ -127,11 +126,14 @@ export default {
 
     // --- активный таб: каноническое имя раздела → один из 5 табов ---
     // Мокапы v3: bookings — «Записи», pdd-* — «Обучение», wallet —
-    // «Кошелек», choice/home — «Главная» (проверено по class="tab on").
+    // «Кошелек», choice/home — «Главная» (проверено по class="tab on");
+    // С24: профиль — раздел кабинета «Профиль» (мокап
+    // mobile/profile-student.html, class="tab on" на «Профиль»).
     function activeTabName() {
       var name = props.activeTab;
       if (name === 'Мои заявки' || name === 'Мои брони') return 'Записи';
       if (name === 'Знаки' || name === 'Правила' || name === 'Билеты' || name === 'Штрафы') return 'Обучение';
+      if (name === 'Профиль') return 'Профиль';
       return 'Главная';
     }
     var active = computed(activeTabName);
@@ -146,6 +148,8 @@ export default {
       'Правила': '#/pdd-rules',
       'Билеты': '#/pdd-tickets',
       'Штрафы': '#/pdd-fines',
+      // С24 (2.1): раздел «Профиль» — канонический хеш
+      'Профиль': '#/profile',
     };
     function page() {
       return location.pathname.replace(/\/+$/, '') || '/';
@@ -170,7 +174,11 @@ export default {
       openTab(name);
     }
 
-    // --- «Профиль»: ФИО + «Выйти» (спека mobile-adaptive) ---
+    // --- «Профиль»: С24 (2.1) — РАЗДЕЛ кабинета вместо шита: таб и
+    //     mtop-ava открывают #sec-profile (emit → navTo App.vue; вне
+    //     кабинета — /cabinet#/profile). ФИО в шите не показывается —
+    //     раздел тянет /api/auth/me сам; здесь /me нужен только для
+    //     инициалов top-bar. «Выйти» — в низу раздела (App.vue). ---
     var uname = ref('');
     var meLoaded = ref(false);
     // ФИО — грузится при mount для top-bar (MIN-7: только при visible);
@@ -185,9 +193,11 @@ export default {
         if (fio) uname.value = fio;
       });
     }
+    // С24: шит убран — клик по табу/аватару открывает раздел (SPA-emit,
+    // механика openTab); инициалы догружаются лениво (кеш meLoaded)
     function openProfile() {
-      sheet.value = 'profile';
       loadMe();
+      openTab('Профиль');
     }
     // MAJ-1 итер.003 + MIN-7 итер.004: инициалы в top-bar; грузим только
     // на мобильных ширинах (visible) — desktop не делает лишний /me
@@ -195,19 +205,6 @@ export default {
     var initials = computed(function () {
       return (uname.value || '').split(' ').slice(0, 2).map(function (w) { return (w[0] || '').toUpperCase(); }).join('');
     });
-    // «Выйти» (FR-8) — дословно паттерн StudentSidebar.logout:
-    // POST /api/auth/logout → очистка сессии → редирект на главную.
-    function logout() {
-      fetch('/api/auth/logout', {
-        method: 'POST',
-        headers: { 'X-Session-Token': getToken() || '' },
-      })
-        .catch(function () {})
-        .then(function () {
-          clearSession();
-          location.href = '/';
-        });
-    }
 
     return {
       visible: visible, active: active,
@@ -215,7 +212,9 @@ export default {
       // по табам падали TypeError в рантайме (носитель e2e TC-UI-077 ловит)
       openTab: openTab,
       EDU: EDU, sheet: sheet, closeSheet: closeSheet, pickEdu: pickEdu,
-      uname: uname, initials: initials, openProfile: openProfile, logout: logout,
+      // С24: «Выйти»/logout шита удалены вместе с шитом — раздел «Профиль»
+      // (App.vue) вбирает их (profileLogout)
+      uname: uname, initials: initials, openProfile: openProfile,
     };
   },
 };
@@ -259,10 +258,4 @@ export default {
 .mi-body{flex:1;min-width:0}
 .mi-ico{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#2c4f3d,#132119);color:#a0f2bd;font-size:16px}
 .mi-go{color:#55ed9c;font-weight:200;font-size:18px}
-.mi.out .mi-ico{background:linear-gradient(145deg,#4a2c24,#241412);color:#ffb28e}
-.me{display:flex;align-items:center;gap:13px;padding:14px;margin:0 0 10px;border:1px solid rgba(234,255,249,.16);border-radius:16px;background:linear-gradient(150deg,rgba(28,43,52,.78),rgba(15,25,32,.8))}
-.me b{font-size:15px;font-weight:600;display:block;letter-spacing:-.01em}
-.me small{display:block;font-size:11px;color:#8fa0aa;margin-top:3px}
-.mav{width:44px;height:44px;flex:none;border-radius:13px;background:linear-gradient(145deg,#2c4f3d,#132119);display:grid;place-items:center;color:#a0f2bd;font-size:12px;font-weight:700}
-.me .mi-body{flex:1}
 </style>

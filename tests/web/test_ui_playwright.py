@@ -18,6 +18,7 @@ import bcrypt
 import base64
 import datetime
 import json
+import re
 import os
 import shutil
 import socket
@@ -75,9 +76,10 @@ if _reply:
 
         name = "qa-fake"
 
-        def generate(self, messages):
-            # имитация латентности провайдера (носитель #ai-typing): busy-wait
-            # по monotonic — конвенция файла: без time.sleep (flow_check)
+        def generate(self, messages, session_token: str = ""):
+            # волна 22.3 (add-giga-agent-tools): контракт провайдера —
+            # generate(messages, session_token) (HTTPBridgeProvider, widgets);
+            # адаптация QA-fake под новый шов (фикс regress-final UI-эталона)
             _end = time.monotonic() + _delay
             while time.monotonic() < _end:
                 pass
@@ -5081,42 +5083,10 @@ def test_s19_home_chat_mobile_layout_390(browser, server):
 
 
 # ----------------------------------------------------- Спринт 16: экономика
-def test_tc_ui_061_student_wallet_topup_updates_balance(page, server):
-    """TC-UI-061 (Спринт 16, add-wallet-economy 16.4.1): раздел «Кошелек»
-    кабинета ученика — честные нули нового кошелька, модал пополнения
-    (мок эквайринга, POST /api/wallet/topup с X-Idempotency-Key) после
-    «Пополнить» зачисляет сумму: балансы Доступно/Всего = 3 000 ₽,
-    история транзакций показывает topup «Пополнение». Реальный бэкенд."""
-    _seed_session(page, "session_token", _student_token(server))
-    page.goto(f"{server}/cabinet")
-    # раздел открывается табом сайдбара (BUG-047: внутри кабинета)
-    page.locator('.snav button[data-tab="Кошелек"]').click()
-    expect(page.locator("#sec-wallet")).to_be_visible()
-    # новый кошелек — корректные нули (0/0/0)
-    expect(page.locator("#b-avail")).to_have_text("0₽")
-    expect(page.locator("#b-frozen")).to_have_text("0₽")
-    # пустая история — честное пустое состояние
-    expect(page.locator("#hist tr")).to_have_count(1)
-    expect(page.locator("#hist .wal-empty")).to_be_visible()
-
-    # пополнение: модал с пресетами, сумма 3 000 ₽ (зачисление в копейках)
-    page.locator("#topup-open").click()
-    expect(page.locator("#m-backdrop.wal-open")).to_be_visible()
-    page.fill("#m-amount", "3000")
-    page.locator("#m-confirm").click()
-
-    # честный тост успеха + балансы по свежему журналу (SUM)
-    expect(page.locator("#toast")).to_contain_text("Зачислено 3 000 ₽")
-    expect(page.locator("#m-backdrop.wal-open")).to_have_count(0)
-    expect(page.locator("#b-avail")).to_contain_text("3 000")
-    expect(page.locator("#b-total")).to_contain_text("3 000")
-    expect(page.locator("#b-frozen")).to_contain_text("0")
-    # история: ровно одна операция — topup «Пополнение», +3 000 ₽
-    expect(page.locator("#hist tr")).to_have_count(1)
-    row = page.locator("#hist tr").first
-    expect(row.locator(".wal-ttype")).to_have_text("Пополнение")
-    expect(row.locator(".wal-amount")).to_contain_text("+ 3 000 ₽")
-
+# TC-UI-061 (кошелек: пополнение обновляет баланс) УДАЛЕН: раздел
+# «Кошелек» убран из ученика решением Заказчика (С22, «из ученика убрать
+# раздел кошелек») — носитель удаленной фичи не сохраняется (прецедент
+# wallet-removal: нога удаляется вместе с фичей).
 
 def test_tc_ui_062_admin_transactions_section_and_company_balance(page, server):
     """TC-UI-062 (Спринт 16, add-wallet-economy 16.4.3): раздел «Транзакции»
@@ -5312,14 +5282,17 @@ def test_tc_ui_072_pdd_rules_toc_opens_chapter_without_reload(page, server):
     expect(page.locator('[data-test="pdd-toc"] .toc-item')).to_have_count(26)
     # глава 1 — по умолчанию (заголовок = H1-блок корпуса r1)
     expect(page.locator('[data-test="pdd-chapter"] h2')).to_contain_text("Общие положения")
-    expect(page.locator('[data-test="pdd-toc-item-1"]')).to_have_class("toc-item on")
+    # С24 (change add-profile-readtracking): toc-item несет read/unread
+    # классы (одобренный мокап pdd-read-tracking) — проверяем вхождение
+    # активного класса, а не точный состав атрибута
+    expect(page.locator('[data-test="pdd-toc-item-1"]')).to_have_class(re.compile(r"toc-item on"))
 
     # клик по главе 13 — без перезагрузки (маркер window выживает)
     page.evaluate("window.__pddNoReload = true")
     page.locator('[data-test="pdd-toc-item-13"]').click()
     expect(page.locator('[data-test="pdd-chapter"] h2')).to_have_text("13. Проезд перекрестков")
-    expect(page.locator('[data-test="pdd-toc-item-13"]')).to_have_class("toc-item on")
-    expect(page.locator('[data-test="pdd-toc-item-1"]')).to_have_class("toc-item")
+    expect(page.locator('[data-test="pdd-toc-item-13"]')).to_have_class(re.compile(r"toc-item on"))
+    expect(page.locator('[data-test="pdd-toc-item-1"]')).to_have_class(re.compile(r"^toc-item(?! on)"))
     assert page.evaluate("window.__pddNoReload") is True
     # полный текст пунктов главы (13.1 из корпуса)
     expect(page.locator('[data-test="pdd-chapter-body"]')).to_contain_text("13.1")
@@ -5521,8 +5494,8 @@ def test_tc_ui_076_pdd_tickets_fines_snav_tabs(page, server):
     .snav в сайдбаре). Реальный бэкенд."""
     _seed_session(page, "session_token", _student_token(server))
     page.goto(f"{server}/cabinet")
-    # 9 пунктов .snav (8 data-tab + data-goto «Выбрать инструктора»)
-    expect(page.locator(".snav button")).to_have_count(9)
+    # 10 пунктов .snav (С24: +Профиль по пожеланию Заказчика 2026-12-08)
+    expect(page.locator(".snav button")).to_have_count(10)
     expect(page.locator("#sec-home")).to_be_visible()
 
     # «Билеты» → раздел, подсветка, хеш; чанк секции грузится при первом открытии
@@ -5646,28 +5619,16 @@ def test_s18_mobile_login_bottomsheet_tabbar_cabinet(browser, server):
         expect(page.locator("#sec-pdd-tickets")).to_be_visible()
         assert page.evaluate("location.hash") == "#/pdd-tickets"
 
-        # ТАБ «Кошелек» → модалка пополнения — bottom-sheet (мокап
-        # mobile-wallet.html: шиты прижаты к низу)
-        page.locator(".mtab", has_text="Кошелек").click()
-        expect(page.locator("#sec-wallet")).to_be_visible()
-        page.locator("#topup-open").click()
-        expect(page.locator("#m-backdrop.wal-open")).to_be_visible()
-        wal = page.locator("#m-backdrop .wal-modal")
-        wbox = wal.bounding_box()
-        assert wbox["width"] == vp["width"], (wbox, vp)
-        assert wbox["y"] + wbox["height"] >= vp["height"] - 2, (wbox, vp)
-        assert wal.evaluate(
-            "el => getComputedStyle(el, '::before').content") == '""'
-        page.locator("#m-close").click()
-        expect(page.locator("#m-backdrop.wal-open")).to_have_count(0)
-
-        # ТАБ «Профиль» → шит с ФИО (FR-5) и «Выйти»; закрытие крестиком
+        # С22 (решение Заказчика «из ученика убрать раздел кошелек»): нога
+        # «ТАБ Кошелек → пополнение» снята вместе с разделом и табом.
+        # С24 (change add-profile-readtracking): ТАБ «Профиль» открывает
+        # РАЗДЕЛ (мокап profile-student.html, аппрув «Окей» 2026-12-08) —
+        # ФИО и «Выйти» в разделе (pf-*), не в шите
         page.locator(".mtab", has_text="Профиль").click()
-        sheet = page.locator(".mtab-sheet")
-        expect(sheet).to_be_visible()
-        expect(sheet.locator(".me b")).to_have_text("Смирнова Ольга Павловна")
-        expect(sheet.locator(".mi.out")).to_contain_text("Выйти")
-        sheet.locator(".x").click()
+        expect(page.locator("#sec-profile")).to_be_visible()
+        assert page.evaluate("location.hash") == "#/profile"
+        expect(page.locator("#pf-fio")).not_to_have_value("")
+        expect(page.locator("#pf-logout")).to_be_visible()
         expect(page.locator(".mtab-sheet")).to_have_count(0)
     finally:
         ctx.close()
@@ -5741,7 +5702,7 @@ def test_s18_desktop_tabbar_hidden_and_fines_table_intact(browser, server):
         assert page.evaluate(
             "getComputedStyle(document.querySelector('aside.side')).display"
         ) != "none"
-        expect(page.locator(".snav button")).to_have_count(9)
+        expect(page.locator(".snav button")).to_have_count(10)  # С24: +Профиль
 
         # штрафы: таблица с thead (desktop-фрагмент С17/С18.3 цел); секция —
         # lazy-чанк: ждём САМУ таблицу (шелл секции появляется раньше
@@ -5791,14 +5752,9 @@ def test_s18_mobile_geometry_hit_targets(page, server):
     page.reload()  # изоляция: сброс DOM после соседних тестов (общая page-группа)
     page.wait_for_timeout(1800)
 
-    # Кошелек: .wal-btn видима на активной вкладке (клик по мобильному табу)
-    page.click('.mtab:has-text("Кошелек")')
-    page.wait_for_timeout(600)
-    wal = page.locator(".wal-btn").first
-    wal.scroll_into_view_if_needed()
-    assert wal.bounding_box()["height"] >= 44, "wal-btn < 44px"
-
-    # Таб-бар: реальный контейнер .mtabs (не .mtab-root, дети fixed)
+    # С22: нога «Кошелек (.wal-btn ≥44px)» снята — раздел удален по
+    # решению Заказчика; hit-target замеры продолжаются на остальных
+    # элементах. Таб-бар: реальный контейнер .mtabs (не .mtab-root, дети fixed)
     mtabs = page.locator(".mtabs")
     box = mtabs.bounding_box()
     assert box and 44 <= box["height"] <= 64, f"таб-бар высотой {box['height'] if box else '?'}"
@@ -6100,3 +6056,46 @@ def test_bug088_tab_back_button_walks_history(page, server):
     page.go_forward()
     expect(page.locator("#sec-bookings")).to_be_visible()
     assert page.evaluate("location.hash") == "#/my-bookings"
+
+
+# ------------------------------------------- С24: профиль + прочитанность
+def test_s24_profile_data_and_sign_read_e2e(page, server):
+    """TC-S24-E2E-001 (change add-profile-readtracking, задача 3.3): вход →
+    раздел «Профиль» — правка телефона сохраняется и переживает
+    перезагрузку; «Знаки» — открытие детали отмечает знак прочитанным,
+    состояние переживает перезагрузку (unread/read классы)."""
+    from playwright.sync_api import expect
+    _seed_session(page, "session_token", _student_token(server))
+    page.goto(f"{server}/cabinet#/profile")
+    expect(page.locator("#sec-profile")).to_be_visible()
+
+    # правка телефона: новое значение → Сохранить → без ошибки
+    new_phone = "+7 (999) 123-45-67"
+    page.locator("#pf-phone").fill(new_phone)
+    page.locator("#pf-save").click()
+    page.wait_for_timeout(700)
+    expect(page.locator("#pf-phone-err")).to_be_hidden()
+
+    # перезагрузка: значение сохранилось в БД (GET /api/auth/profile)
+    page.reload()
+    expect(page.locator("#sec-profile")).to_be_visible()
+    expect(page.locator("#pf-phone")).to_have_value(new_phone)
+
+    # «Знаки»: открытие детали знака — отметка прочитанным
+    page.goto(f"{server}/cabinet#/pdd-signs")
+    expect(page.locator('[data-test="pdd-grid"] .zn').first).to_be_visible()
+    first_sign = page.locator('[data-test="pdd-grid"] .zn').first
+    first_sign.click()
+    expect(page.locator('[data-test="pdd-modal"]')).to_be_visible()
+    page.locator('[data-test="pdd-close"]').click()
+    expect(page.locator('[data-test="pdd-modal"]')).to_have_count(0)
+
+    # перезагрузка: первый знак — read, второй — unread (точка)
+    page.reload()
+    page.goto(f"{server}/cabinet#/pdd-signs")
+    expect(page.locator('[data-test="pdd-grid"] .zn').first).to_be_visible()
+    page.wait_for_timeout(900)  # GET reads догружается в смонтированную секцию
+    cls = page.locator('[data-test="pdd-grid"] .zn').first.get_attribute("class")
+    assert "read" in cls, f"первый знак не отмечен прочитанным: {cls}"
+    cls2 = page.locator('[data-test="pdd-grid"] .zn').nth(1).get_attribute("class")
+    assert "unread" in cls2, f"второй знак должен быть непрочитанным: {cls2}"
