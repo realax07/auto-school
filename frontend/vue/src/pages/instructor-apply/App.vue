@@ -27,7 +27,11 @@
 <div class="field"><label for="surname">Фамилия <span class="req">*</span></label><input id="surname" name="surname" autocomplete="family-name" placeholder="Иванов" required></div>
 <div class="field"><label for="name">Имя <span class="req">*</span></label><input id="name" name="name" autocomplete="given-name" placeholder="Иван" required></div>
 <div class="field full"><label for="patronymic">Отчество <span class="req">*</span></label><input id="patronymic" name="patronymic" autocomplete="additional-name" placeholder="Иванович" required></div>
-<div class="field"><label for="phone">Номер телефона <span class="req">*</span></label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00" required></div>
+<!-- add-phone-mask (задача 1.3, NFR-PM2): маска РФ — PhoneField, id/name
+     чтения сабмита — getElementById('phone') (fd.append 'phone'), id
+     ДОСЛОВНО; required снят с input — неполный номер ловит гейт сабмита
+     (текст «Укажите все 11 цифр» У ПОЛЯ) -->
+<div class="field"><label for="phone">Номер телефона <span class="req">*</span></label><PhoneField id="phone" :error="phoneErr"/></div>
 <div class="field"><label for="email">Электронная почта <span class="req">*</span></label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.ru" required></div>
 <div class="field full"><label for="address">Адрес фактического проживания <span class="req">*</span></label><input id="address" name="address" autocomplete="street-address" placeholder="Город, улица, дом, квартира" required><div class="hint">Укажи адрес, по которому фактически проживаешь. Не обязательно совпадает с регистрацией по месту жительства.</div></div>
 </div>
@@ -45,9 +49,12 @@
 // все fd.append, 5*1024*1024, validateLicenseFile,
 // location.href='/instructors/pending'); хранение сессии НЕ используется.
 import { computed, ref, watch } from 'vue';
+import PhoneField from '../../shared/PhoneField.vue';
+import { applyPhoneMask } from '../../shared/phoneMask.js';
 
 export default {
   name: 'InstructorApplyApp',
+  components: { PhoneField: PhoneField },
   setup: function () {
     // --- формат own/sber: эквивалент updateFormat legacy — реактивная
     // связь radio формата с полем госномера (disabled/очистка/
@@ -105,6 +112,8 @@ export default {
     // класс show из реактивного состояния ---
     var noticeShow = ref(false);
     var noticeText = ref('Не удалось отправить заявку. Проверь заполнение полей и попробуй ещё раз.');
+    // add-phone-mask (задача 1.3): ошибка неполного телефона У ПОЛЯ
+    var phoneErr = ref('');
 
     // --- сабмит: POST /api/instructors/apply, multipart/form-data (все
     // поля анкеты + license_photo). Токен сессии не используется: сессия
@@ -121,6 +130,18 @@ export default {
         return;
       }
       licenseErrorText.value='';
+      // add-phone-mask (задача 1.3): неполный номер блокирует отправку —
+      // текст «Укажите все 11 цифр» У ПОЛЯ (PhoneField error). Полный
+      // номер = 11 цифр (код «+7» чипа + 10 в поле) — маска display
+      // всегда ≤ 10 цифр: нормализуем через applyPhoneMask (в т.ч. канон
+      // «+7 (…)») и требуем 10.
+      phoneErr.value='';
+      var phoneDigits=(applyPhoneMask(val('phone')).match(/\d/g)||[]).length;
+      if(phoneDigits!==10){
+        phoneErr.value='Укажите все 11 цифр';
+        document.getElementById('phone').scrollIntoView({behavior:'smooth',block:'nearest'});
+        return;
+      }
       // Явный набор полей (name-атрибуты макета используют дефисы,
       // контракту нужны snake_case ключи) + license_photo.
       function val(id){return document.getElementById(id).value.trim();}

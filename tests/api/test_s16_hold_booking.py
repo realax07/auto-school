@@ -25,7 +25,7 @@ time.sleep запрещен, спека qa-pipeline). Все суммы — це
 import datetime
 import sqlite3
 
-from conftest import admin_headers, db_path, register
+from conftest import admin_headers, db_path, phone_for, register
 
 INSTR_PASSWORD = "Instr1616"
 
@@ -120,7 +120,8 @@ def _setup_world(client, *, email_suffix, price_per_hour=None):
     assert saved.status_code == 200, saved.text
 
     email = f"s16h-student-{email_suffix}@example.com"
-    reg = register(client, email=email)
+    # adapted (change add-phone-mask, 1.4a): телефон уникален ПО ЦИФРАМ
+    reg = register(client, email=email, phone=phone_for(email))
     assert reg.status_code == 200, reg.text
     conn = _conn()
     student_id = conn.execute(

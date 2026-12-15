@@ -8,7 +8,7 @@ GET /api/student/stats (агрегаты сходятся, totals из корп�
 """
 import pytest
 
-from conftest import register
+from conftest import phone_for, register
 
 
 @pytest.fixture()
@@ -33,7 +33,8 @@ def _login(client, email):
 
 
 def _registered(client, email="petrova@example.com"):
-    resp = register(client, email=email)
+    # adapted (change add-phone-mask, 1.4a): телефон уникален ПО ЦИФРАМ
+    resp = register(client, email=email, phone=phone_for(email))
     assert resp.status_code == 200, resp.text
     return _login(client, email)
 

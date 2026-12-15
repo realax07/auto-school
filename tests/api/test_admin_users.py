@@ -25,7 +25,9 @@ def test_tc_adm_005_users_list_columns_and_values(client):
     токеном → 200 {"count": 2, "users": [...]}; для каждого присутствуют
     fio = «{surname} {name} {patronymic}», email, phone, created_at;
     значения совпадают с введенными (fio U1 = «Петрова-Водкина Анна
-    Оттовна»).
+    Оттовна»). Adapted (change add-phone-mask, 1.4a): телефон хранится
+    КАНОНОМ «+7 (XXX) XXX-XX-XX» — U2 «+7 900 111-22-33» →
+    «+7 (900) 111-22-33» (сдвиг заказан change'ом).
     """
     assert register(client).status_code == 200
     assert register(
@@ -51,7 +53,8 @@ def test_tc_adm_005_users_list_columns_and_values(client):
     assert u1["fio"] == "Петрова-Водкина Анна Оттовна"
     assert u1["phone"] == "+7 (912) 345-67-89"
     assert u2["fio"] == "Сидоров Иван Петрович"
-    assert u2["phone"] == "+7 900 111-22-33"
+    # adapted (change add-phone-mask, 1.4a): канон хранения из введенных цифр
+    assert u2["phone"] == "+7 (900) 111-22-33"
     assert u1["created_at"] and u2["created_at"]
 
 
@@ -65,10 +68,18 @@ def test_tc_adm_006_fresh_records_first_no_sleep(client):
     created_at (больше 1 с разницы; time.sleep запрещен — пауза
     эмулируется прямым UPDATE created_at в тестовой БД). GET
     /api/admin/users: users[0].email = u2 (более поздняя), users[1].email
-    = u1.
+    = u1. Adapted (change add-phone-mask, 1.4a): телефоны U1/U2 РАЗЛИЧНЫ
+    по цифрам — уникальность телефона по цифрам (FR-PM4).
     """
     register(client, email="u1@example.com")
-    register(client, email="u2@example.com")
+    # adapted: distinct phone — уникальность по цифрам (change add-phone-mask)
+    register(
+        client,
+        email="u2@example.com",
+        phone="+7 900 111-22-34",
+        password="Parol9999",
+        password_confirm="Parol9999",
+    )
     # без time.sleep: раздвигаем created_at детерминированно
     conn = sqlite3.connect(db_path())
     conn.execute(
@@ -99,10 +110,18 @@ def test_tc_adm_007_same_created_at_higher_id_first_deterministic(client):
     U1 (t1@example.com) и U2 (t2@example.com) подряд; created_at обеих
     выровнены в одну секунду прямым UPDATE (детерминированный аналог шага
     «убедиться, что совпали»); порядок: t2, затем t1; повторный запрос
-    дает тот же порядок (детерминирован).
+    дает тот же порядок (детерминирован). Adapted (change add-phone-mask,
+    1.4a): телефоны различны — уникальность по цифрам (FR-PM4).
     """
     register(client, email="t1@example.com")
-    register(client, email="t2@example.com")
+    # adapted: distinct phone — уникальность по цифрам (change add-phone-mask)
+    register(
+        client,
+        email="t2@example.com",
+        phone="+7 900 111-22-35",
+        password="Parol9999",
+        password_confirm="Parol9999",
+    )
     conn = sqlite3.connect(db_path())
     conn.execute("UPDATE users SET created_at = '2026-10-08 07:00:00'")
     conn.commit()
@@ -124,13 +143,16 @@ def test_tc_adm_008_csv_format_bom_delimiter_header_role(client):
     «ФИО;Email;Телефон;Роль;Дата регистрации», строка на каждого
     пользователя, Content-Disposition attachment (filename users.csv),
     Content-Type text/csv; charset=utf-8; в колонке «Роль» — «Ученик» у
-    каждой строки.
+    каждой строки. Adapted (change add-phone-mask, 1.4a): телефоны
+    различны — уникальность по цифрам (FR-PM4).
     """
     register(client)
+    # adapted: distinct phone — уникальность по цифрам (change add-phone-mask)
     register(
         client,
         email="sidorov@example.com",
         surname="Сидоров",
+        phone="8 (900) 111-22-36",
         password="Parol9999",
         password_confirm="Parol9999",
     )
@@ -166,12 +188,17 @@ def test_tc_adm_009_csv_sanitizes_dangerous_prefixes(client):
     «'+7 (999) 000-11-22»; C: surname "-Тестов" → «'-Тестов …»;
     D: surname "@dmin" → «'@dmin …». D3: пример спеки «email =1+1»
     невоспроизводим (не проходит валидацию FR-2) — проверка на ФИО и
-    телефоне; шаг 5 (ручной контроль Excel) вне автотеста.
+    телефоне; шаг 5 (ручной контроль Excel) вне автотеста. Adapted
+    (change add-phone-mask, 1.4a): телефоны C/D различны — уникальность
+    по цифрам (FR-PM4); телефоны в CSV — канон «+7 (…)» с «'»-префиксом.
     """
     register(client, surname="=1+1", email="a1@example.com")
     register(client, phone="+7 (999) 000-11-22", email="b1@example.com")
-    register(client, surname="-Тестов", email="c1@example.com")
-    register(client, surname="@dmin", email="d1@example.com")
+    # adapted: distinct phones — уникальность по цифрам (change add-phone-mask)
+    register(client, surname="-Тестов", email="c1@example.com",
+             phone="8 (900) 111-22-37")
+    register(client, surname="@dmin", email="d1@example.com",
+             phone="+7 (900) 111-22-38")
 
     resp = client.get(
         "/api/admin/users/export.csv", headers=admin_headers(client)
@@ -197,7 +224,10 @@ def test_tc_adm_010_csv_safe_values_untouched(client):
 
     surname "Петров", phone "8 (999) 123-45-67" (без «+», D4): ни одна
     ячейка ФИО/Email/Телефон не начинается с «'»; значения в CSV в
-    точности равны введенным.
+    точности равны введенным. Adapted (change add-phone-mask, 1.4a):
+    телефон хранится КАНОНОМ — «8 (999) 123-45-67» → «+7 (999) 123-45-67»
+    в CSV с «'»-префиксом санитизации (ячейка начинается с «+»; сдвиг
+    заказан change'ом).
     """
     register(
         client,
@@ -213,10 +243,11 @@ def test_tc_adm_010_csv_safe_values_untouched(client):
     )
     line = csv_rows(resp)[1]
     cells = line.split(";")
+    # adapted (change add-phone-mask, 1.4a): канон хранения + «'»-префикс
     assert cells[:4] == [
         "Петров Анна Ивановна",
         "petrov@example.com",
-        "8 (999) 123-45-67",
+        "'+7 (999) 123-45-67",
         "Ученик",
     ]
 

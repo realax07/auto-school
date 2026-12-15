@@ -51,6 +51,51 @@ class RegisterRequest(BaseModel):
     consent: bool = False
 
 
+# --- add-phone-mask (задача 1.4a): нормализация телефонов -------------------
+# design.md «Backend» (normalizePhoneDigits): сравнение записей ИДЁТ ПО
+# ЦИФРАМ — старые записи в любых форматах хранения продолжают работать
+# (логин, уникальность); spec «Нормализация сравнения телефонов».
+
+
+def normalize_phone_digits(value: str) -> str:
+    """Последние 10 цифр телефона (design.md «Backend» —
+    normalizePhoneDigits, change add-phone-mask, задача 1.4a): «89121234567»
+    и «+7 (912) 123-45-67» дают одинаковый ключ «9121234567»."""
+    digits = "".join(ch for ch in value if ch.isdigit())
+    return digits[-10:]
+
+
+def canonical_phone(value: str) -> str:
+    """Канон хранения «+7 (XXX) XXX-XX-XX» (design.md «Backend», задача
+    1.4a) из введенных цифр. Вызывается ПОСЛЕ валидации «≥ 10 цифр»
+    (_validate); ввод с <10 цифрами возвращается без изменений (защита
+    от логической ошибки вызова — контракт валидации не меняется,
+    NFR-PM3)."""
+    d = normalize_phone_digits(value)
+    if len(d) < 10:
+        return value
+    return f"+7 ({d[0:3]}) {d[3:6]}-{d[6:8]}-{d[8:10]}"
+
+
+def _phone_digits_taken(conn, phone: str) -> bool:
+    """Уникальность телефона по 10 последним цифрам против СУЩЕСТВУЮЩИХ
+    записей (change add-phone-mask, задача 1.4a; spec «Нормализация
+    сравнения телефонов»). Перебор users с phone != '' — ШКОЛЬНЫЙ
+    МАСШТАБ (десятки/сотни записей на автошколу), индекс по цифрам не
+    строится — design.md «Backend»; SQL — параметризованный SELECT без
+    конкатенации (NFR-2)."""
+    target = normalize_phone_digits(phone)
+    # ?-плейсхолдер и у константного фильтра (NFR-2: SELECT с WHERE —
+    # только через ?-плейсхолдер, test_qa_instructor_flow tcnfr001)
+    for (stored,) in conn.execute(
+        "SELECT phone FROM users WHERE phone <> ?",
+        ("",),
+    ).fetchall():
+        if normalize_phone_digits(stored) == target:
+            return True
+    return False
+
+
 def _validate(data: RegisterRequest) -> str | None:
     """Фиксированный порядок проверок (sdd §3.1); возвращает первую ошибку."""
     fields = [
@@ -119,7 +164,13 @@ def register(data: RegisterRequest):
             ).fetchone()
             if exists:
                 error = "Email: уже зарегистрирован"
-            else:
+            elif _phone_digits_taken(conn, data.phone):
+                # add-phone-mask (задача 1.4a): уникальность телефона — по 10
+                # последним цифрам против существующих записей (старые
+                # форматы хранения продолжают блокировать дубль); порядок
+                # прежний — email первым (spec TC-REG-012/013)
+                error = "Телефон: уже занят"
+            if error is None:
                 # Спринт 9 (задача 4.1): версия артефакта НА МОМЕНТ САБМИТА —
                 # после проверок, ДО INSERT; артефакт недоступен → 500,
                 # пользователь НЕ создается (FR-79, design.md «Обработка
@@ -134,6 +185,10 @@ def register(data: RegisterRequest):
                         bcrypt.gensalt(rounds=_BCRYPT_ROUNDS),
                     ).decode("utf-8")
                     consent_at = _utc_now()
+                    # add-phone-mask (задача 1.4a): хранение — канон
+                    # «+7 (XXX) XXX-XX-XX» (canonical_phone); существующие
+                    # записи не трогаются (design.md «Backend»)
+                    phone_canonical = canonical_phone(data.phone)
                     cur = conn.execute(
                         "INSERT INTO users (surname, name, patronymic, email,"
                         " phone, password_hash, consent_at,"
@@ -143,7 +198,7 @@ def register(data: RegisterRequest):
                             data.name,
                             data.patronymic,
                             data.email,
-                            data.phone,
+                            phone_canonical,
                             password_hash,
                             consent_at,
                             policy_version,

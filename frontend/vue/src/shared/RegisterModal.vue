@@ -39,7 +39,10 @@
     </div>
     <div class="field"><label>Отчество</label><input type="text" id="reg-patronymic" placeholder="Иванович"></div>
     <div class="field"><label>Email</label><input type="email" id="reg-email" placeholder="you@example.com"></div>
-    <div class="field"><label>Телефон</label><input type="tel" id="reg-phone" placeholder="+7 (___) ___-__-__"><div class="hint">Используем для связи по расписанию и экзаменам</div></div>
+    <!-- add-phone-mask (задача 1.3, NFR-PM2): маска РФ — PhoneField,
+         id="reg-phone" ДОСЛОВНО (сабмит читает App.vue по getElementById);
+         ошибка «Укажите все 11 цифр» — у поля (проп phoneError из App.vue) -->
+    <div class="field"><label>Телефон</label><PhoneField id="reg-phone" :error="phoneError" hint="Используем для связи по расписанию и экзаменам"/></div>
     <div class="row">
       <div class="field"><label>Пароль</label><input type="password" id="reg-password" placeholder="••••••••"><button type="button" class="pw-eye" data-eye="reg-password" aria-label="Показать пароль" title="Показать или скрыть пароль" onclick="var t=document.getElementById(this.getAttribute('data-eye'));if(t){t.type=t.type==='password'?'text':'password';this.classList.toggle('on');}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
       <div class="field"><label>Подтверждение</label><input type="password" id="reg-password-confirm" placeholder="••••••••"><button type="button" class="pw-eye" data-eye="reg-password-confirm" aria-label="Показать пароль" title="Показать или скрыть пароль" onclick="var t=document.getElementById(this.getAttribute('data-eye'));if(t){t.type=t.type==='password'?'text':'password';this.classList.toggle('on');}"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.6"/></svg></button></div>
@@ -57,10 +60,14 @@
 
 <script>
 import { ref } from 'vue';
+import PhoneField from './PhoneField.vue';
 
 export default {
   name: 'RegisterModal',
-  props: { error: { type: String, default: '' } },
+  // phoneError (add-phone-mask, 1.3): текст «Укажите все 11 цифр» У ПОЛЯ —
+  // ставит App.vue на сабмите (проп error — прежний общий канал модалки)
+  props: { error: { type: String, default: '' }, phoneError: { type: String, default: '' } },
+  components: { PhoneField: PhoneField },
   setup: function () {
     var regConsent = ref(false);
     return { regConsent: regConsent };

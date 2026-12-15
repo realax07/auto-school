@@ -30,7 +30,7 @@ import pytest
 import backend.core.db as db
 import backend.wallet.ledger as ledger
 import backend.wallet.sweeps as sweeps
-from conftest import admin_headers, db_path, register
+from conftest import admin_headers, db_path, phone_for, register
 
 
 # --- helpers ------------------------------------------------------------------
@@ -635,8 +635,9 @@ def test_s16_sweep_release_after_24h_dispute_blocks_and_rerun_idempotent(client)
 
 
 def _student(client, email):
-    """Регистрация + вход ученика → {token, id} (конвенция test_s5)."""
-    resp = register(client, email=email)
+    """Регистрация + вход ученика → {token, id} (конвенция test_s5).
+    adapted (change add-phone-mask, 1.4a): телефон уникален ПО ЦИФРАМ."""
+    resp = register(client, email=email, phone=phone_for(email))
     assert resp.status_code == 200, resp.text
     conn = _conn()
     user_id = conn.execute(

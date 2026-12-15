@@ -424,7 +424,10 @@
         <option>Сбер</option><option>ВТБ</option><option>Т-Банк</option><option>Альфа-Банк</option><option>Другой банк РФ</option>
       </select>
       <label class="ern-label" for="payout-phone">Телефон СБП</label>
-      <input class="ern-input" id="payout-phone" placeholder="+7 …">
+      <!-- add-phone-mask (задача 1.3, NFR-PM2): маска РФ — PhoneField,
+           id="payout-phone" ДОСЛОВНО (сабмит читает el('payout-phone'));
+           ошибка «Укажите все 11 цифр» — у поля (payoutPhoneErr) -->
+      <PhoneField id="payout-phone" :error="payoutPhoneErr"/>
       <div class="form-actions">
         <button class="btn primary" id="payout-confirm" type="button">Отправить заявку</button>
         <button class="btn ghost" id="payout-cancel" type="button">Отмена</button>
@@ -453,15 +456,21 @@ import { toast as baseToast, nowMoscow } from '../../shared/utils.js';
 import { apiGet, apiSend, clearSession } from '../../shared/api.js';
 // Спринт 20 (add-instructor-mobile, 20.0.1): мобильный таб-бар инструктора
 import InstructorTabBar from '../../components/InstructorTabBar.vue';
+// add-phone-mask (задача 1.3): маска телефона РФ — PhoneField (Телефон СБП,
+// #payout-phone) + normalize для клиентского гейта сабмита
+import PhoneField from '../../shared/PhoneField.vue';
+import { applyPhoneMask } from '../../shared/phoneMask.js';
 
 export default {
   name: 'InstructorDashboardApp',
-  components: { 'instructor-tab-bar': InstructorTabBar },
+  components: { 'instructor-tab-bar': InstructorTabBar, PhoneField: PhoneField },
   setup: function () {
     // бридж для @click-обработчиков шаблона (см. конец onMounted):
     var bridge = {};
     function toast(msg){return bridge.toast(msg)}
     var itab = ref('День'); // активная позиция таб-бара (add-instructor-mobile)
+    // add-phone-mask (задача 1.3): ошибка неполного телефона СБП У ПОЛЯ
+    var payoutPhoneErr = ref('');
     function navTo(name){ itab.value = name === 'Календарь' ? 'Календарь' : name === 'Доходы и выплаты' ? 'Кошелёк' : name === 'Профиль и документы' ? 'Профиль' : (name === 'Мой день') ? 'День' : 'Ещё'; return bridge.navTo(name) }
     function logout(){return bridge.logout()}
 
@@ -2251,6 +2260,15 @@ el('payout-confirm').addEventListener('click',function(){
   if(!rubles||rubles<=0||String(rubles)!==raw){toast('Сумма — целое положительное число рублей');return}
   var bank=el('payout-bank').value,phone=String(el('payout-phone').value||'').trim();
   if(!phone){toast('Телефон СБП: поле обязательно');return}
+  // add-phone-mask (задача 1.3): неполный номер блокирует отправку — текст
+  // «Укажите все 11 цифр» У ПОЛЯ (PhoneField error), не тост. Полный номер
+  // = 11 цифр (код «+7» чипа + 10 в поле) — маска display всегда ≤ 10
+  // цифр: нормализуем через applyPhoneMask и требуем 10.
+  payoutPhoneErr.value='';
+  if((applyPhoneMask(phone).match(/\d/g)||[]).length!==10){
+    payoutPhoneErr.value='Укажите все 11 цифр';
+    return;
+  }
   var btn=this;
   btn.disabled=true;
   apiSend('POST','/api/instructor/payouts',{amount_kop:rubles*100,bank:bank,phone:phone},function(res){
@@ -2322,6 +2340,7 @@ bridge.logout = logout;
       toast: toast,
       itab: itab, navTo: navTo,
       logout: logout,
+      payoutPhoneErr: payoutPhoneErr,
     };
   },
 };

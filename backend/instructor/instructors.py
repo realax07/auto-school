@@ -64,6 +64,10 @@ from pydantic import BaseModel, ValidationError
 import backend.core.db as db
 import backend.policy.policy as policy
 import backend.core.uploads as uploads
+# add-phone-mask (задача 1.4d): хранение телефона анкеты — канон
+# «+7 (XXX) XXX-XX-XX» (design.md «Backend»); валидация «≥ 10 цифр» —
+# прежняя (NFR-PM3)
+from backend.auth.register import canonical_phone
 
 router = APIRouter()
 
@@ -363,7 +367,8 @@ async def instructor_apply(request: Request):
                                         name,
                                         patronymic,
                                         data.email,
-                                        data.phone,
+                                        # add-phone-mask (1.4d): канон хранения
+                                        canonical_phone(data.phone),
                                         data.address,
                                         data.work_format,
                                         data.plate,
