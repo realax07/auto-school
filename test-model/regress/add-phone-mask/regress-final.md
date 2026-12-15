@@ -2,7 +2,7 @@
 
 - change: add-phone-mask
 - date: 2026-12-15T13:37:47+00:00
-- commit: 3355b73e4a3329fca270f951fc2622e08e274662
+- commit: 43e6a04853965469ee09080b4e30f7f5feb083de
 - worktree: /home/hermes-bot/wt-mask
 - verdict: PASS
 - tier: domain (эшелон 1: доменный regress)
