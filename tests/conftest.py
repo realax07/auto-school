@@ -16,6 +16,7 @@
 time.sleep запрещен (спека qa-pipeline): детерминизм достигается прямым
 контролем БД (AUTOSCHOOL_DB_PATH в tmp_path) через sqlite3.
 """
+import hashlib
 import os
 import sqlite3
 import sys
@@ -132,6 +133,21 @@ def valid_body(**overrides):
     }
     body.update(overrides)
     return body
+
+
+def phone_for(email: str) -> str:
+    """Детерминированный телефон фикстуры ПО EMAIL (adapted, change
+    add-phone-mask, задача 1.4a: телефон уникален ПО ЦИФРАМ — FR-PM4;
+    два аккаунта с дефолтным «+7 (912) 345-67-89» в одном тесте больше
+    невозможны). 10 цифр из md5(email) → канон «+7 (XXX) XXX-XX-XX»
+    ставит backend при регистрации; дефолт valid_body НЕ меняется —
+    кейсы, проверяющие базовый набор, продолжают его получать."""
+    digest = hashlib.md5(email.encode("utf-8")).digest()
+    n = int.from_bytes(digest[:5], "big") % 10**10
+    return (
+        f"+7 ({n // 10**7:03d}) {n // 10**4 % 1000:03d}"
+        f"-{n // 100 % 100:02d}-{n % 100:02d}"
+    )
 
 
 def register(client, **overrides):

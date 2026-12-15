@@ -54,7 +54,7 @@ import subprocess
 import pytest
 
 import backend.ai.provider as ai_provider
-from conftest import db_path, fetch_user, register
+from conftest import db_path, fetch_user, phone_for, register
 
 CHAT_URL = "/api/ai/chat"
 HISTORY_URL = "/api/ai/chat/history"
@@ -67,8 +67,9 @@ FAKE_REPLY = "Тестовый ответ ГигаЧата: снижайте с�
 
 
 def student_headers(client, email):
-    """Регистрация базовым набором + вход → заголовок X-Session-Token."""
-    resp = register(client, email=email)
+    """Регистрация базовым набором + вход → заголовок X-Session-Token.
+    adapted (change add-phone-mask, 1.4a): телефон уникален ПО ЦИФРАМ."""
+    resp = register(client, email=email, phone=phone_for(email))
     assert resp.status_code == 200, resp.text
     login = client.post(
         "/api/auth/login", json={"email": email, "password": STUDENT_PASSWORD}

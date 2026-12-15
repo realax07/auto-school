@@ -85,8 +85,11 @@ def _phone_digits_taken(conn, phone: str) -> bool:
     строится — design.md «Backend»; SQL — параметризованный SELECT без
     конкатенации (NFR-2)."""
     target = normalize_phone_digits(phone)
+    # ?-плейсхолдер и у константного фильтра (NFR-2: SELECT с WHERE —
+    # только через ?-плейсхолдер, test_qa_instructor_flow tcnfr001)
     for (stored,) in conn.execute(
-        "SELECT phone FROM users WHERE phone <> ''"
+        "SELECT phone FROM users WHERE phone <> ?",
+        ("",),
     ).fetchall():
         if normalize_phone_digits(stored) == target:
             return True

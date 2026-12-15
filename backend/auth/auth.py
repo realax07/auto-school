@@ -175,8 +175,11 @@ def _find_user_by_phone_digits(conn, value: str):
     if sum(ch.isdigit() for ch in value) < 10:
         return None
     target = normalize_phone_digits(value)
+    # ?-плейсхолдер и у константного фильтра (NFR-2, test_nfr002/tcnfr001:
+    # SELECT с WHERE — только через ?-плейсхолдер)
     for r in conn.execute(
-        "SELECT id, password_hash, role, phone FROM users WHERE phone <> ''"
+        "SELECT id, password_hash, role, phone FROM users WHERE phone <> ?",
+        ("",),
     ).fetchall():
         if normalize_phone_digits(r["phone"]) == target:
             return r

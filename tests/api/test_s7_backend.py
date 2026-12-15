@@ -38,7 +38,7 @@ from pathlib import Path
 
 import pytest
 
-from conftest import admin_headers, db_path, register
+from conftest import admin_headers, db_path, phone_for, register
 
 ROOT_JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 64
 ROOT_PNG = b"\x89PNG\r\n\x1a\x0a" + b"\x00" * 64
@@ -106,7 +106,8 @@ def create_instructor(client, email="instr@example.com", experience_years=5):
 
 
 def create_student(client, email="student@example.com"):
-    resp = register(client, email=email)
+    # adapted (change add-phone-mask, 1.4a): телефон уникален ПО ЦИФРАМ
+    resp = register(client, email=email, phone=phone_for(email))
     assert resp.status_code == 200, resp.text
     conn = sqlite3.connect(db_path())
     user_id = conn.execute(
