@@ -1,0 +1,78 @@
+<!doctype html>
+<!-- Вариант C «Строка с бейджем» (на выбор): угол сайдбара — строка с
+     аватаром, ФИО КРУПНЕЕ и телефоном под ним, справа pill-бейдж
+     «Профиль»; вся строка кликабельна, при нахождении в разделе —
+     активная подсветка (как .on). «Выйти» — внизу раздела «Профиль».
+     Пункт «Профиль» из сайдбара убран. Канон: С24. -->
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>СберАвтошкола — угол сайдбара, вариант C (мокап)</title><style>
+*{box-sizing:border-box}html,body{margin:0;min-width:320px;background:#020b13;color:#f7fbfa;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;color:inherit;cursor:pointer}
+.cabinet{display:grid;grid-template-columns:260px 1fr;min-height:100svh}
+.side{display:flex;flex-direction:column;gap:26px;padding:26px 22px;border-right:1px solid rgba(217,239,238,.12);background:rgba(6,16,22,.55)}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:650;letter-spacing:-1.2px}.brand em{font-style:normal;color:#55ed9c}
+.check{width:34px;height:34px;display:grid;place-items:center;border:4px solid #49ec9a;border-radius:50%;color:#58efa3;font-size:22px;font-weight:500;transform:rotate(-8deg)}
+.brand small{display:block;font-size:11px;color:#8fa3aa;font-weight:400;letter-spacing:0}
+.side-nav{display:flex;flex-direction:column;gap:6px}
+.side-nav a{display:block;padding:11px 16px;border-radius:14px;color:#c9d6da;font-size:14px;text-decoration:none}
+.side-nav a:hover{background:rgba(73,236,154,.08);color:#f7fbfa}
+.side-nav a.on{background:rgba(73,236,154,.14);color:#55ed9c;border:1px solid rgba(73,236,154,.3)}
+/* --- ВАРИАНТ C: строка с бейджем «Профиль» --- */
+.side-user{margin-top:auto}
+.pf-row{display:flex;align-items:center;gap:11px;width:100%;padding:12px 12px;border:1px solid transparent;border-radius:16px;background:transparent;color:#dcebe9;text-align:left}
+.pf-row:hover{background:rgba(73,236,154,.08);color:#f7fbfa}
+.pf-row.on{background:rgba(73,236,154,.14);border-color:rgba(73,236,154,.3)}
+.pf-ava{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:50%;border:2px solid rgba(85,237,156,.55);background:linear-gradient(145deg,#234e3b,#13251f);color:#7df0a6;font-size:14px;font-weight:700}
+.pf-row b{display:block;font-size:15px;font-weight:650;letter-spacing:-.01em}
+.pf-row small{display:block;font-size:11px;color:#8fa0aa;margin-top:2px}
+.pf-pill{margin-left:auto;flex:none;padding:4px 10px;border-radius:99px;border:1px solid rgba(85,237,156,.4);background:rgba(73,236,154,.12);color:#55ed9c;font-size:10.5px;font-weight:700}
+.logout-note{margin-top:10px;padding:0 12px;font-size:10.5px;color:#64748b;line-height:1.4}
+.frame{padding:26px 34px 46px}
+.kicker{font-size:12px;letter-spacing:.2em;color:#8fa3aa;text-transform:uppercase}
+h1{margin:10px 0 6px;font-size:30px;font-weight:550;letter-spacing:-.02em}
+.sub{color:#93a4ac;font-size:14px;margin:0 0 24px;line-height:1.5}
+.card{border:1px solid rgba(221,249,245,.14);border-radius:18px;background:rgba(9,22,28,.9);padding:22px;margin-bottom:18px;max-width:640px}
+.card h3{margin:0 0 16px;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.btn-quit{display:inline-flex;align-items:center;justify-content:center;height:50px;padding:0 26px;border-radius:999px;border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);color:#f87171;font-size:14.5px;font-weight:600;cursor:pointer}
+.btn-quit:hover{background:rgba(248,113,113,.16)}
+.quit-note{margin-top:12px;font-size:12px;color:#7d939a;line-height:1.5}
+</style></head><body>
+
+<div class="cabinet">
+<aside class="side">
+  <div class="brand"><span class="check">✓</span><span><em>Сбер</em>Автошкола<small>Кабинет ученика</small></span></div>
+  <nav class="side-nav">
+    <a href="#">Главная</a>
+    <a href="#">Мои заявки</a>
+    <a href="#">Выбрать инструктора</a>
+    <a href="#">Мои брони</a>
+    <a href="#">Знаки</a>
+    <a href="#">Правила</a>
+    <a href="#">Билеты</a>
+    <a href="#">Штрафы</a>
+    <a href="#">3D-тренажёр ПДД</a>
+  </nav>
+  <!-- ВАРИАНТ C: строка с бейджем (активное состояние — как .on) -->
+  <div class="side-user">
+    <button class="pf-row on">
+      <span class="pf-ava">ИК</span>
+      <span><b>Иван Ковалёв</b><small>+7 (912) 345-67-89</small></span>
+      <span class="pf-pill">Профиль</span>
+    </button>
+    <div class="logout-note">Выход — внизу раздела «Профиль»</div>
+  </div>
+</aside>
+<main class="frame">
+<div class="page-head"><div><div class="kicker">Кабинет · Аккаунт</div><h1>Профиль</h1>
+<p class="sub">Переход сюда — по клику на строку ФИО в сайдбаре (и по табу «Профиль» на мобильном); в разделе угол сайдбара подсвечен.</p></div></div>
+<div class="card">
+  <h3>Личные данные</h3>
+  <p class="sub" style="margin:0">Формы телефона/почты и смена пароля — как в утвержденном макете С24.</p>
+</div>
+<div class="card">
+  <h3>Выход из аккаунта</h3>
+  <p class="sub" style="margin:0 0 14px">Завершите сессию на этом устройстве. Незавершенные бронирования сохранятся.</p>
+  <button class="btn-quit">Выйти из аккаунта</button>
+  <div class="quit-note">Кнопка «Выйти» переехала сюда из сайдбара — решение по макету 2026-12-09.</div>
+</div>
+</main>
+</div>
+</body></html>
