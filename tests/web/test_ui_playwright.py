@@ -6075,16 +6075,20 @@ def test_s24_profile_data_and_sign_read_e2e(page, server):
     expect(page.locator("#sec-profile")).to_be_visible()
 
     # правка телефона: новое значение → Сохранить → без ошибки
-    new_phone = "+7 (999) 123-45-67"
-    page.locator("#pf-phone").fill(new_phone)
+    # (adapted, change add-phone-mask 1.3: поле #pf-phone — PhoneField,
+    # input несет маску «(999) 123-45-67» — префикс «+7» рендерит чип
+    # компонента; хранение/GET — канон «+7 (…)», заказано change'ом)
+    new_phone_masked = "(999) 123-45-67"
+    page.locator("#pf-phone").fill("+7 (999) 123-45-67")
     page.locator("#pf-save").click()
     page.wait_for_timeout(700)
     expect(page.locator("#pf-phone-err")).to_be_hidden()
 
-    # перезагрузка: значение сохранилось в БД (GET /api/auth/profile)
+    # перезагрузка: значение сохранилось в БД (GET /api/auth/profile);
+    # поле отображает маску (чип «+7» вне input)
     page.reload()
     expect(page.locator("#sec-profile")).to_be_visible()
-    expect(page.locator("#pf-phone")).to_have_value(new_phone)
+    expect(page.locator("#pf-phone")).to_have_value(new_phone_masked)
 
     # «Знаки»: открытие детали знака — отметка прочитанным
     page.goto(f"{server}/cabinet#/pdd-signs")

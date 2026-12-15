@@ -397,7 +397,10 @@
     <div class="pf-row2">
       <div class="pf-fld">
         <label>Мобильный телефон</label>
-        <input id="pf-phone" v-model="profilePhone">
+        <!-- add-phone-mask (задача 1.3, NFR-PM2): маска РФ — PhoneField,
+             id="pf-phone" ДОСЛОВНО, v-model прежний (profilePhone); ошибка —
+             СУЩЕСТВУЮЩИЙ err-элемент #pf-phone-err (profilePhoneErr) -->
+        <PhoneField id="pf-phone" v-model="profilePhone"/>
         <div class="pf-err" id="pf-phone-err" v-if="profilePhoneErr">{{ profilePhoneErr }}</div>
       </div>
       <div class="pf-fld">
@@ -561,6 +564,10 @@
 // ФИО-замечанием 2026-11-16); fetch-логика — локальная (как legacy).
 import { onMounted, ref, computed, defineAsyncComponent, nextTick } from 'vue';
 import { toast, fmtDate, nowMoscow } from '../../shared/utils.js';
+// add-phone-mask (задача 1.3): маска телефона РФ — PhoneField в разделе
+// «Профиль» (#pf-phone) + normalize для клиентского гейта сабмита
+import PhoneField from '../../shared/PhoneField.vue';
+import { applyPhoneMask } from '../../shared/phoneMask.js';
 // Замечание Заказчика 2026-11-16: сайдбар — ОТДЕЛЬНЫЙ МОДУЛЬ (общий чанк
 // shared — vite.config.mjs manualChunks /src/components/)
 import StudentSidebar from '../../components/StudentSidebar.vue';
@@ -579,6 +586,8 @@ export default {
     StudentSidebar,
     // Спринт 18 (18.1.1): мобильный таб-бар снизу (≤760px)
     MobileTabBar,
+    // add-phone-mask (1.3): маска телефона в профиле (#pf-phone)
+    PhoneField,
     PddSigns: defineAsyncComponent(function () {
       return import('./sections/PddSigns.vue');
     }),
@@ -1447,6 +1456,15 @@ export default {
       if (profileBusy.value) return;
       profilePhoneErr.value = '';
       profileEmailErr.value = '';
+      // add-phone-mask (задача 1.3): неполный номер блокирует сохранение —
+      // текст «Укажите все 11 цифр» у СУЩЕСТВУЮЩЕГО err-элемента поля.
+      // Полный номер = 11 цифр (код «+7» чипа + 10 в поле) — маска display
+      // всегда ≤ 10 цифр: нормализуем через applyPhoneMask (в т.ч. канон
+      // «+7 (…)» из GET profile) и требуем 10.
+      if ((applyPhoneMask(profilePhone.value).match(/\d/g) || []).length !== 10) {
+        profilePhoneErr.value = 'Укажите все 11 цифр';
+        return;
+      }
       profileBusy.value = true;
       localApi('/api/auth/profile', {
         method: 'PATCH',

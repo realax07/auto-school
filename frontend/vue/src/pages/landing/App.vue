@@ -66,7 +66,7 @@
 </footer>
 </div></main>
 <LoginModal :error="loginError" />
-<RegisterModal :error="regError" />
+<RegisterModal :error="regError" :phone-error="regPhoneError" />
 </template>
 
 <script>
@@ -80,6 +80,7 @@
 // shared-компонентов, интерполяция {{ }}).
 import { onMounted, ref } from 'vue';
 import { postJSON, setToken } from '../../shared/api.js';
+import { applyPhoneMask } from '../../shared/phoneMask.js';
 import { useLoginWiring } from '../../shared/loginWiring.js';
 import LoginModal from '../../shared/LoginModal.vue';
 import RegisterModal from '../../shared/RegisterModal.vue';
@@ -98,6 +99,8 @@ export default {
     var loginWiring = useLoginWiring();
     var loginError = loginWiring.loginError;
     var regError = ref('');
+    // add-phone-mask (задача 1.3): ошибка неполного телефона У ПОЛЯ
+    var regPhoneError = ref('');
 
     // --- Регистрация: POST /api/register (дизайн 2026-10-08). Кнопка
     // «Зарегистрироваться» (#reg-submit) недоступна (disabled) до
@@ -106,6 +109,17 @@ export default {
     // payload сабмита из состояния checked чекбокса. ---
     function doRegister(){
       regError.value='';
+      // add-phone-mask (задача 1.3): неполный номер блокирует сабмит —
+      // текст «Укажите все 11 цифр» У ПОЛЯ (PhoneField error через проп
+      // phoneError RegisterModal). Полный номер = 11 цифр (код «+7» чипа
+      // + 10 в поле) — маска display всегда ≤ 10 цифр, поэтому нормализуем
+      // через applyPhoneMask (в т.ч. канон «+7 (…)» → 10) и требуем 10.
+      regPhoneError.value='';
+      var phoneDisplay=applyPhoneMask(document.getElementById('reg-phone').value.trim());
+      if((phoneDisplay.match(/\d/g)||[]).length!==10){
+        regPhoneError.value='Укажите все 11 цифр';
+        return;
+      }
       var payload={
         surname:document.getElementById('reg-surname').value.trim(),
         name:document.getElementById('reg-name').value.trim(),
