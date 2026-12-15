@@ -5904,7 +5904,8 @@ def test_tc_s21_007_theme_toggle_without_reload(page, server):
     assert status == 200 and data.get("token")
     _seed_session(page, "session_token", data["token"])
 
-    page.goto(f"{server}/cabinet")
+    # С25 (BUG-089): сегмент тем — в разделе «Профиль»
+    page.goto(f"{server}/cabinet#/profile")
     page.locator(".theme-seg button", has_text="Светлая").click()
     after = page.evaluate("document.documentElement.getAttribute('data-theme')")
     assert after == "light"
@@ -5927,7 +5928,8 @@ def test_tc_s21_008_theme_persists_across_reload(page, server):
     assert status == 200 and data.get("token")
     _seed_session(page, "session_token", data["token"])
 
-    page.goto(f"{server}/cabinet")
+    # С25 (BUG-089): сегмент тем — в разделе «Профиль»
+    page.goto(f"{server}/cabinet#/profile")
     page.locator(".theme-seg button", has_text="Светлая").click()
     page.reload()
     assert page.evaluate(
@@ -6099,3 +6101,18 @@ def test_s24_profile_data_and_sign_read_e2e(page, server):
     assert "read" in cls, f"первый знак не отмечен прочитанным: {cls}"
     cls2 = page.locator('[data-test="pdd-grid"] .zn').nth(1).get_attribute("class")
     assert "unread" in cls2, f"второй знак должен быть непрочитанным: {cls2}"
+
+
+# ------------------------------------------------- BUG-089 (угол + тема)
+def test_bug089_corner_card_opens_profile(page, server):
+    """BUG-089 (пожелание Заказчика 2026-12-09): клик по карточке ФИО
+    в сайдбаре открывает раздел «Профиль» (#/profile, «Выйти» внизу);
+    пункт «Профиль» в сайдбаре отсутствует."""
+    from playwright.sync_api import expect
+    _seed_session(page, "session_token", _student_token(server))
+    page.goto(f"{server}/cabinet")
+    expect(page.locator("#sec-home")).to_be_visible()
+    page.locator('[data-test="pf-corner"]').click()
+    expect(page.locator("#sec-profile")).to_be_visible()
+    assert page.evaluate("location.hash") == "#/profile"
+    expect(page.locator("#pf-logout")).to_be_visible()

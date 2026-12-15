@@ -39,9 +39,8 @@ ITEMS = [
     ("Правила", "☰", "Правила"),
     ("Билеты", "◉", "Билеты"),
     ("Штрафы", "⚠", "Штрафы"),
-    # С24 (change add-profile-readtracking): пункт «Профиль» — по пожеланию
-    # Заказчика 2026-12-08 (мокап profile-student.html, аппрув «Окей»)
-    ("Профиль", "☺", "Профиль"),
+    # С25 (BUG-089): пункт «Профиль» убран — вход через карточку ФИО
+    # (pf-corner) и мобильный таб; С24-добавление откатывается
     ("3D-тренажёр ПДД", "▶", "/game/"),
 ]
 
@@ -51,7 +50,7 @@ def read(p: Path) -> str:
 
 
 def test_snav_nine_items_canonical_in_component():
-    """Канонический список — 10 пунктов в модуле StudentSidebar.vue (С24: +Профиль): порядок
+    """Канонический список — 9 пунктов в модуле StudentSidebar.vue (С25: −Профиль): порядок
     data-tab/data-goto, иконки, состав (7 кнопок + 2 data-goto; Кошелек
     удален решением Заказчика 2026-11-23; 3D-тренажёр добавлен волной 23)."""
     nav = read(SIDEBAR).split('<nav class="snav">', 1)[1].split("</nav>", 1)[0]
@@ -59,22 +58,23 @@ def test_snav_nine_items_canonical_in_component():
     assert attrs == [value for _, _, value in ITEMS], attrs
     icons = re.findall(r'<span class="ico">([^<]+)</span>', nav)
     assert icons == [ico for _, ico, _ in ITEMS], icons
-    assert nav.count("<button") == 10  # С24: +Профиль
+    assert nav.count("<button") == 9  # С25: −Профиль
 
 
 def test_sidebar_wiring_self_contained():
-    """ФИО и «Выйти» — wiring внутри компонента (независимо от страницы):
-    GET /api/auth/me с X-Session-Token (FR-5, fioOf; токен — getToken из
-    shared/api.js, ключ session_token), 401/403/!ok → toLogin (FR-7);
-    «Выйти» — POST /api/auth/logout → clearSession → главная (FR-8)."""
+    """ФИО — wiring внутри компонента (независимо от страницы):
+    GET /api/auth/me с токеном из shared/api.js, 401/403/!ok → toLogin (FR-7).
+    С25 (BUG-089): «Выйти» переехал в раздел «Профиль» (App.vue
+    profileLogout) — в компоненте карточка ФИО → профиль (pf-corner)."""
     src = read(SIDEBAR)
+    app_src = read(ROOT / "frontend/vue/src/pages/cabinet/App.vue")
     api_js = read(VUE / "src" / "shared" / "api.js")
-    assert "/api/auth/me" in src and "/api/auth/logout" in src
-    assert "X-Session-Token" in src and "getToken" in src
+    assert "/api/auth/me" in src and "fioOf" in src
+    assert "getToken" in src and "toLogin" in src
+    assert "uname.value = fio" in src
+    assert "pf-card" in src and "Мой профиль" in src
+    assert "/api/auth/logout" in app_src and "profileLogout" in app_src
     assert "session_token" in api_js and "clearSession" in api_js
-    assert "toLogin" in src
-    assert "fioOf" in src and "uname.value = fio" in src
-    assert "clearSession" in src
 
 
 def test_cabinet_uses_component_without_duplicate():

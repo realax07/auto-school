@@ -456,6 +456,19 @@
     <p class="pf-linkline"><a class="pf-alink" href="#/pdd-tickets">К тренажёру билетов →</a></p>
   </div>
 
+  <!-- С25 (BUG-089): выбор темы переехал из сайдбара в раздел «Профиль»
+       (волна 21.4-механика: data-theme + localStorage 'theme'; смена —
+       перезагрузка, BUG-078-прецедент) -->
+  <div class="pf-card">
+    <h3>Оформление</h3>
+    <div class="theme-seg" role="group" aria-label="Тема интерфейса">
+      <button type="button" :class="{ on: theme === 'dark' }" @click="setTheme('dark')">Тёмная</button>
+      <button type="button" :class="{ on: theme === 'light' }" @click="setTheme('light')">Светлая</button>
+      <button type="button" :class="{ on: theme === 'auto' }" @click="setTheme('auto')">Авто</button>
+    </div>
+    <p class="pf-note">Тема применяется к кабинету целиком; «Авто» — по настройкам системы.</p>
+  </div>
+
   <!-- «Выйти» в низу раздела (С24 2.1: шит «Профиль» таб-бара заменен
        разделом; на мобайле сайдбар скрыт — выход доступен отсюда) -->
   <button class="pf-logout" id="pf-logout" type="button" @click="profileLogout">Выйти</button>
@@ -1352,6 +1365,35 @@ export default {
     var passNew2 = ref('');
     var passNew2Err = ref('');
     var passBusy = ref(false);
+    // С25 (BUG-089): выбор темы — механика 21.4 (StudentSidebar → раздел
+    // «Профиль»): data-theme + localStorage 'theme'; смена — перезагрузка
+    // (BUG-078: filter-инверсия на живой странице рендерится выборочно)
+    var theme = ref(function () {
+      try {
+        var t = document.documentElement.getAttribute('data-theme');
+        return t === 'light' ? 'light' : 'dark';
+      } catch (e) { return 'dark'; }
+    }());
+
+    function setTheme(mode) {
+      theme.value = mode;
+      try {
+        if (mode === 'auto') {
+          localStorage.removeItem('theme');
+          mode = window.matchMedia
+            && window.matchMedia('(prefers-color-scheme: light)').matches
+            ? 'light' : 'dark';
+        } else {
+          localStorage.setItem('theme', mode);
+        }
+        var cur = document.documentElement.getAttribute('data-theme');
+        document.documentElement.setAttribute('data-theme', mode);
+        if (cur !== mode) {
+          setTimeout(function () { location.reload(); }, 60);
+        }
+      } catch (e) {}
+    }
+
     // статистика обучения (2.5): шейп GET /api/student/stats; нулевые
     // дефолты — раздел рендерится сразу, ответ подставит значения
     var profileStats = ref({
@@ -1765,7 +1807,7 @@ export default {
       pddTicketsVisited: pddTicketsVisited, pddFinesVisited: pddFinesVisited,
       // Замечание Заказчика 2026-11-16: сайдбар (StudentSidebar) — активный
       // таб + обработчики событий компонента
-      curTab: curTab, navTo: navTo, onMe: onMe,
+      curTab: curTab, navTo: navTo, onMe: onMe, theme: theme, setTheme: setTheme,
       // Спринт 19 (add-ai-chat-home): ИИ-чат «Главной»
       aiMessages: aiMessages, aiDraft: aiDraft, aiBusy: aiBusy, aiError: aiError, aiSend: aiSend,
       // Волна 22.4/итер.2: виджеты — рендер-хелперы + запись на слот

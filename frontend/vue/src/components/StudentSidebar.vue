@@ -58,21 +58,22 @@
          add-profile-readtracking, задача 2.1 — мокап
          design/mocks/profile-student.html, аппрув «Окей» 2026-12-08);
          открывает раздел «Профиль» (#sec-profile, хеш #/profile) -->
-    <button type="button" :class="{ on: isActive('Профиль') }" data-tab="Профиль" @click="go('Профиль')"><span class="ico">☺</span>Профиль</button>
+    <!-- С25 (BUG-089, решение Заказчика 2026-12-09): пункт «Профиль» убран —
+         вход в профиль: карточка ФИО внизу сайдбара (pf-card) и таб
+         «Профиль» на мобильном -->
     <button type="button" data-goto="/game/" @click="gotoExternal('/game/')"><span class="ico">▶</span>3D-тренажёр ПДД<span class="beta-badge">бета</span></button>
   </nav>
-  <!-- Волна 21.4 (add-roles-theme-landing): переключатель тем — сегмент
-       Тёмная/Светлая/Авто; data-theme на html (boot cabinet.html),
-       выбор — localStorage 'theme'; «Авто» снимает ключ (prefers).
-       Размещён ВЫШЕ учётки — учётка остаётся прижатой к низу сайдбара
-       (носитель TC-UI-059). -->
-  <div class="theme-seg" role="group" aria-label="Тема интерфейса">
-    <button type="button" :class="{ on: theme === 'dark' }" @click="setTheme('dark')">Тёмная</button>
-    <button type="button" :class="{ on: theme === 'light' }" @click="setTheme('light')">Светлая</button>
-    <button type="button" :class="{ on: theme === 'auto' }" @click="setTheme('auto')">Авто</button>
+  <!-- С25 (BUG-089): переключатель тем переехал в раздел «Профиль»
+       (App.vue, карточка «Оформление»); «Выйти» — там же, внизу раздела
+       (pf-logout, С24). Угол сайдбара — карточка ФИО (мокап side-corner-b,
+       вариант B одобрен Заказчиком 2026-12-09). -->
+  <div class="side-user">
+    <button class="pf-card" type="button" data-test="pf-corner" @click="go('Профиль')" aria-label="Открыть профиль">
+      <span class="pf-ava">{{ ava }}</span>
+      <span class="pf-who"><b>{{ uname }}</b><small>Мой профиль</small></span>
+      <span class="pf-go">›</span>
+    </button>
   </div>
-  <!-- учётка внизу слева (замечание Заказчика №4); ФИО — из /api/auth/me -->
-  <div class="side-user"><span class="uname">{{ uname }}</span><button class="logout" type="button" @click="logout">Выйти</button></div>
 </aside>
 </template>
 
@@ -81,7 +82,7 @@
 // getToken/clearSession/toLogin — единый паттерн кабинетов; fioOf —
 // из shared/utils.js (FR-5, дословный перенос js/shared/utils.js).
 import { ref } from 'vue';
-import { api, getToken, clearSession, toLogin } from '../shared/api.js';
+import { api, getToken, toLogin } from '../shared/api.js';
 import { fioOf } from '../shared/utils.js';
 
 export default {
@@ -94,38 +95,6 @@ export default {
   emits: ['tab', 'me'],
   setup: function (props, ctx) {
     var uname = ref('Иван Иванов');
-    // Волна 21.4: состояние переключателя тем (Тёмная/Светлая/Авто);
-    // стартовое — из data-theme html (boot cabinet.html).
-    var theme = ref(function () {
-      try {
-        var t = document.documentElement.getAttribute('data-theme');
-        return t === 'light' ? 'light' : 'dark';
-      } catch (e) { return 'dark'; }
-    }());
-
-    function setTheme(mode) {
-      theme.value = mode;
-      try {
-        if (mode === 'auto') {
-          localStorage.removeItem('theme');
-          mode = window.matchMedia
-            && window.matchMedia('(prefers-color-scheme: light)').matches
-            ? 'light' : 'dark';
-        } else {
-          localStorage.setItem('theme', mode);
-        }
-        var cur = document.documentElement.getAttribute('data-theme');
-        document.documentElement.setAttribute('data-theme', mode);
-        // BUG-078 (web): динамическая смена filter-инверсии на живой странице
-        // рендерится Chrome выборочно по слоям (кнопки выгорали, контент
-        // тёмный) — «переключатель не работает». Надёжный путь: чистая
-        // перезагрузка — boot cabinet.html применит тему ДО CSS, рендер цел.
-        if (cur !== mode) {
-          setTimeout(function () { location.reload(); }, 60);
-        }
-      } catch (e) {}
-    }
-
     // Канонические хеши разделов кабинета (роутятся App.vue при загрузке;
     // BUG-047-паттерн: reload/старые ссылки открывают раздел напрямую).
     var TAB_HASH = {
@@ -173,19 +142,8 @@ export default {
       if (page() !== path) location.href = path;
     }
 
-    // «Выйти» (FR-8): POST /api/auth/logout → очистка sessionStorage →
-    // редирект на главную, к модалке входа (после любого ответа — design поток 3).
-    function logout() {
-      fetch('/api/auth/logout', {
-        method: 'POST',
-        headers: { 'X-Session-Token': getToken() || '' },
-      })
-        .catch(function () {})
-        .then(function () {
-          clearSession();
-          location.href = '/';
-        });
-    }
+    // С25 (BUG-089): «Выйти» переехало в раздел «Профиль» (App.vue
+    // profileLogout) — здесь больше не нужно.
 
     // ФИО ученика (FR-5) — компонент тянет САМ, независимо от страницы:
     // нет токена / 401/403/!ok → toLogin (FR-7, редирект к модалке входа).
@@ -202,15 +160,22 @@ export default {
       });
     }
 
+    // С25: инициалы для аватара карточки профиля (первые буквы двух слов)
+    var ava = ref(function () {
+      try {
+        var parts = String(uname.value || '').trim().split(/\s+/);
+        var s = (parts[0] || '').charAt(0) + ((parts[1] || '').charAt(0) || '');
+        return (s || 'Уч').toUpperCase();
+      } catch (e) { return 'Уч'; }
+    }());
+
     return {
       uname: uname,
+      ava: ava,
       isActive: isActive,
       go: go,
       gotoChoice: gotoChoice,
       gotoExternal: gotoExternal,
-      logout: logout,
-      theme: theme,
-      setTheme: setTheme,
     };
   },
 };
@@ -224,9 +189,14 @@ export default {
    page-level cabinet/styles.css): сайдбар рендерится на всех MPA-входах
    (в т.ч. instructor-choice, где cabinet/styles.css не подключается),
    иначе кнопки оставались «голыми» системными (белые блоки). */
-.theme-seg{display:flex;gap:6px;margin:10px 14px 14px;border:1px solid rgba(128,128,128,.25);border-radius:12px;overflow:hidden}
-.theme-seg button{flex:1;padding:8px 6px;font-size:12px;font-weight:600;background:rgba(255,255,255,.04);border:0;color:#9aa39d;cursor:pointer}
-.theme-seg button.on{background:#3ddc84;color:#04120a;border-radius:0}
+/* С25 (BUG-089): карточка профиля в углу (мокап side-corner-b, вариант B) */
+.pf-card{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border:1px solid rgba(234,255,249,.14);border-radius:16px;background:linear-gradient(150deg,rgba(28,43,52,.78),rgba(15,25,32,.8));color:#dcebe9;text-align:left}
+.pf-card:hover{border-color:rgba(85,237,156,.5);color:#f7fbfa}
+.pf-ava{width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#2c4f3d,#132119);color:#a0f2bd;font-size:14px;font-weight:700}
+.pf-who{min-width:0}
+.pf-who b{display:block;font-size:14px;font-weight:650;letter-spacing:-.01em}
+.pf-who small{display:block;font-size:11px;color:#8fa0aa;margin-top:3px}
+.pf-go{margin-left:auto;color:#55ed9c;font-weight:650;font-size:15px}
 .side-brand{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;letter-spacing:-.04em;padding:0 8px}
 .side-brand em{font-style:normal;color:#55ed9c}
 .side-brand small{display:block;font-size:9px;color:#7d939a;letter-spacing:.12em;text-transform:uppercase;margin-top:3px}
