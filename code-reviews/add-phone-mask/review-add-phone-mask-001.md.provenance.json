@@ -1,0 +1,20 @@
+{
+  "author_delegation": "hermes:20261102_073213_809545c6",
+  "change": "add-phone-mask",
+  "diff_digest": "f44660ffe31191a11411d30c1cd44f2c229a03355e1dc5a022287d8bbff9a759",
+  "project": "auto-school",
+  "review_path": "/home/hermes-bot/wt-mask/code-reviews/add-phone-mask/review-add-phone-mask-001.md",
+  "reviewed_commit_sha": "92738b5c68603fb71dcddee9444d8d83f06c5d7d",
+  "reviewer_delegation": "pm:root-2026-12-15",
+  "schema_version": "review-provenance/1",
+  "task_ids": [
+    "1.1",
+    "1.2",
+    "1.3",
+    "1.4",
+    "2.1",
+    "2.2"
+  ],
+  "timestamp": "2026-12-15T13:00:00+00:00",
+  "verdict": "approve"
+}
