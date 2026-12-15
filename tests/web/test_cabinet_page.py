@@ -233,8 +233,11 @@ def test_cab_page_structure_matches_mockup_verbatim():
         ('<aside class="side">', '<aside class="side">'),
         ('<div class="side-brand"><span class="check">✓</span><div><em>Сбер</em>Автошкола<small>Кабинет ученика</small></div></div>',
          '<div class="side-brand"><span class="check">✓</span><div><em>Сбер</em>Автошкола<small>Кабинет ученика</small></div></div>'),
+        # С25 (BUG-089): угол заменен карточкой ФИО (мокап side-corner-b,
+        # вариант B одобрен Заказчиком 2026-12-09); вербатим side-user
+        # исходного мокапа остается в мокапе, компонент — pf-corner
         ('<div class="side-user"><span class="uname">Иван Иванов</span><button class="logout">Выйти</button></div>',
-         '<div class="side-user"><span class="uname">{{ uname }}</span><button class="logout" type="button" @click="logout">Выйти</button></div>'),
+         '<button class="pf-card" type="button" data-test="pf-corner"'),
     ]
     for mock_frag, comp_frag in side_fragments:
         assert mock_frag in mockup, mock_frag
