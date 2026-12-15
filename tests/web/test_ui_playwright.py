@@ -479,7 +479,7 @@ def test_instructor_login_approved_dashboard_layout(page, server):
     email, password = unique_email("approved"), "Dr1vePass!"
     status, data = api("POST", "/api/instructors/apply", base=server, body={
         "surname": "Громов", "name": "Борис", "patronymic": "Арсеньевич",
-        "phone": "+7 902 333-44-55", "email": email,
+        "phone": _uniq_phone(), "email": email,
         "address": "г. Москва, ул. Летняя, д. 5", "work_format": "school",
         "license_number": "9987654321", "license_category": "B",
         "password": password, "password_confirm": password, "consent": True,
@@ -536,7 +536,7 @@ def test_admin_moderation_approve_reflects_status(page, server):
     email = unique_email("moderated")
     status, data = api("POST", "/api/instructors/apply", base=server, body={
         "surname": "Кузнецов", "name": "Пётр", "patronymic": "Игнатьевич",
-        "phone": "+7 903 444-55-66", "email": email,
+        "phone": _uniq_phone(), "email": email,
         "address": "г. Москва, ул. Зимняя, д. 7", "work_format": "own",
         "plate": "А123АА 777", "license_number": "9911223344",
         "license_category": "B", "password": "Dr1vePass!",
@@ -585,7 +585,7 @@ def test_admin_deny_modal_locked_until_comment_and_waiting_badge_yellow(
     email = unique_email("denied")
     status, data = api("POST", "/api/instructors/apply", base=server, body={
         "surname": "Нечаева", "name": "Ольга", "patronymic": "Павловна",
-        "phone": "+7 904 555-66-77", "email": email,
+        "phone": _uniq_phone(), "email": email,
         "address": "г. Москва, ул. Осенняя, д. 9", "work_format": "school",
         "license_number": "9955667788", "license_category": "B",
         "password": "Dr1vePass!", "password_confirm": "Dr1vePass!",
@@ -706,6 +706,17 @@ def _route_json(page, server, path: str, respond, *,
                       body=json.dumps(payload, ensure_ascii=False))
     # '*' в хвосте: совпадение и с query-string (фильтры каталога и т.п.)
     page.route(f"{server}{path}*", _handler)
+
+
+
+# С25 (change add-phone-mask): уникальность телефонов сравнивается по
+# цифрам — захардкоженные номера в повторных регистрациях одной сессии
+# стали дублями (422); номер генерируется из счетчика
+_PHONE_SEQ = [9000000000]
+def _uniq_phone() -> str:
+    _PHONE_SEQ[0] += 1
+    d = str(_PHONE_SEQ[0])
+    return f"+7 ({d[1:4]}) {d[4:7]}-{d[7:9]}-{d[9:11]}"
 
 
 def _seed_session(page, key: str, value: str) -> None:
@@ -1080,7 +1091,7 @@ def test_instructor_accept_flow_real_backend(page, server):
     email, password = unique_email("flowinstr"), "Dr1vePass!"
     status, data = api("POST", "/api/instructors/apply", base=server, body={
         "surname": "Громов", "name": "Борис", "patronymic": "Арсеньевич",
-        "phone": "+7 902 333-44-55", "email": email,
+        "phone": _uniq_phone(), "email": email,
         "address": "г. Москва, ул. Летняя, д. 5", "work_format": "school",
         "license_number": "9987654321", "license_category": "B",
         "experience_years": 9,
@@ -1114,7 +1125,7 @@ def test_instructor_accept_flow_real_backend(page, server):
     stu_email = unique_email("flowstu")
     status, data = api("POST", "/api/register", base=server, body={
         "surname": "Смирнова", "name": "Ольга", "patronymic": "Павловна",
-        "email": stu_email, "phone": "+7 901 222-33-44",
+        "email": stu_email, "phone": _uniq_phone(),
         "password": "S3cretPass!", "password_confirm": "S3cretPass!",
         "consent": True,
     })
@@ -1190,7 +1201,7 @@ def test_student_choice_xss_instructor_name_not_executed(page, server):
     email, password = unique_email("xssinstr"), "Dr1vePass!"
     status, data = api("POST", "/api/instructors/apply", base=server, body={
         "surname": payload, "name": "Пейлоад", "patronymic": "Оттовна",
-        "phone": "+7 904 555-66-77", "email": email,
+        "phone": _uniq_phone(), "email": email,
         "address": "г. Тест, ул. Хакерская, 1", "work_format": "school",
         "license_number": "9911223344", "license_category": "B",
         "experience_years": 3,
@@ -1213,7 +1224,7 @@ def test_student_choice_xss_instructor_name_not_executed(page, server):
     stu_email = unique_email("xssstu")
     status, data = api("POST", "/api/register", base=server, body={
         "surname": "Иванов", "name": "Иван", "patronymic": "Иванович",
-        "email": stu_email, "phone": "+7 905 888-99-00",
+        "email": stu_email, "phone": _uniq_phone(),
         "password": "S3cretPass!", "password_confirm": "S3cretPass!",
         "consent": True,
     })
@@ -1484,12 +1495,12 @@ def test_admin_row_click_opens_card_and_loads_license_image(page, server):
     image_reqs: list = []
     apps = [
         {"id": 1041, "surname": "Самойлов", "name": "Михаил",
-         "patronymic": "Петрович", "phone": "+7 912 445-19-08",
+         "patronymic": "Петрович", "phone": _uniq_phone(),
          "email": "samoilov@example.com", "experience": 11,
          "car_info": "Škoda Rapid · 2020 · автомат", "status": "waiting",
          "review_comment": None, "license_photo_path": "license/ab.jpg"},
         {"id": 1040, "surname": "Белов", "name": "Артём",
-         "patronymic": "Дмитриевич", "phone": "+7 903 208-77-41",
+         "patronymic": "Дмитриевич", "phone": _uniq_phone(),
          "email": "belov@example.com", "experience": 1,
          "car_info": "Lada Granta · 2021 · механика", "status": "waiting",
          "review_comment": None, "license_photo_path": None},
@@ -1559,7 +1570,7 @@ def _approve_instructor(server, surname="Громов", name="Борис",
     email, password = unique_email("s4instr"), "Dr1vePass!"
     status, data = api("POST", "/api/instructors/apply", base=server, body={
         "surname": surname, "name": name, "patronymic": patronymic,
-        "phone": "+7 902 333-44-55", "email": email,
+        "phone": _uniq_phone(), "email": email,
         "address": "г. Москва, ул. Летняя, д. 5", "work_format": "school",
         "license_number": "9987654321", "license_category": "B",
         "experience_years": 9,
@@ -1590,7 +1601,7 @@ def _student_token(server):
     email = unique_email("s4stu")
     status, data = api("POST", "/api/register", base=server, body={
         "surname": "Смирнова", "name": "Ольга", "patronymic": "Павловна",
-        "email": email, "phone": "+7 901 222-33-44",
+        "email": email, "phone": _uniq_phone(),
         "password": "S3cretPass!", "password_confirm": "S3cretPass!",
         "consent": True,
     })
@@ -2130,7 +2141,7 @@ def test_bug048_admin_card_license_photo_real_backend(page, server, tmp_path):
     картинка."""
     base_body = {
         "surname": "Документов", "name": "Дмитрий", "patronymic": "Олегович",
-        "phone": "+7 905 111-22-33",
+        "phone": _uniq_phone(),
         "address": "г. Москва, ул. Осенняя, д. 9", "work_format": "school",
         "license_number": "9911555444", "license_category": "B",
         "password": "Dr1vePass!", "password_confirm": "Dr1vePass!",
@@ -4747,7 +4758,7 @@ def test_tc_ui_059_student_cabinet_single_logo_no_crumbs(page, server):
     stu_email = unique_email("cabstu")
     status, data = api("POST", "/api/register", base=server, body={
         "surname": "Петров", "name": "Пётр", "patronymic": "Петрович",
-        "email": stu_email, "phone": "+7 905 777-66-55",
+        "email": stu_email, "phone": _uniq_phone(),
         "password": "S3cretPass!", "password_confirm": "S3cretPass!",
         "consent": True,
     })
@@ -4802,7 +4813,7 @@ def test_tc_ui_060_cabinet_navigation_sidebar_requests_choice(page, server):
     stu_email = unique_email("navstu")
     status, data = api("POST", "/api/register", base=server, body={
         "surname": "Сидоров", "name": "Сидор", "patronymic": "Сидорович",
-        "email": stu_email, "phone": "+7 905 555-44-33",
+        "email": stu_email, "phone": _uniq_phone(),
         "password": "S3cretPass!", "password_confirm": "S3cretPass!",
         "consent": True,
     })
@@ -4853,7 +4864,7 @@ def test_s19_home_chat_empty_history_greeting_and_composer(page, server):
     stu_email = unique_email("chatstu")
     status, data = api("POST", "/api/register", base=server, body={
         "surname": "Чатовых", "name": "Чат", "patronymic": "Чатович",
-        "email": stu_email, "phone": "+7 905 111-22-33",
+        "email": stu_email, "phone": _uniq_phone(),
         "password": "S3cretPass!", "password_confirm": "S3cretPass!",
         "consent": True,
     })
@@ -5543,7 +5554,7 @@ def _register_student_api(server):
     email = unique_email("s18stu")
     status, data = api("POST", "/api/register", base=server, body={
         "surname": "Смирнова", "name": "Ольга", "patronymic": "Павловна",
-        "email": email, "phone": "+7 901 222-33-44",
+        "email": email, "phone": _uniq_phone(),
         "password": "S3cretPass!", "password_confirm": "S3cretPass!",
         "consent": True,
     })
@@ -5896,7 +5907,7 @@ def test_tc_s21_007_theme_toggle_without_reload(page, server):
     выбор."""
     status, data = api("POST", "/api/register", base=server, body={
         "surname": "Темнов", "name": "Тема", "patronymic": "Темович",
-        "email": "theme-toggle@ui-test.example.ru", "phone": "+7 900 111-22-33",
+        "email": "theme-toggle@ui-test.example.ru", "phone": _uniq_phone(),
         "password": "S3cretPass!", "password_confirm": "S3cretPass!",
         "consent": True})
     assert status == 200
@@ -5920,7 +5931,7 @@ def test_tc_s21_008_theme_persists_across_reload(page, server):
     перезагрузку страницы (boot cabinet.html читает localStorage)."""
     status, data = api("POST", "/api/register", base=server, body={
         "surname": "Темнов", "name": "Тема", "patronymic": "Темович",
-        "email": "theme-reload@ui-test.example.ru", "phone": "+7 900 111-22-34",
+        "email": "theme-reload@ui-test.example.ru", "phone": _uniq_phone(),
         "password": "S3cretPass!", "password_confirm": "S3cretPass!",
         "consent": True})
     assert status == 200
@@ -5943,7 +5954,7 @@ def test_tc_s21_009_theme_auto_removes_stored_choice(page, server):
     выбор — boot применит системную схему (prefers-color-scheme)."""
     status, data = api("POST", "/api/register", base=server, body={
         "surname": "Темнов", "name": "Тема", "patronymic": "Темович",
-        "email": "theme-auto@ui-test.example.ru", "phone": "+7 900 111-22-35",
+        "email": "theme-auto@ui-test.example.ru", "phone": _uniq_phone(),
         "password": "S3cretPass!", "password_confirm": "S3cretPass!",
         "consent": True})
     assert status == 200
@@ -5968,7 +5979,7 @@ def test_tc_s21_010_quick_logged_in_redirects_to_chat(page, server):
     регистрации."""
     status, data = api("POST", "/api/register", base=server, body={
         "surname": "Сценариев", "name": "Квик", "patronymic": "Быстрый",
-        "email": "quick-logged@ui-test.example.ru", "phone": "+7 900 555-11-00",
+        "email": "quick-logged@ui-test.example.ru", "phone": _uniq_phone(),
         "password": "S3cretPass!", "password_confirm": "S3cretPass!",
         "consent": True})
     assert status == 200

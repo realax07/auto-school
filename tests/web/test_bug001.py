@@ -52,7 +52,9 @@ def test_tc_auth_017_register_issues_working_session(tmp_path, monkeypatch):
 def test_tc_auth_018_register_session_logout_invalidates(tmp_path, monkeypatch):
     """TC-AUTH-018: logout аннулирует сессию, выданную регистрацией."""
     client = _client(tmp_path, monkeypatch)
-    client.post("/api/register", json=VALID)
+    # С25 (уникальность телефонов по цифрам): у 017/018 общий кэш-коннект
+    # db-модуля — номер должен отличаться от 017-й регистрации
+    client.post("/api/register", json={**VALID, "phone": "+7 (913) 222-33-44"})
     token = client.post("/api/register", json={**VALID, "email": "b18@example.com"}).json()["token"]
     lo = client.post("/api/auth/logout", headers={"X-Session-Token": token})
     assert lo.status_code == 200
