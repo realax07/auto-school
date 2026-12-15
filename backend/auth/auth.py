@@ -20,6 +20,10 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 import backend.core.db as db
+# add-phone-mask (задача 1.4b): вход по телефону — сравнение ПО ЦИФРАМ,
+# нормализация из register.py (цикла импорта нет: register импортирует
+# auth только на уровне функции _session_issue)
+from backend.auth.register import normalize_phone_digits
 
 router = APIRouter()
 
@@ -161,6 +165,24 @@ def _client_ip(request: Request) -> str:
     return request.client.host if request.client else ""
 
 
+def _find_user_by_phone_digits(conn, value: str):
+    """Поиск записи users по 10 последним цифрам phone (change add-phone-mask,
+    задача 1.4b; spec «Вход по телефону в старом формате»). Вызывается
+    ТОЛЬКО для ввода без «@» с ≥ 10 цифрами — иначе это не телефон.
+    Перебор users с phone != '' — ШКОЛЬНЫЙ МАСШТАБ (десятки/сотни записей
+    на автошколу): индекс по 10 последним цифрам не строится, сравнение
+    в Python — design.md «Backend»; SQL — параметризованный SELECT (NFR-2)."""
+    if sum(ch.isdigit() for ch in value) < 10:
+        return None
+    target = normalize_phone_digits(value)
+    for r in conn.execute(
+        "SELECT id, password_hash, role, phone FROM users WHERE phone <> ''"
+    ).fetchall():
+        if normalize_phone_digits(r["phone"]) == target:
+            return r
+    return None
+
+
 @router.post("/api/auth/login")
 def login(data: LoginRequest, request: Request):
     ip = _client_ip(request)
@@ -176,10 +198,17 @@ def login(data: LoginRequest, request: Request):
 
     conn = db.get_conn()
     try:
-        row = conn.execute(
-            "SELECT id, password_hash, role FROM users WHERE email = ?",
-            (data.email,),
-        ).fetchone()
+        if "@" in data.email:
+            row = conn.execute(
+                "SELECT id, password_hash, role FROM users WHERE email = ?",
+                (data.email,),
+            ).fetchone()
+        else:
+            # add-phone-mask (задача 1.4b): поле email входа принимает И
+            # телефон — без «@» и с ≥ 10 цифрами запись ищется по 10
+            # последним цифрам phone; записи в СТАРЫХ форматах хранения
+            # продолжают входить (spec «Вход по телефону в старом формате»)
+            row = _find_user_by_phone_digits(conn, data.email)
     finally:
         conn.close()
 

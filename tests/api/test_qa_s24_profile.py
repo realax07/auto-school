@@ -40,6 +40,22 @@ def _registered(client, email="petrova@example.com"):
     return _login(client, email=email)
 
 
+def _registered_second(client):
+    """Второй аккаунт с РАЗЛИЧНЫМ телефоном (adapted, change add-phone-mask
+    1.4a: уникальность телефона по цифрам — FR-PM4); кейс TC-S24-API-003
+    проверяет 422 через PATCH на занятый телефон, не через сабмит."""
+    email = "second@example.com"
+    resp = register(
+        client,
+        email=email,
+        phone="8 (900) 111-22-44",
+        password="Qwerty123",
+        password_confirm="Qwerty123",
+    )
+    assert resp.status_code == 200, resp.text
+    return _login(client, email=email)
+
+
 # --- GET /api/auth/profile ----------------------------------------------------
 
 def test_s24_profile_get_200_and_401(client):
@@ -66,9 +82,12 @@ def test_s24_profile_patch_updates_fields(client):
 
 
 def test_s24_profile_patch_unique_phone_422(client):
-    """TC-S24-API-003: телефон — ЛОГИН: занят другим аккаунтом → 422."""
+    """TC-S24-API-003: телефон — ЛОГИН: занят другим аккаунтом → 422.
+    Adapted (change add-phone-mask, 1.4a): второй аккаунт регистрируется с
+    РАЗЛИЧНЫМ телефоном (уникальность по цифрам, FR-PM4) — коллизию
+    создает сам PATCH из постановки кейса."""
     _registered(client, email="petrova@example.com")
-    headers2 = _registered(client, email="second@example.com")
+    headers2 = _registered_second(client)
     resp = client.patch("/api/auth/profile", headers=headers2,
                         json={"phone": "+7 (912) 345-67-89", "email": "second@example.com"})
     assert resp.status_code == 422

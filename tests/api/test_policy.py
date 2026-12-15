@@ -569,7 +569,15 @@ def test_s9_register_version_swap_new_user_records_new_version(
         encoding="utf-8",
     )
     monkeypatch.setenv("POLICY_FILE", str(artifact_v2))
-    resp = register(client, email="second@example.com")
+    # adapted (change add-phone-mask, 1.4a): distinct phone — уникальность
+    # телефона по цифрам (FR-PM4)
+    resp = register(
+        client,
+        email="second@example.com",
+        phone="8 (900) 111-22-40",
+        password="Parol9999",
+        password_confirm="Parol9999",
+    )
     assert resp.status_code == 200, resp.text
 
     conn = sqlite3.connect(db_path())

@@ -35,6 +35,9 @@ from pydantic import BaseModel
 
 import backend.core.db as db
 import backend.core.guards as guards
+# add-phone-mask (задача 1.4c): нормализация сравнения ПО ЦИФРАМ и канон
+# хранения — единые хелперы register.py (design.md «Backend»)
+from backend.auth.register import canonical_phone, normalize_phone_digits
 
 router = APIRouter()
 
@@ -122,8 +125,10 @@ def update_profile(
     """Правка телефона/почты своей учетной записи (FR-P1). Порядок
     проверок — канон register: обязательность → формат → уникальность
     (SELECT). Телефон уникален КАК ЛОГИН: совпадение с любой другой
-    записью users → 422 (даже если у той записи телефон совпадает лишь
-    по строке — вход сравнивает точную строку)."""
+    записью users → 422; add-phone-mask (задача 1.4c, spec «Нормализация
+    сравнения телефонов») — сравнение ПО 10 ПОСЛЕДНИМ ЦИФРАМ, старые
+    форматы хранения тоже блокируют дубль (вход по телефону — тоже по
+    цифрам, auth.py)."""
     user_id, denial = guards.require_role(x_session_token, "student")
     if denial is not None:
         return denial
@@ -144,13 +149,17 @@ def update_profile(
     conn = db.get_conn()
     try:
         # уникальность телефона-логина среди ДРУГИХ записей (spec:
-        # «занятый телефон — 422 «телефон уже занят», ошибка видима у поля)
-        taken = conn.execute(
-            "SELECT 1 FROM users WHERE phone = ? AND id <> ?",
-            (phone, user_id),
-        ).fetchone()
-        if taken is not None:
-            return _contract_422("Телефон: уже занят")
+        # «занятый телефон — 422 «телефон уже занят», ошибка видима у поля);
+        # add-phone-mask (задача 1.4c): сравнение по 10 последним цифрам —
+        # старые форматы хранения тоже блокируют дубль; перебор — школьный
+        # масштаб, design.md «Backend»
+        phone_digits = normalize_phone_digits(phone)
+        for r in conn.execute(
+            "SELECT phone FROM users WHERE id <> ? AND phone <> ''",
+            (user_id,),
+        ).fetchall():
+            if normalize_phone_digits(r["phone"]) == phone_digits:
+                return _contract_422("Телефон: уже занят")
         # email уникален среди заполненных (UNIQUE users.email — вторая линия)
         taken_email = conn.execute(
             "SELECT 1 FROM users WHERE email = ? AND id <> ?",
@@ -159,9 +168,11 @@ def update_profile(
         if taken_email is not None:
             return _contract_422("Email: уже зарегистрирован")
 
+        # add-phone-mask (задача 1.4c): хранение — канон «+7 (XXX) XXX-XX-XX»;
+        # существующие записи не трогаются (design.md «Backend»)
         conn.execute(
             "UPDATE users SET phone = ?, email = ? WHERE id = ?",
-            (phone, email, user_id),
+            (canonical_phone(phone), email, user_id),
         )
         conn.commit()
     finally:

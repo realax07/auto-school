@@ -65,7 +65,10 @@ def test_tc_reg_002_values_stored_verbatim_no_normalization(client):
 
     ФИО с дефисом и пробелами, телефон с «+», пробелами и скобками.
     Ожидается: строки в БД равны введенным по == (дефис, пробелы, «+»,
-    скобки сохранены; обрезки нет).
+    скобки сохранены; обрезки нет). Adapted (change add-phone-mask,
+    1.4a): телефон хранится каноном «+7 (XXX) XXX-XX-XX» — базовый набор
+    уже в каноне, канонизация идемпотентна и == сохраняется (сдвиг
+    заказан change'ом; НЕ-канонный ввод см. TC-ADM-005/010).
     """
     resp = register(client)
     assert resp.status_code == 200
@@ -424,11 +427,20 @@ def test_tc_nfr_001_register_response_time_under_500ms(client):
     Примечание: единичный выброс max > 500 мс на общем CI-раннере — не
     дефект продукта (сам bcrypt cost 12 ~330 мс, запас есть); медиана —
     устойчивая оценка по кейсу («медиана и max фиксируются в отчете»).
+
+    Adapted (change add-phone-mask, 1.4a): телефон — уникален ПО ЦИФРАМ
+    (FR-PM4), поэтому каждому прогону — свой телефон (последние цифры
+    цикла), формат «8912XXXXXXX» — попутно проверяет канонизацию
+    старого формата.
     """
     timings_ms = []
     for i in range(1, 6):
         start = time.perf_counter()
-        resp = register(client, email=f"perf{i}@example.com")
+        resp = register(
+            client,
+            email=f"perf{i}@example.com",
+            phone=f"8912000{i:04d}",
+        )
         elapsed_ms = (time.perf_counter() - start) * 1000
         assert resp.status_code == 200
         timings_ms.append(elapsed_ms)
