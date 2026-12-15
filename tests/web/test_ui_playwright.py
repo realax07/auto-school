@@ -401,7 +401,7 @@ def test_student_register_redirects_to_cabinet(page, server):
     assert data["user"]["email"] == email
 
     # кабинет отрисовал ФИО из API (подстановка без перезагрузки)
-    expect(page.locator(".uname")).to_have_text("Иванов Иван Иванович")
+    expect(page.locator('[data-test="pf-corner"] b')).to_have_text("Иванов Иван Иванович")  # С25: ФИО в карточке угла
 
 
 def test_instructors_landing_brand_and_cta(page, server):
@@ -803,7 +803,7 @@ def test_student_choice_filters_narrow_and_apply_request(page, server):
 
     page.goto(f"{server}/instructor-choice")
     expect(page.locator(".card")).to_have_count(3)
-    expect(page.locator(".uname")).to_have_text("Иванов Иван Иванович")
+    expect(page.locator('[data-test="pf-corner"] b')).to_have_text("Иванов Иван Иванович")  # С25: ФИО в карточке угла
 
     # фильтр «Механика» -> query-параметр transmission=manual, список сужен
     page.locator("#f-trans button[data-v='manual']").click()
@@ -1920,7 +1920,7 @@ def test_s4_my_requests_badges_deny_comment_retry_and_review_link(
     expect(page.locator("#sec-requests h1")).to_have_text("Заявки инструкторам")
     req = page.locator(".req")
     expect(req).to_have_count(1)
-    expect(page.locator(".uname")).to_have_text("Смирнова Ольга Павловна")
+    expect(page.locator('[data-test="pf-corner"] b')).to_have_text("Смирнова Ольга Павловна")  # С25: ФИО в карточке угла
 
     # новая заявка: желтый бейдж «На рассмотрении» (#332a14)
     badge = req.locator(".status")
@@ -4763,9 +4763,11 @@ def test_tc_ui_059_student_cabinet_single_logo_no_crumbs(page, server):
     expect(page.locator(".side-brand")).to_be_visible()
     assert page.locator("header .brand").count() == 0
     assert page.get_by_text("Личный кабинет · Ученик").count() == 0
-    # «Выйти» на месте — в САЙДБАРЕ снизу (замечание Заказчика 2026-11-15 №4:
-    # учётка перенесена из шапки в нижний левый угол сайдбара)
-    expect(page.locator(".side-user .logout")).to_be_visible()
+    # С25 (BUG-089): «Выйти» — в РАЗДЕЛЕ «Профиль» (pf-logout); в сайдбаре
+    # — карточка ФИО (клик → профиль), решение Заказчика 2026-12-09
+    expect(page.locator('[data-test="pf-corner"]')).to_be_visible()
+    page.goto(f"{server}/cabinet#/profile")
+    expect(page.locator("#pf-logout")).to_be_visible()
 
     # подстраница «Выбор инструктора»: те же инварианты + крошка убрана
     page.goto(f"{server}/instructor-choice")
@@ -5495,7 +5497,7 @@ def test_tc_ui_076_pdd_tickets_fines_snav_tabs(page, server):
     _seed_session(page, "session_token", _student_token(server))
     page.goto(f"{server}/cabinet")
     # 10 пунктов .snav (С24: +Профиль по пожеланию Заказчика 2026-12-08)
-    expect(page.locator(".snav button")).to_have_count(10)
+    expect(page.locator(".snav button")).to_have_count(9)
     expect(page.locator("#sec-home")).to_be_visible()
 
     # «Билеты» → раздел, подсветка, хеш; чанк секции грузится при первом открытии
@@ -5702,7 +5704,7 @@ def test_s18_desktop_tabbar_hidden_and_fines_table_intact(browser, server):
         assert page.evaluate(
             "getComputedStyle(document.querySelector('aside.side')).display"
         ) != "none"
-        expect(page.locator(".snav button")).to_have_count(10)  # С24: +Профиль
+        expect(page.locator(".snav button")).to_have_count(9)  # С24: +Профиль
 
         # штрафы: таблица с thead (desktop-фрагмент С17/С18.3 цел); секция —
         # lazy-чанк: ждём САМУ таблицу (шелл секции появляется раньше
@@ -5951,7 +5953,8 @@ def test_tc_s21_009_theme_auto_removes_stored_choice(page, server):
     assert status == 200 and data.get("token")
     _seed_session(page, "session_token", data["token"])
 
-    page.goto(f"{server}/cabinet")
+    # С25 (BUG-089): сегмент тем — в разделе «Профиль»
+    page.goto(f"{server}/cabinet#/profile")
     page.evaluate("localStorage.setItem('theme','light')")
     page.reload()
     page.locator(".theme-seg button", has_text="Авто").click()
