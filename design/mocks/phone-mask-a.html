@@ -1,0 +1,67 @@
+<!doctype html>
+<!-- Маска телефона, ВАРИАНТ A «Фиксированный +7» (на выбор):
+     префикс +7 прибит к полю (не редактируется), цифры форматируются
+     (XXX) XXX-XX-XX по мере ввода. Код страны один — РФ (Решение
+     Заказчика 2026-12-09: «коды только рф»). Поверхности: регистрация,
+     анкета инструктора, смена телефона в профиле. -->
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Маска телефона — вариант A (мокап)</title><style>
+*{box-sizing:border-box}html,body{margin:0;background:#060b10;color:#e9eff1;font-family:Inter,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:720px;margin:0 auto;padding:34px 20px 60px}
+h1{font-size:24px;font-weight:750;letter-spacing:-.3px;margin:0 0 6px}
+.lead{color:#8fa0aa;font-size:13.5px;line-height:1.6;margin:0 0 26px}
+.se{font-size:11px;font-weight:700;letter-spacing:.08em;color:#64748b;text-transform:uppercase;margin:26px 2px 10px}
+.demo{background:#0d151d;border:1px solid rgba(148,163,164,.1);border-radius:14px;padding:18px;margin-bottom:12px}
+.demo .cap{font-size:11.5px;color:#8fa0aa;margin:0 0 12px}
+label{display:block;margin:0 2px 7px;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em}
+.tfield{display:flex;align-items:stretch;height:50px;border:1px solid rgba(148,163,164,.16);border-radius:12px;background:#0d151d;overflow:hidden}
+.tfield:focus-within{border-color:#10b981}
+.tfield .pre{flex:none;display:flex;align-items:center;gap:7px;padding:0 12px 0 14px;background:#0a1117;border-right:1px solid rgba(148,163,164,.14);color:#cbd5e1;font-size:14.5px;font-weight:700}
+.flag{width:20px;height:14px;border-radius:2.5px;overflow:hidden;display:flex;flex-direction:column}
+.flag i{flex:1}
+.flag i:nth-child(1){background:#f2f2f2}.flag i:nth-child(2){background:#1c3f94}.flag i:nth-child(3){background:#d52b1e}
+.tfield input{flex:1;min-width:0;border:0;background:transparent;color:#e9eff1;font-size:15px;padding:0 14px;outline:none;letter-spacing:.03em}
+.tfield input::placeholder{color:#4c5a63}
+.hint{font-size:11px;color:#64748b;margin-top:7px;line-height:1.45}
+.err{font-size:11.5px;color:#f87171;margin-top:7px}
+.tfield.bad{border-color:#f87171}
+.rule{margin:18px 2px 0;font-size:11.5px;color:#8fa0aa;line-height:1.6}
+.rule b{color:#34d399}
+</style></head><body>
+
+<div class="wrap">
+  <h1>Маска телефона — вариант A</h1>
+  <p class="lead">Префикс <b style="color:#34d399">+7</b> прибит к полю и не редактируется. Цифры вводятся с автоподстановкой скобок и дефисов: <b style="color:#34d399">+7 (912) 345-67-89</b>. Вставка из буфера чистит 8/7 в начале. Код страны один — Россия.</p>
+
+  <div class="se">1 · Регистрация ученика</div>
+  <div class="demo">
+    <p class="cap">Модалка регистрации, шаг «Я ученик»</p>
+    <label>Телефон</label>
+    <div class="tfield"><span class="pre"><span class="flag"><i></i><i></i><i></i></span>+7</span><input value="(912) 345-67-89"></div>
+    <div class="hint">Номер используется для связи по расписанию и как логин для входа</div>
+  </div>
+
+  <div class="se">2 · Состояние ошибки</div>
+  <div class="demo">
+    <label>Телефон</label>
+    <div class="tfield bad"><span class="pre"><span class="flag"><i></i><i></i><i></i></span>+7</span><input value="(912) 345-67"></div>
+    <div class="err">Укажите все 11 цифр номера</div>
+  </div>
+
+  <div class="se">3 · Профиль ученика — смена телефона</div>
+  <div class="demo">
+    <label>Мобильный телефон</label>
+    <div class="tfield"><span class="pre"><span class="flag"><i></i><i></i><i></i></span>+7</span><input value="(921) 001-02-03"></div>
+    <div class="hint">Кнопка «Сохранить данные» — как в утвержденном макете С24</div>
+  </div>
+
+  <div class="se">4 · Анкета инструктора</div>
+  <div class="demo">
+    <p class="cap">Раздел «Контакты», шаг 01 анкеты</p>
+    <label>Мобильный телефон</label>
+    <div class="tfield"><span class="pre"><span class="flag"><i></i><i></i><i></i></span>+7</span><input value="(903) 777-88-99"></div>
+    <div class="hint">Понадобится для связи по заявке и расписанию</div>
+  </div>
+
+  <p class="rule"><b>Правила маски (общие для всех полей):</b> цифры только, максимум 11; скобки и дефисы — автоматически; backspace/удаление не ломают формат; вставка «89121234567» → «+7 (912) 123-45-67»; неполный номер — ошибка «Укажите все 11 цифр» на сохранении; хранится в едином формате «+7 (912) 123-45-67».</p>
+</div>
+</body></html>
