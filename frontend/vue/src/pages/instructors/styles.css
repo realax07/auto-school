@@ -25,3 +25,10 @@
 .pw-eye svg{width:19px;height:19px}
 .pw-eye:hover,.pw-eye.on{color:#35d879}
 .pw-eye.on::after{content:"";position:absolute;width:22px;height:1.6px;background:currentColor;transform:rotate(-45deg);border-radius:2px}
+
+/* BUG-091 (вариант 1): возврат к выбору роли — ссылка под формой
+   (RegisterModal общий; на этой странице шаг выбора роли не активен —
+   кнопка скрыта, обёртка пустая) */
+.backline{margin-top:14px;text-align:center}
+.backline button{background:none;border:0;color:#55ed9c;font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:4px}
+.backline button:hover{color:#7cf0b2}

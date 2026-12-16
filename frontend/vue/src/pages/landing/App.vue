@@ -162,13 +162,13 @@ export default {
       function regShowChoice(){
         document.getElementById('reg-choice').style.display='flex';
         document.getElementById('reg-student-form').style.display='none';
-        document.getElementById('reg-back').style.display='none';
+        document.getElementById('reg-backline').style.display='none';
         document.getElementById('reg-sub').textContent='Кем вы хотите зарегистрироваться?';
       }
       function regShowStudentForm(){
         document.getElementById('reg-choice').style.display='none';
         document.getElementById('reg-student-form').style.display='block';
-        document.getElementById('reg-back').style.display='';
+        document.getElementById('reg-backline').style.display='';
         document.getElementById('reg-sub').textContent='Создайте аккаунт ученика';
       }
       document.getElementById('reg-role-student').addEventListener('click',regShowStudentForm);

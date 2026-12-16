@@ -53,7 +53,11 @@
        до установки, consent — в payload сабмита. -->
     <label class="reg-check"><input type="checkbox" id="reg-consent" required @change="regConsent = $event.target.checked"><span>Я согласен(на) с <a href="/policy" target="_blank" rel="noopener">политикой персональных данных</a></span></label>
     <p class="err" id="reg-error" :style="{display: error ? 'block' : 'none'}" style="margin:14px 0 0;font-size:13px;color:#ff9c9c;">{{ error }}</p>
-    <div class="actions"><button class="btn btn-primary" id="reg-submit" :disabled="!regConsent">Зарегистрироваться</button><button class="btn btn-ghost" data-close>Отмена</button><button class="btn btn-ghost" id="reg-back" style="display:none">Выбрать другую роль</button></div>
+    <div class="actions"><button class="btn btn-primary" id="reg-submit" :disabled="!regConsent">Зарегистрироваться</button><button class="btn btn-ghost" data-close>Отмена</button></div>
+    <!-- BUG-091 (вариант 1, мокап reg-back-button): возврат к выбору роли —
+         ссылка ПОД формой (текстовка не сжимается в ряду кнопок); видимость
+         переключает App.vue (reg-backline, id прежние) -->
+    <div class="backline" id="reg-backline" style="display:none"><button id="reg-back" type="button">‹ Выбрать другую роль</button></div>
     </div><!-- /reg-student-form (волна 21.1: показ после выбора «Я ученик») -->
   </div></div>
 </template>

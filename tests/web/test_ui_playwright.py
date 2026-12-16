@@ -6134,3 +6134,5 @@ def test_bug089_corner_card_opens_profile(page, server):
     expect(page.locator("#sec-profile")).to_be_visible()
     assert page.evaluate("location.hash") == "#/profile"
     expect(page.locator("#pf-logout")).to_be_visible()
+
+
