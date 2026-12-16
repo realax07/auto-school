@@ -21,7 +21,7 @@
 <template>
   <div class="pm-wrap">
     <div class="tfield">
-      <span class="sel" role="button" :aria-expanded="popOpen ? 'true' : 'false'" title="Код страны: только Россия (+7)" @click="togglePop"><span class="flag"><i></i><i></i><i></i></span>+7<span class="chev">▼</span></span><input :id="id" type="tel" autocomplete="tel" inputmode="numeric" maxlength="16" :value="shown" @input="onInput">
+      <span class="sel" role="button" :aria-expanded="popOpen ? 'true' : 'false'" title="Код страны: только Россия (+7)" @click="togglePop"><span class="flag"><i></i><i></i><i></i></span>+7<span class="chev">▼</span></span><input :id="id" type="tel" autocomplete="tel" inputmode="numeric" maxlength="18" :value="shown" @input="onInput">
     </div>
     <!-- попап стран: ОТКРЫВАЕТСЯ ВНИЗ под чипом (top:100%); единственная
          строка «Россия +7» (коды только рф), клик закрывает -->
@@ -59,6 +59,8 @@ export default {
     var popOpen = ref(false);
     function togglePop() { popOpen.value = !popOpen.value; }
     function pickCountry() { popOpen.value = false; } // единственная страна — выбор закрывает
+    // maxlength=18: worst-case сырого ввода «+7 (999) 123-45-67» —
+    // 16 обрезало значение ДО маски (9 цифр) и ломало заполнение
     function onInput(e) {
       var el = e.target;
       var display = applyPhoneMask(el.value);
