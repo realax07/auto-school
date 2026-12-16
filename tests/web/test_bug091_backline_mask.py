@@ -40,6 +40,6 @@ def test_bug090_mask_dom_sync_markers():
     носитель — tests/unit/test_phone_mask_dom.py."""
     src = PF.read_text(encoding="utf-8")
     assert "if (el.value !== display) el.value = display;" in src
-    assert 'maxlength="16"' in src
+    assert 'maxlength="18"' in src
     assert 'inputmode="numeric"' in src
     assert (ROOT / "tests/unit/test_phone_mask_dom.py").exists()

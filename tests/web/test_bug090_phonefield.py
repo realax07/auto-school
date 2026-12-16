@@ -38,7 +38,9 @@ def test_bug090_phonefield_chip_chevron_down():
     assert ".flag i:nth-child(3){background:#d52b1e}" in src
     # маска на вводе — общий модуль
     assert "import { applyPhoneMask } from './phoneMask.js'" in src
-    assert "applyPhoneMask(e.target.value)" in src
+    # С26 (BUG-091): маска теперь над el.value + принудительный DOM-синк
+    assert "applyPhoneMask(el.value)" in src
+    assert "if (el.value !== display) el.value = display;" in src
 
 
 def test_bug090_phonefield_popup_opens_down():
