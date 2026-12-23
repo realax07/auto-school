@@ -1,0 +1,111 @@
+<!doctype html>
+<!-- Вариант 1 «Тёмное стекло» (консервативный): текущая тёмная палитра
+     СберАвтошколы + стеклянные панели (backdrop blur, блики кромок,
+     глубина). Стекло «заслуженное»: за панелями реальные цветные пятна
+     и контент рельсы пути. Тексты — из реализованного лендинга. -->
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>СберАвтошкола — Liquid Glass, вариант 1 (мокап)</title><style>
+:root{--ink:#f4f7f8;--muted:#9caab5;--acc:#35d879;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box}html,body{margin:0;background:#070c11;color:var(--ink);font-family:Inter,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+/* цветные пятна ПОД стеклом — источник преломления (earned blur) */
+.blobs{position:fixed;inset:0;pointer-events:none}
+.blobs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5}
+.blobs i:nth-child(1){width:520px;height:520px;left:-120px;top:-140px;background:radial-gradient(circle,#1b6e48,transparent 70%)}
+.blobs i:nth-child(2){width:420px;height:420px;right:6%;top:16%;background:radial-gradient(circle,#14503e,transparent 70%)}
+.blobs i:nth-child(3){width:360px;height:360px;left:30%;bottom:-120px;background:radial-gradient(circle,#27465f,transparent 70%)}
+.glass{position:relative;background:rgba(13,22,30,.52);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border:1px solid rgba(255,255,255,.14);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.45)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 72%,rgba(255,255,255,.08));pointer-events:none}
+header{position:sticky;top:14px;z-index:50;width:min(1160px,calc(100% - 48px));margin:14px auto 0;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:22px;padding:10px 18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.03em;font-size:17px}
+.brand em{font-style:normal;color:var(--acc)}
+.check{width:30px;height:30px;display:grid;place-items:center;border:3px solid var(--acc);border-radius:50%;color:var(--acc);font-size:18px;transform:rotate(-8deg)}
+.nav{display:flex;gap:24px;color:#b0bac2;font-size:13.5px;justify-content:center}
+.nav a{color:inherit;text-decoration:none}.nav a:hover{color:#f4f7f8}
+.hbtn{display:flex;gap:10px}
+.hbtn .g{padding:10px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.22);color:#e8f1ed;font-size:13px;cursor:pointer;background:rgba(255,255,255,.06)}
+.hbtn .s{padding:10px 18px;border-radius:12px;border:0;background:linear-gradient(135deg,#45e889,#1ab765);color:#062113;font-weight:650;font-size:13px;cursor:pointer}
+.hero{position:relative;z-index:1;width:min(1160px,calc(100% - 48px));margin:64px auto 0;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.kicker{font-size:11.5px;letter-spacing:.16em;color:#7de8a2;text-transform:uppercase;font-weight:700}
+h1{font-size:clamp(40px,4.6vw,60px);line-height:1.02;letter-spacing:-.05em;margin:16px 0 18px;font-weight:680}
+h1 span{color:var(--acc)}
+.lead{font-size:16.5px;line-height:1.6;color:#aeb9c2;max-width:460px;margin:0 0 26px}
+.cta{display:flex;gap:12px}
+.cta .s{padding:15px 26px;border-radius:14px;border:0;background:linear-gradient(135deg,#45e889,#1ab765);color:#062113;font-size:14.5px;font-weight:650;cursor:pointer;box-shadow:0 10px 36px rgba(34,200,108,.28)}
+.cta .g{padding:15px 26px;border-radius:14px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.06);color:#e0e7eb;font-size:14.5px;cursor:pointer}
+/* стеклянная панель рельса пути */
+.rail{padding:26px 26px 22px}
+.rail h3{margin:0 0 18px;font-size:12px;letter-spacing:.14em;color:#8fa0aa;text-transform:uppercase;font-weight:700}
+.step{position:relative;display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);margin-bottom:10px}
+.step:last-child{margin-bottom:0}
+.step .n{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:11px;font-size:12px;font-weight:700;color:#a7f5c1;background:rgba(73,236,154,.12);border:1px solid rgba(73,236,154,.3)}
+.step b{font-size:14.5px}
+.step small{display:block;color:#8fa0aa;font-size:11.5px;margin-top:2px}
+.step.done{border-color:rgba(73,236,154,.45);background:rgba(73,236,154,.1)}
+.step.done .n{background:var(--acc);color:#04120a;border-color:transparent}
+/* ГигаГАИшник — плавающая стеклянная карточка */
+.giga{position:relative;width:min(430px,100%);margin-top:26px;padding:18px 18px 16px}
+.giga .gh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.giga .dot{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#2c9256,#19693e);color:#c9ffdd;font-weight:700}
+.giga b{font-size:14.5px}
+.giga .sub{font-size:11.5px;color:#8fa0aa;margin-top:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);font-size:12.5px;color:#cfe0e6;cursor:pointer}
+.chip:hover{border-color:rgba(73,236,154,.5);color:#fff}
+.features{position:relative;z-index:1;width:min(1160px,calc(100% - 48px));margin:110px auto 0;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:16px}
+.f{padding:22px;border-radius:20px}
+.f b{display:block;font-size:16.5px;margin:0 0 8px}
+.f p{margin:0;color:#9caab5;font-size:13.5px;line-height:1.55}
+.f .ic{font-size:22px;color:#7de8a2;margin-bottom:14px;display:block}
+.bottom{position:relative;z-index:1;width:min(1160px,calc(100% - 48px));margin:22px auto 60px;padding:26px 30px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.bottom h2{margin:0;font-size:26px;font-weight:680;letter-spacing:-.03em}
+.bottom h2 em{font-style:normal;color:var(--acc)}
+.bottom .go{padding:14px 24px;border-radius:14px;border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:#fff;font-size:14px;cursor:pointer}
+</style></head><body>
+
+<div class="blobs"><i></i><i></i><i></i></div>
+
+<header class="glass">
+  <div class="brand"><span class="check">✓</span><span><em>Сбер</em>Автошкола</span></div>
+  <nav class="nav"><a href="#">О программе</a><a href="#">Тарифы</a><a href="#">Вопросы</a></nav>
+  <div class="hbtn"><button class="g">Зарегистрироваться</button><button class="s">Войти</button></div>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="kicker">Современная автошкола от Сбера</div>
+    <h1>Права — <span>без лишнего пути.</span></h1>
+    <p class="lead">Весь путь — от первого занятия до экзамена — в одном месте.</p>
+    <div class="cta"><button class="s">Зарегистрироваться</button><button class="g">Войти</button></div>
+  <div class="glass giga">
+    <div class="gh"><span class="dot">↑</span><span><b>Гига ГАИшник</b><div class="sub">Твой AI-помощник в обучении и на дороге</div></span></div>
+    <div class="chips">
+      <span class="chip">Хочу выучиться на права</span>
+      <span class="chip">Выбрать тариф</span>
+      <span class="chip">Сколько это стоит?</span>
+      <span class="chip">Готов ли я к экзамену?</span>
+      <span class="chip">Разобрать нестандартную ситуацию</span>
+    </div>
+  </div>
+  </div>
+  <div class="glass rail">
+    <h3>Путь ученика</h3>
+    <div class="step"><span class="n">01</span><span><b>Теория</b><small>Правила и билеты — с тренажёром</small></span></div>
+    <div class="step"><span class="n">02</span><span><b>Практика</b><small>Инструктор и расписание в кабинете</small></span></div>
+    <div class="step"><span class="n">03</span><span><b>Экзамен</b><small>Готовность — по статистике билетов</small></span></div>
+    <div class="step done"><span class="n">✓</span><span><b>Права</b><small>Осталось только забрать</small></span></div>
+  </div>
+  <!-- ГигаГАИшник — плавающее стекло -->
+</section>
+
+<section class="features">
+  <div class="glass f"><span class="ic">⌁</span><b>AI-тренер и Гига ГАИшник</b><p>Разбор ситуаций, тренировка к экзамену, персональные советы.</p></div>
+  <div class="glass f"><span class="ic">▣</span><b>Проверенные инструкторы</b><p>С рейтингами, отзывами и прозрачным расписанием.</p></div>
+  <div class="glass f"><span class="ic">♢</span><b>Вся экосистема Сбера</b><p>Медсправка, страхование, авто и сервисы — в одном месте.</p></div>
+</section>
+
+<section class="glass bottom">
+  <h2>Больше, чем <em>автошкола</em>. Это — Сбер.</h2>
+  <button class="go">Начать обучение →</button>
+</section>
+
+</body></html>
