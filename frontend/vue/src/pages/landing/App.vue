@@ -1,70 +1,81 @@
-<!-- Лендинг «/» (Спринт 12, change add-vue-s12-landing-apply, задача 3.2 —
-     ПОСЛЕДНЯЯ задача партии: вход в кабинеты идет через модалки лендинга).
-     Разметка — перенос 1:1 из legacy frontend/index.html (тексты дословно,
-     включая бренд «Сбер»; стили — styles.css, перенос дословный).
-     Держать синхронной со статической разметкой входа vue/index.html
-     (носитель LOGIN_MODAL_TEXTS). Модалки — shared/LoginModal.vue и
-     shared/RegisterModal.vue. Поведение — wiring legacy js/landing.js 1:1
-     (плоский JS, onMounted): открытие/закрытие модалок (data-open/
-     data-close/Esc; фон НЕ закрывает #m-login — BUG-055/056; снятие
-     open_login/open_login_from при закрытии); consent-гейт #reg-submit —
-     в RegisterModal (:disabled от состояния чекбокса, FR-78); сабмиты
-     через shared/api.js (postJSON/setToken): POST /api/register — 200 →
-     setToken → /cabinet, ошибки — текст сервера в #reg-error; POST
-     /api/auth/login — route-маппинг §15.5 дословно (порядок
-     res.status===200&&res.data.ok ДО route-разбора): cabinet →
-     /instructor/dashboard, pending → /instructors/pending, rejected →
-     sessionStorage «instructor_rejected_reason» ДО редиректа
-     /instructors/rejected (КОНТРАКТ POLLING/REJECTED НЕ СЛОМАН), прочее →
-     /cabinet; ошибки — текст сервера в #login-error; сеть — «Ошибка
-     сети». Заглушки спринта-0 (тексты alert дословно): ai-open, .quick
-     button, to-teachers. Id/класс-якоря e2e дословно (.intro h1,
-     .auth [data-open], #m-login/#m-register, #login-*, #reg-*, #ai-open,
-     .quick button, #to-teachers, .brand em — TC-UI-001/002/043…045/053,
-     TC-S9UI-003, TC-UI-005/059/060). -->
+<!-- Лендинг «/» — РЕДИЗАЙН (Спринт 26, change add-landing-redesign).
+     Канон — design/mocks/landing-redesign-b.html (вариант B «Editorial
+     Split», утв. Заказчиком 2026-12-23): шапка-пилюля, hero-сплит
+     (копия слева / карточка «Путь ученика» справа), секция ГигаГАИшника
+     с чипами, три плитки фич, плашка «Это — Сбер.», футер-строка.
+     Тексты мокапа — дословно; e2e-якоря data-test: lg-hero/lg-rail/
+     lg-giga/lg-band (носители tests/web/test_landing_redesign.py).
+     ФУНКЦИОНАЛЬНЫЙ КОНТУР СОХРАНЕН ДОСЛОВНО (скрипт не менялся):
+     id="ai-input", id="ai-open", id="to-teachers",
+     data-open="register"/"login", контейнер .quick + [data-scenario]
+     (quick-кнопки ГигаЧата стали чипами новой секции — wiring жив),
+     класс .auth в шапке (носитель .auth [data-open] в e2e). Модалки —
+     shared/LoginModal.vue и shared/RegisterModal.vue; script-блок
+     (doRegister, wiring ГигаЧата, postJSON/setToken, маршрут §15.5) —
+     без изменений. Волна 21.3 (add-roles-theme-landing): блок ГигаЧата
+     интерактивен (ai-open/quick → регистрация с подсказкой либо чат
+     «Главной» для залогиненного).
+     ПРАВИЛО ДВУХ КОПИЙ: статическая разметка vue/index.html и styles.css
+    синхронизированы с каноном B задачей 1.4 (первый экран до гидрации;
+    модалка m-login — дословно, носитель LOGIN_MODAL_TEXTS).
+     Стили — <style> внизу файла: токены design.md (--accent #4A9B72,
+     ховер #418C64, пилюли 980px, плитки 28px, шкала 64/56/36/24, .grad,
+     hero-glow), тёмные переменные — в :root для будущих тем; внешних
+     ресурсов (CDN/шрифты/картинки) нет. -->
 <template>
-<main class="hero"><div class="road"></div><div class="frame">
-<header>
-  <div class="brand"><span class="check">✓</span><span><em>Сбер</em>Автошкола</span></div>
-  <nav><a>О программе</a><a>Тарифы</a><a>Вопросы</a></nav>
-  <div class="auth"><button class="login" data-open="register">Зарегистрироваться</button><button class="login solid" data-open="login">Войти</button></div>
-</header>
-<div class="hero-grid">
-<section class="intro">
-  <div class="eyebrow">СОВРЕМЕННАЯ АВТОШКОЛА ОТ СБЕРА</div>
-  <h1>Права —<span>без лишнего пути.</span></h1>
-  <p>Весь путь — от первого занятия<br>до экзамена — в одном месте.</p>
-  <div class="m-cta"><button class="login solid" data-open="register">Зарегистрироваться</button><button class="login" data-open="login">Войти</button></div>
-</section>
-<div class="side">
-<section class="steps">
-  <div class="step s4">✓ <b>Права</b><small>04</small></div>
-  <div class="step s3">▧ <b>Экзамен</b><small>03</small></div>
-  <div class="step s2">◉ <b>Практика</b><small>02</small></div>
-  <div class="step s1">◇ <b>Теория</b><small>01</small></div>
-</section>
+<div class="lgpage">
+<nav class="nav"><div class="wrap">
+  <span class="brand"><span class="logo">✓</span><span><em>Сбер</em>Автошкола</span></span>
+  <span class="navlinks"><a>О программе</a><a>Тарифы</a><a>Вопросы</a></span>
+  <span class="auth"><button class="ghost" data-open="login">Войти</button><button class="pbtn pbtn-sm" data-open="register">Зарегистрироваться</button></span>
+</div></nav>
+<header class="section hero-glow" data-test="lg-hero"><div class="wrap split">
+<div class="hero-copy">
+  <p class="kicker">Современная автошкола от Сбера</p>
+  <h1 class="hero-h1">Права — <span class="grad">без лишнего пути.</span></h1>
+  <p class="hero-lead">Весь путь — от первого занятия до экзамена — в одном месте.</p>
+  <div class="hero-cta"><button class="pbtn pbtn-lg" data-open="register">Зарегистрироваться</button><button class="ghost" data-open="login">Войти ›</button></div>
+  <p class="pill-note">Обучение, инструкторы и экзамен — в личном кабинете</p>
 </div>
-<section class="assistant">
-  <div class="ai-head"><div class="avatar"></div><div><b>Гига ГАИшник</b><span>Твой AI-помощник в обучении и на дороге</span></div></div>
-  <!-- Волна 21.3 (add-roles-theme-landing): блок интерактивен (синхронно
-       с vue/index.html — правило двух копий). -->
-  <div class="prompt"><input type="text" id="ai-input" placeholder="Спроси что угодно про обучение, экзамен или ПДД..." aria-label="Вопрос ГигаЧату"><button class="send" id="ai-open" title="Отправить вопрос">↑</button></div>
-  <div class="quick">
-    <button data-scenario="Хочу выучиться на права"><span>Хочу выучиться<br>на права</span></button>
-    <button data-scenario="Как выбрать тариф обучения"><span>Выбрать<br>тариф</span></button>
-    <button data-scenario="Сколько стоит обучение в автошколе"><span>Сколько<br>это стоит?</span></button>
-    <button data-scenario="Готов ли я к экзамену в ГИБДД"><span>Готов ли я<br>к экзамену?</span></button>
-    <button data-scenario="Разбор нестандартной дорожной ситуации"><span>Разобрать<br>нестандартную ситуацию</span></button>
+<div class="rail" data-test="lg-rail">
+  <p class="rail-kicker">Путь ученика</p>
+  <div class="rail-steps">
+  <div class="rail-step"><span class="rail-num">01</span><span class="rail-txt"><b>Теория</b><br><small>Правила и билеты — с тренажёром</small></span></div>
+  <div class="rail-step"><span class="rail-num">02</span><span class="rail-txt"><b>Практика</b><br><small>Инструктор и расписание в кабинете</small></span></div>
+  <div class="rail-step"><span class="rail-num">03</span><span class="rail-txt"><b>Экзамен</b><br><small>Готовность — по статистике билетов</small></span></div>
+  <div class="rail-step rail-done"><span class="rail-num">✓</span><span class="rail-txt"><b>Права</b><br><small>Осталось только забрать</small></span></div>
   </div>
-</section>
 </div>
-<footer>
-  <div class="feature"><div class="feature-icon">⌁</div><div><b>AI-тренер<br>и Гига ГАИшник</b><p>Разбор ситуаций, тренировка<br>к экзамену, персональные советы</p></div></div>
-  <div class="feature"><div class="feature-icon">▣</div><div><b>Проверенные<br>инструкторы</b><p>С рейтингами, отзывами<br>и прозрачным расписанием</p></div></div>
-  <div class="feature"><div class="feature-icon">♢</div><div><b>Вся экосистема Сбера</b><p>Медсправка, страхование,<br>авто и сервисы — в одном месте</p></div></div>
-  <div class="tagline">Больше, чем<br>автошкола.<br><b>Это — Сбер.</b><button class="arrow" style="background:none;border:0;padding:0;color:inherit;text-align:left" id="to-teachers" title="Лендинг для водителей-учителей">→</button></div>
-</footer>
-</div></main>
+</div></header>
+<section class="giga" data-test="lg-giga"><div class="wrap">
+  <div class="giga-head">
+    <p class="kicker">Гига ГАИшник</p>
+    <h2 class="giga-h2">Твой AI-помощник в обучении и на дороге</h2>
+  </div>
+  <!-- Волна 21.3 (add-roles-theme-landing): блок ГигаЧата интерактивен —
+       #ai-open/#ai-input/.quick [data-scenario] (С26: существующие
+       quick-кнопки — чипы новой секции, wiring сохранен; канон мокапа B —
+       4 чипа, сценарии data-scenario — дословно legacy). -->
+  <div class="ai-row"><input type="text" id="ai-input" placeholder="Спроси что угодно про обучение, экзамен или ПДД..." aria-label="Вопрос ГигаЧату"><button class="ai-send" id="ai-open" title="Отправить вопрос">↑</button></div>
+  <div class="quick">
+    <button class="chip" data-scenario="Хочу выучиться на права">Хочу выучиться на права</button>
+    <button class="chip" data-scenario="Сколько стоит обучение в автошколе">Сколько это стоит?</button>
+    <button class="chip" data-scenario="Готов ли я к экзамену в ГИБДД">Готов ли я к экзамену?</button>
+    <button class="chip" data-scenario="Разбор нестандартной дорожной ситуации">Разобрать нестандартную ситуацию</button>
+  </div>
+</div></section>
+<section class="section tiles-sec"><div class="wrap tiles">
+  <div class="tile"><p class="kicker">AI-тренер</p><h3 class="tile-h3">Разбор ситуаций и тренировка</h3><p class="tile-p">Персональные советы по каждому билету.</p></div>
+  <div class="tile"><p class="kicker">Инструкторы</p><h3 class="tile-h3">Проверенные инструкторы</h3><p class="tile-p">Рейтинги, отзывы и прозрачное расписание.</p></div>
+  <div class="tile"><p class="kicker">Экосистема</p><h3 class="tile-h3">Всё — в одном месте</h3><p class="tile-p">Медсправка, страхование, авто и сервисы Сбера.</p></div>
+</div></section>
+<section class="band" data-test="lg-band"><div class="wrap">
+  <h2 class="band-h2">Больше, чем автошкола. <br>Это — Сбер.</h2>
+  <div><button class="pbtn pbtn-lg" data-open="register">Начать обучение</button></div>
+  <button class="band-arrow" id="to-teachers" title="Лендинг для водителей-учителей">→</button>
+</div></section>
+<footer class="foot"><div class="wrap">© 2026 СберАвтошкола · Обучение, инструкторы и экзамен — в личном кабинете</div></footer>
+</div>
 <LoginModal :error="loginError" />
 <RegisterModal :error="regError" :phone-error="regPhoneError" />
 </template>
@@ -248,3 +259,109 @@ export default {
   },
 };
 </script>
+
+<style>
+/* С26 (add-landing-redesign, задачи 2.1–2.2): стили канона мокапа B
+   (design/mocks/landing-redesign-b.html). Токены — design.md пакета:
+   пилюли 980px, плитки 28px, шкала 64/56/36/24, .grad (акцент h1),
+   hero-glow, единственный акцент — Сбер-зелёный #4A9B72 (ховер
+   #418C64). Тёмные переменные — в :root для будущих тем (рендер —
+   светлая, канон поставки). Внешних ресурсов нет (шрифтовой стек
+   системный). Правила зашифрованы под корень .lgpage — чтобы старые
+   глобальные правила styles.css лендинга (тёмная тема legacy, элементные
+   селекторы header/footer/nav, .step/.quick button) не протекали на
+   новую разметку; модалки (.overlay/.modal/.btn/.field/…) живут на
+   styles.css и не затронуты. html body — поверх legacy html,body
+   (светлая тема канона + overflow-x:hidden мокапа). */
+:root{
+  --ink:#1d1d1f;--muted:#86868b;--bg-soft:#f5f5f7;--accent:#4A9B72;--accent-hover:#418C64;--link:#3E8C63;--tile:#ffffff;
+  --fs-64:64px;--fs-56:56px;--fs-36:36px;--fs-24:24px;--radius-pill:980px;--radius-tile:28px;
+  --ink-dark:#f5f5f7;--bg-soft-dark:#101013;--accent-dark:#5FC493;--accent-hover-dark:#74d6a4;--link-dark:#7ED0A6;--tile-dark:#161617;
+}
+html body{margin:0;min-width:320px;background:#fff;color:var(--ink);overflow-x:hidden;font-family:'SF Pro Display','SF Pro Text',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.lgpage a{color:var(--link);text-decoration:none}
+.lgpage .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.lgpage .nav{display:block;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+.lgpage .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:48px}
+.lgpage .brand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+.lgpage .brand em{font-style:normal;color:var(--accent)}
+.lgpage .logo{width:26px;height:26px;flex:none;border:3px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:15px;font-weight:700;transform:rotate(-8deg)}
+.lgpage .navlinks{display:flex;gap:26px;font-size:13px}
+.lgpage .navlinks a{color:#424245;cursor:pointer}
+.lgpage .auth{display:flex;gap:12px;align-items:center}
+.lgpage .pbtn{display:inline-block;background:var(--accent);color:#fff;font-size:16px;padding:11px 24px;border-radius:var(--radius-pill);cursor:pointer;border:0;transition:background .2s ease,transform .2s ease}
+.lgpage .pbtn:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.lgpage .pbtn-sm{font-size:14px;padding:8px 18px}
+.lgpage .pbtn-lg{font-size:17px;padding:14px 32px}
+.lgpage .ghost{background:none;border:0;padding:0;font-size:14px;color:var(--ink);cursor:pointer}
+.lgpage .hero-cta .ghost{font-size:17px}
+.lgpage .section{display:block;height:auto;padding:100px 0}
+.lgpage .hero-glow{background:radial-gradient(680px 340px at 50% -80px,rgba(74,155,114,.10),transparent 70%)}
+.lgpage .split{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.lgpage .kicker{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin:0}
+.lgpage .hero-h1{font-size:var(--fs-56);line-height:1.07;font-weight:600;letter-spacing:-.8px;margin:16px 0 18px;color:var(--ink)}
+.lgpage .hero-lead{font-size:21px;line-height:1.45;margin:0 0 32px;color:var(--ink)}
+.lgpage .hero-cta{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.lgpage .pill-note{font-size:13px;color:var(--muted);margin:24px 0 0}
+.lgpage .grad{background:linear-gradient(92deg,#4A9B72,#8FC7A8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lgpage .rail{background:var(--bg-soft);border-radius:var(--radius-tile);padding:28px 28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.08)}
+.lgpage .rail-kicker{margin:0 0 18px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.lgpage .rail-steps{display:grid;gap:12px}
+.lgpage .rail-step{display:flex;gap:14px;align-items:center;border-radius:16px;padding:14px 16px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.lgpage .rail-num{width:36px;height:36px;flex:none;border-radius:10px;background:#e8f1fd;color:var(--link);display:grid;place-items:center;font-size:12px;font-weight:700}
+.lgpage .rail-txt b{font-size:16px}
+.lgpage .rail-txt small{color:var(--muted);font-size:13px}
+.lgpage .rail-done{background:var(--accent);color:#fff}
+.lgpage .rail-done .rail-num{background:#fff;color:var(--accent)}
+.lgpage .rail-done .rail-txt small{color:#fff;opacity:.85}
+.lgpage .giga{background:var(--bg-soft);padding:88px 0}
+.lgpage .giga-head{max-width:640px;margin:0 0 40px}
+.lgpage .giga-h2{font-size:var(--fs-36);font-weight:600;line-height:1.15;letter-spacing:-.4px;margin:12px 0 10px;color:var(--ink)}
+.lgpage .ai-row{display:flex;align-items:center;gap:10px;max-width:640px}
+.lgpage .ai-row input{flex:1;min-width:0;height:52px;padding:0 22px;border:1px solid rgba(0,0,0,.1);border-radius:var(--radius-pill);background:#fff;color:var(--ink);font-size:15px;outline:none}
+.lgpage .ai-row input:focus{border-color:var(--accent)}
+.lgpage .ai-send{width:52px;height:52px;flex:none;border:0;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;cursor:pointer;transition:background .2s ease}
+.lgpage .ai-send:hover{background:var(--accent-hover)}
+.lgpage .quick{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.lgpage .quick .chip{width:auto;height:auto;flex:0 1 auto;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:var(--radius-pill);padding:11px 18px;font-size:14px;line-height:1.25;color:var(--ink);text-align:center;cursor:pointer;transition:border-color .15s}
+.lgpage .quick .chip:hover{border-color:rgba(0,0,0,.18)}
+.lgpage .tiles-sec{padding-top:0}
+.lgpage .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.lgpage .tile{border-radius:var(--radius-tile);padding:36px 30px;background:var(--tile);box-shadow:0 10px 30px rgba(0,0,0,.06);transition:transform .25s ease,box-shadow .25s ease}
+.lgpage .tile:hover{transform:translateY(-3px)}
+.lgpage .tile-h3{font-size:22px;font-weight:600;margin:12px 0 8px;color:var(--ink)}
+.lgpage .tile-p{color:var(--muted);font-size:15px;margin:0}
+.lgpage .band{background:var(--bg-soft);padding:88px 0;text-align:center}
+.lgpage .band-h2{font-size:44px;line-height:1.1;font-weight:600;letter-spacing:-.5px;margin:0 0 26px;color:var(--ink)}
+.lgpage .band .pbtn-lg{padding:14px 30px}
+.lgpage .band-arrow{display:block;margin:18px auto 0;background:none;border:0;padding:0;color:var(--accent);font-size:26px;line-height:1;cursor:pointer}
+.lgpage .foot{display:block;background:#f5f5f7;border-top:1px solid rgba(0,0,0,.08);padding:26px 0;font-size:12px;color:var(--muted)}
+
+/* С26 2.2: мобильная адаптация ≤760px (мокап B: hero-сплит в одну
+   колонку, h1 40px, плитки одной колонкой; шапка сжимается — ссылки
+   скрываются, пилюля остается; без горизонтального скролла при 390px —
+   html body overflow-x:hidden выше + контент в границах .wrap). */
+@media(max-width:760px){
+  .lgpage .nav .wrap{height:44px}
+  .lgpage .navlinks{display:none}
+  /* канон С18 (мокап mobile-landing.html): шапка без .auth — CTA остаются
+     в контенте (hero-пара data-open=register/login + band CTA). Явно
+     повторяем скрытие: правило .lgpage .auth выше перебивает легаси
+     .auth{display:none} styles.css, а brand+.auth при 390px дают h-scroll
+     (460px — поймано носителем TC-LR-008). */
+  .lgpage .auth{display:none}
+  .lgpage .section{padding:64px 0}
+  .lgpage .split{grid-template-columns:1fr;gap:36px}
+  .lgpage .hero-h1{font-size:40px;letter-spacing:-.6px}
+  .lgpage .hero-lead{font-size:17px}
+  .lgpage .giga{padding:64px 0}
+  .lgpage .giga-head{margin:0 0 28px}
+  .lgpage .giga-h2{font-size:var(--fs-24)}
+  .lgpage .ai-row{max-width:none}
+  .lgpage .tiles{grid-template-columns:1fr}
+  .lgpage .tile{padding:28px 24px}
+  .lgpage .band{padding:64px 0}
+  .lgpage .band-h2{font-size:32px}
+  .lgpage .rail{padding:20px 18px 16px}
+}
+</style>

@@ -1,14 +1,13 @@
 <!doctype html>
 <!-- Лендинг «/» — вход каркаса Vue (Спринт 12, change
      add-vue-s12-landing-apply, задача 2.1; ADR-008 — multi-entry MPA,
-     НЕ SPA). Статическая разметка страницы — эквивалент legacy
-     frontend/index.html 1:1 (тексты дословно; модалка m-login — носитель
-     LOGIN_MODAL_TEXTS; регистровая модалка с волны 21.1 — компонент
-     shared/RegisterModal.vue: choice-шаг выбора роли, статическая копия
-     удалена — id-дубли ломали выбор роли, см. change
-     add-roles-theme-landing). До гидрации Vue видна эта же разметка;
-     App.vue монтируется поверх #app (паттерн пилота/С11). Разметку
-     держать синхронной с App.vue.
+     НЕ SPA). Статическая разметка страницы — канон С26 (change add-landing-redesign,
+     задача 1.4): синхронна с шаблоном App.vue 1:1, мокап
+     design/mocks/landing-redesign-b.html; модалка m-login — дословно,
+     носитель LOGIN_MODAL_TEXTS; регистровая модалка — компонент
+     shared/RegisterModal.vue (статическая копия удалена на волне 21.1 —
+     id-дубли ломали выбор роли). До гидрации Vue видна эта же разметка;
+     App.vue монтируется поверх #app (паттерн пилота/С11).
      Wiring (открытие/закрытие модалок BUG-055/056, consent FR-78,
      сабмиты и route-маппинг §15.5, интерактивный блок ГигаЧата) —
      задача 3.2; модалки — shared/LoginModal.vue и RegisterModal.vue. -->
@@ -16,52 +15,66 @@
 <!-- Стили — подключаемый css (перенос 1:1 из legacy index.html, без редизайна); Vite бандлит его в /vue/assets с хэш-именем. -->
 <link rel="stylesheet" href="/src/pages/landing/styles.css">
 </head><body>
-<!-- Вход лендинга (Спринт 12, задача 2.1; FR-84): статическая разметка
-     экрана (эквивалент legacy 1:1, тексты дословно по референсу —
-     включая бренд «Сбер») + модуль-скрипт. Модалка входа m-login —
+<!-- Вход лендинга (С26, задача 1.4): статическая разметка экрана =
+     канон мокапа B (тексты дословно, бренд «Сбер») + модуль-скрипт. Модалка входа m-login —
      дословный носитель LOGIN_MODAL_TEXTS (тесты test_login_modal.py);
      модалка регистрации — компонент shared/RegisterModal.vue (волна
      21.1). Задача 3.2 монтирует App.vue (полная разметка-копия + wiring)
      поверх #app — разметку держать синхронной. -->
 <div id="app">
-<main class="hero"><div class="road"></div><div class="frame">
-<header>
-  <div class="brand"><span class="check">✓</span><span><em>Сбер</em>Автошкола</span></div>
-  <nav><a>О программе</a><a>Тарифы</a><a>Вопросы</a></nav>
-  <div class="auth"><button class="login" data-open="register">Зарегистрироваться</button><button class="login solid" data-open="login">Войти</button></div>
-</header>
-<div class="hero-grid">
-<section class="intro">
-  <div class="eyebrow">СОВРЕМЕННАЯ АВТОШКОЛА ОТ СБЕРА</div>
-  <h1>Права —<span>без лишнего пути.</span></h1>
-  <p>Весь путь — от первого занятия<br>до экзамена — в одном месте.</p>
-  <div class="m-cta"><button class="login solid" data-open="register">Зарегистрироваться</button><button class="login" data-open="login">Войти</button></div>
-</section>
-<section class="steps">
-  <div class="step s4">✓ <b>Права</b><small>04</small></div>
-  <div class="step s3">▧ <b>Экзамен</b><small>03</small></div>
-  <div class="step s2">◉ <b>Практика</b><small>02</small></div>
-  <div class="step s1">◇ <b>Теория</b><small>01</small></div>
-</section>
-<section class="assistant">
-  <div class="ai-head"><div class="avatar"></div><div><b>Гига ГАИшник</b><span>Твой AI-помощник в обучении и на дороге</span></div></div>
-  <div class="prompt"><input type="text" id="ai-input" placeholder="Спроси что угодно про обучение, экзамен или ПДД..." aria-label="Вопрос ГигаЧату"><button class="send" id="ai-open" title="Отправить вопрос">↑</button></div>
-  <div class="quick">
-    <button data-scenario="Хочу выучиться на права"><span>Хочу выучиться<br>на права</span></button>
-    <button data-scenario="Как выбрать тариф обучения"><span>Выбрать<br>тариф</span></button>
-    <button data-scenario="Сколько стоит обучение в автошколе"><span>Сколько<br>это стоит?</span></button>
-    <button data-scenario="Готов ли я к экзамену в ГИБДД"><span>Готов ли я<br>к экзамену?</span></button>
-    <button data-scenario="Разбор нестандартной дорожной ситуации"><span>Разобрать<br>нестандартную ситуацию</span></button>
-  </div>
-</section>
+<div class="lgpage">
+<nav class="nav"><div class="wrap">
+  <span class="brand"><span class="logo">✓</span><span><em>Сбер</em>Автошкола</span></span>
+  <span class="navlinks"><a>О программе</a><a>Тарифы</a><a>Вопросы</a></span>
+  <span class="auth"><button class="ghost" data-open="login">Войти</button><button class="pbtn pbtn-sm" data-open="register">Зарегистрироваться</button></span>
+</div></nav>
+<header class="section hero-glow" data-test="lg-hero"><div class="wrap split">
+<div class="hero-copy">
+  <p class="kicker">Современная автошкола от Сбера</p>
+  <h1 class="hero-h1">Права — <span class="grad">без лишнего пути.</span></h1>
+  <p class="hero-lead">Весь путь — от первого занятия до экзамена — в одном месте.</p>
+  <div class="hero-cta"><button class="pbtn pbtn-lg" data-open="register">Зарегистрироваться</button><button class="ghost" data-open="login">Войти ›</button></div>
+  <p class="pill-note">Обучение, инструкторы и экзамен — в личном кабинете</p>
 </div>
-<footer>
-  <div class="feature"><div class="feature-icon">⌁</div><div><b>AI-тренер<br>и Гига ГАИшник</b><p>Разбор ситуаций, тренировка<br>к экзамену, персональные советы</p></div></div>
-  <div class="feature"><div class="feature-icon">▣</div><div><b>Проверенные<br>инструкторы</b><p>С рейтингами, отзывами<br>и прозрачным расписанием</p></div></div>
-  <div class="feature"><div class="feature-icon">♢</div><div><b>Вся экосистема Сбера</b><p>Медсправка, страхование,<br>авто и сервисы — в одном месте</p></div></div>
-  <div class="tagline">Больше, чем<br>автошкола.<br><b>Это — Сбер.</b><button class="arrow" style="background:none;border:0;padding:0;color:inherit;text-align:left" id="to-teachers" title="Лендинг для водителей-учителей">→</button></div>
-</footer>
-</div></main>
+<div class="rail" data-test="lg-rail">
+  <p class="rail-kicker">Путь ученика</p>
+  <div class="rail-steps">
+  <div class="rail-step"><span class="rail-num">01</span><span class="rail-txt"><b>Теория</b><br><small>Правила и билеты — с тренажёром</small></span></div>
+  <div class="rail-step"><span class="rail-num">02</span><span class="rail-txt"><b>Практика</b><br><small>Инструктор и расписание в кабинете</small></span></div>
+  <div class="rail-step"><span class="rail-num">03</span><span class="rail-txt"><b>Экзамен</b><br><small>Готовность — по статистике билетов</small></span></div>
+  <div class="rail-step rail-done"><span class="rail-num">✓</span><span class="rail-txt"><b>Права</b><br><small>Осталось только забрать</small></span></div>
+  </div>
+</div>
+</div></header>
+<section class="giga" data-test="lg-giga"><div class="wrap">
+  <div class="giga-head">
+    <p class="kicker">Гига ГАИшник</p>
+    <h2 class="giga-h2">Твой AI-помощник в обучении и на дороге</h2>
+  </div>
+  <!-- Волна 21.3 (add-roles-theme-landing): блок ГигаЧата интерактивен —
+       #ai-open/#ai-input/.quick [data-scenario] (С26: существующие
+       quick-кнопки — чипы новой секции, wiring сохранен; канон мокапа B —
+       4 чипа, сценарии data-scenario — дословно legacy). -->
+  <div class="ai-row"><input type="text" id="ai-input" placeholder="Спроси что угодно про обучение, экзамен или ПДД..." aria-label="Вопрос ГигаЧату"><button class="ai-send" id="ai-open" title="Отправить вопрос">↑</button></div>
+  <div class="quick">
+    <button class="chip" data-scenario="Хочу выучиться на права">Хочу выучиться на права</button>
+    <button class="chip" data-scenario="Сколько стоит обучение в автошколе">Сколько это стоит?</button>
+    <button class="chip" data-scenario="Готов ли я к экзамену в ГИБДД">Готов ли я к экзамену?</button>
+    <button class="chip" data-scenario="Разбор нестандартной дорожной ситуации">Разобрать нестандартную ситуацию</button>
+  </div>
+</div></section>
+<section class="section tiles-sec"><div class="wrap tiles">
+  <div class="tile"><p class="kicker">AI-тренер</p><h3 class="tile-h3">Разбор ситуаций и тренировка</h3><p class="tile-p">Персональные советы по каждому билету.</p></div>
+  <div class="tile"><p class="kicker">Инструкторы</p><h3 class="tile-h3">Проверенные инструкторы</h3><p class="tile-p">Рейтинги, отзывы и прозрачное расписание.</p></div>
+  <div class="tile"><p class="kicker">Экосистема</p><h3 class="tile-h3">Всё — в одном месте</h3><p class="tile-p">Медсправка, страхование, авто и сервисы Сбера.</p></div>
+</div></section>
+<section class="band" data-test="lg-band"><div class="wrap">
+  <h2 class="band-h2">Больше, чем автошкола. <br>Это — Сбер.</h2>
+  <div><button class="pbtn pbtn-lg" data-open="register">Начать обучение</button></div>
+  <button class="band-arrow" id="to-teachers" title="Лендинг для водителей-учителей">→</button>
+</div></section>
+<footer class="foot"><div class="wrap">© 2026 СберАвтошкола · Обучение, инструкторы и экзамен — в личном кабинете</div></footer>
+</div>
 
 <!-- Модалка: Вход (утвержденный мокап) -->
   <!-- BUG-055/056: overlay — замутненная
