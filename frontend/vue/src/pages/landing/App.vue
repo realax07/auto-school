@@ -345,6 +345,12 @@ html body{margin:0;min-width:320px;background:#fff;color:var(--ink);overflow-x:h
 @media(max-width:760px){
   .lgpage .nav .wrap{height:44px}
   .lgpage .navlinks{display:none}
+  /* канон С18 (мокап mobile-landing.html): шапка без .auth — CTA остаются
+     в контенте (hero-пара data-open=register/login + band CTA). Явно
+     повторяем скрытие: правило .lgpage .auth выше перебивает легаси
+     .auth{display:none} styles.css, а brand+.auth при 390px дают h-scroll
+     (460px — поймано носителем TC-LR-008). */
+  .lgpage .auth{display:none}
   .lgpage .section{padding:64px 0}
   .lgpage .split{grid-template-columns:1fr;gap:36px}
   .lgpage .hero-h1{font-size:40px;letter-spacing:-.6px}
