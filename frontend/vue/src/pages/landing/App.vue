@@ -38,28 +38,33 @@
   <div class="hero-cta"><button class="pbtn pbtn-lg" data-open="register">Зарегистрироваться</button><button class="ghost" data-open="login">Войти ›</button></div>
   <p class="pill-note">Обучение, инструкторы и экзамен — в личном кабинете</p>
 </div>
-<div class="side">
-<section class="steps">
-  <div class="step s4">✓ <b>Права</b><small>04</small></div>
-  <div class="step s3">▧ <b>Экзамен</b><small>03</small></div>
-  <div class="step s2">◉ <b>Практика</b><small>02</small></div>
-  <div class="step s1">◇ <b>Теория</b><small>01</small></div>
-</section>
+<div class="rail" data-test="lg-rail">
+  <p class="rail-kicker">Путь ученика</p>
+  <div class="rail-steps">
+  <div class="rail-step"><span class="rail-num">01</span><span class="rail-txt"><b>Теория</b><br><small>Правила и билеты — с тренажёром</small></span></div>
+  <div class="rail-step"><span class="rail-num">02</span><span class="rail-txt"><b>Практика</b><br><small>Инструктор и расписание в кабинете</small></span></div>
+  <div class="rail-step"><span class="rail-num">03</span><span class="rail-txt"><b>Экзамен</b><br><small>Готовность — по статистике билетов</small></span></div>
+  <div class="rail-step rail-done"><span class="rail-num">✓</span><span class="rail-txt"><b>Права</b><br><small>Осталось только забрать</small></span></div>
+  </div>
 </div>
 </div></header>
-<section class="assistant">
-  <div class="ai-head"><div class="avatar"></div><div><b>Гига ГАИшник</b><span>Твой AI-помощник в обучении и на дороге</span></div></div>
-  <!-- Волна 21.3 (add-roles-theme-landing): блок интерактивен (синхронно
-       с vue/index.html — правило двух копий). -->
-  <div class="prompt"><input type="text" id="ai-input" placeholder="Спроси что угодно про обучение, экзамен или ПДД..." aria-label="Вопрос ГигаЧату"><button class="send" id="ai-open" title="Отправить вопрос">↑</button></div>
-  <div class="quick">
-    <button data-scenario="Хочу выучиться на права"><span>Хочу выучиться<br>на права</span></button>
-    <button data-scenario="Как выбрать тариф обучения"><span>Выбрать<br>тариф</span></button>
-    <button data-scenario="Сколько стоит обучение в автошколе"><span>Сколько<br>это стоит?</span></button>
-    <button data-scenario="Готов ли я к экзамену в ГИБДД"><span>Готов ли я<br>к экзамену?</span></button>
-    <button data-scenario="Разбор нестандартной дорожной ситуации"><span>Разобрать<br>нестандартную ситуацию</span></button>
+<section class="giga" data-test="lg-giga"><div class="wrap">
+  <div class="giga-head">
+    <p class="kicker">Гига ГАИшник</p>
+    <h2 class="giga-h2">Твой AI-помощник в обучении и на дороге</h2>
   </div>
-</section>
+  <!-- Волна 21.3 (add-roles-theme-landing): блок ГигаЧата интерактивен —
+       #ai-open/#ai-input/.quick [data-scenario] (С26: существующие
+       quick-кнопки — чипы новой секции, wiring сохранен; канон мокапа B —
+       4 чипа, сценарии data-scenario — дословно legacy). -->
+  <div class="ai-row"><input type="text" id="ai-input" placeholder="Спроси что угодно про обучение, экзамен или ПДД..." aria-label="Вопрос ГигаЧату"><button class="ai-send" id="ai-open" title="Отправить вопрос">↑</button></div>
+  <div class="quick">
+    <button class="chip" data-scenario="Хочу выучиться на права">Хочу выучиться на права</button>
+    <button class="chip" data-scenario="Сколько стоит обучение в автошколе">Сколько это стоит?</button>
+    <button class="chip" data-scenario="Готов ли я к экзамену в ГИБДД">Готов ли я к экзамену?</button>
+    <button class="chip" data-scenario="Разбор нестандартной дорожной ситуации">Разобрать нестандартную ситуацию</button>
+  </div>
+</div></section>
 </div>
 <footer>
   <div class="feature"><div class="feature-icon">⌁</div><div><b>AI-тренер<br>и Гига ГАИшник</b><p>Разбор ситуаций, тренировка<br>к экзамену, персональные советы</p></div></div>
