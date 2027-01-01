@@ -347,7 +347,10 @@ def test_student_landing_login_modal_centered(page, server):
     «Войти» открывает модалку входа по центру экрана."""
     page.goto(f"{server}/")
     # лендинг загрузился: заголовок hero и кнопки авторизации в шапке
-    expect(page.locator(".intro h1")).to_contain_text("Права")
+    # (канон С26, change add-landing-redesign: старая разметка .intro
+    # заменена редизайном мокапа B — якорь заголовка теперь h1 hero-сплита
+    # data-test=lg-hero; .auth [data-open] сохранен дословно)
+    expect(page.locator('[data-test="lg-hero"] h1')).to_contain_text("Права")
     expect(page.locator('.auth [data-open="login"]')).to_be_visible()
 
     # клик «Войти» → модалка входа видима и отцентрирована
