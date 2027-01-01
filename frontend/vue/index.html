@@ -12,6 +12,28 @@
      сабмиты и route-маппинг §15.5, интерактивный блок ГигаЧата) —
      задача 3.2; модалки — shared/LoginModal.vue и RegisterModal.vue. -->
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><title>СберАвтошкола — Права без лишнего пути</title>
+<!-- С26b (add-landing-dark-theme, задача 1.1): boot-скрипт темы — в <head>
+     ДО styles.css (нет вспышки светлой темы при загрузке в dark): читает
+     localStorage 'theme' ('dark'|'light'|'auto'; auto → window.matchMedia
+     '(prefers-color-scheme: light)') и ставит data-theme на html. Ключ
+     ОТСУТСТВУЕТ → атрибут НЕ ставится (лендинг — светлый канон поставки,
+     мокап landing-redesign-b.html). Разметка и m-login не тронуты;
+     после гидрации тот же атрибут читает кнопка .tbtn App.vue (1.2). -->
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('theme');
+    if (t === 'dark' || t === 'light' || t === 'auto') {
+      if (t === 'auto') {
+        t = window.matchMedia
+          && window.matchMedia('(prefers-color-scheme: light)').matches
+          ? 'light' : 'dark';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    }
+  } catch (e) {}
+})();
+</script>
 <!-- Стили — подключаемый css (перенос 1:1 из legacy index.html, без редизайна); Vite бандлит его в /vue/assets с хэш-именем. -->
 <link rel="stylesheet" href="/src/pages/landing/styles.css">
 </head><body>
@@ -26,6 +48,13 @@
 <nav class="nav"><div class="wrap">
   <span class="brand"><span class="logo">✓</span><span><em>Сбер</em>Автошкола</span></span>
   <span class="navlinks"><a>О программе</a><a>Тарифы</a><a>Вопросы</a></span>
+  <!-- С26b (add-landing-dark-theme, 1.3): кнопка темы — та же, что в
+       App.vue (1.2): СОСЕД перед .auth (не внутри — .auth скрыта ≤760,
+       кнопка остается). inline onclick guarded (try/catch) — работает
+       ДО гидрации: механика кабинета (localStorage 'theme' + data-theme +
+       location.reload через 60мс); после гидрации кнопку заменяет
+       реактивная разметка App.vue (луна/солнце по data-theme). -->
+  <button class="tbtn" data-test="lg-tbtn" title="Тёмная тема" aria-label="Переключить тему" onclick="try{var d=document.documentElement;var cur=d.getAttribute('data-theme')==='dark'?'dark':'light';var mode=cur==='dark'?'light':'dark';localStorage.setItem('theme',mode);d.setAttribute('data-theme',mode);if(cur!==mode){setTimeout(function(){location.reload();},60);}}catch(e){}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
   <span class="auth"><button class="ghost" data-open="login">Войти</button><button class="pbtn pbtn-sm" data-open="register">Зарегистрироваться</button></span>
 </div></nav>
 <header class="section hero-glow" data-test="lg-hero"><div class="wrap split">

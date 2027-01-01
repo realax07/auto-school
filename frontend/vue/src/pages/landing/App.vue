@@ -14,7 +14,12 @@
      (doRegister, wiring ГигаЧата, postJSON/setToken, маршрут §15.5) —
      без изменений. Волна 21.3 (add-roles-theme-landing): блок ГигаЧата
      интерактивен (ai-open/quick → регистрация с подсказкой либо чат
-     «Главной» для залогиненного).
+     «Главной» для залогиненного). С26b (add-landing-dark-theme): кнопка
+     .tbtn переключения темы в шапке — СОСЕД перед span.auth (НЕ внутри:
+     .auth скрыта ≤760, кнопка остается; после гидрации — реактивная
+     иконка луна/солнце), setTheme — дословно кабинет (cabinet/App.vue);
+     тёмная палитра — [data-theme="dark"] (мокап
+     design/mocks/landing-redesign-b-dark.html).
      ПРАВИЛО ДВУХ КОПИЙ: статическая разметка vue/index.html и styles.css
     синхронизированы с каноном B задачей 1.4 (первый экран до гидрации;
     модалка m-login — дословно, носитель LOGIN_MODAL_TEXTS).
@@ -27,6 +32,11 @@
 <nav class="nav"><div class="wrap">
   <span class="brand"><span class="logo">✓</span><span><em>Сбер</em>Автошкола</span></span>
   <span class="navlinks"><a>О программе</a><a>Тарифы</a><a>Вопросы</a></span>
+  <!-- С26b (add-landing-dark-theme, 1.2): кнопка темы — СОСЕД перед .auth
+       (не внутри — .auth скрыта ≤760, кнопка остается). Иконка — reactive
+       по текущей теме: луна на светлой / солнце на тёмной (мокап B,
+       svg/размеры дословно — 18px в круге 34px); title зеркалит клик. -->
+  <button class="tbtn" data-test="lg-tbtn" :title="theme==='dark' ? 'Светлая тема' : 'Тёмная тема'" aria-label="Переключить тему" @click="toggleTheme"><svg v-if="theme==='dark'" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg><svg v-else viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
   <span class="auth"><button class="ghost" data-open="login">Войти</button><button class="pbtn pbtn-sm" data-open="register">Зарегистрироваться</button></span>
 </div></nav>
 <header class="section hero-glow" data-test="lg-hero"><div class="wrap split">
@@ -112,6 +122,44 @@ export default {
     var regError = ref('');
     // add-phone-mask (задача 1.3): ошибка неполного телефона У ПОЛЯ
     var regPhoneError = ref('');
+
+    // --- С26b (add-landing-dark-theme, задача 1.2): кнопка .tbtn —
+    // переключение темы лендинга. Текущая тема — РЕАЛЬНЫЙ data-theme html
+    // (ставит boot-скрипт vue/index.html, 1.1); fallback light — лендинг
+    // light-default (кабинет dark-default). setTheme — механика кабинета
+    // ДОСЛОВНО (cabinet/App.vue, С25/BUG-089): localStorage 'theme' +
+    // data-theme + location.reload через 60мс (BUG-078: инверсия фильтров
+    // на живой странице рендерится выборочно). Клик .tbtn —
+    // противоположная тема (toggleTheme). ---
+    var theme = ref(function () {
+      try {
+        var t = document.documentElement.getAttribute('data-theme');
+        return t === 'dark' ? 'dark' : 'light';
+      } catch (e) { return 'light'; }
+    }());
+
+    function setTheme(mode) {
+      theme.value = mode;
+      try {
+        if (mode === 'auto') {
+          localStorage.removeItem('theme');
+          mode = window.matchMedia
+            && window.matchMedia('(prefers-color-scheme: light)').matches
+            ? 'light' : 'dark';
+        } else {
+          localStorage.setItem('theme', mode);
+        }
+        var cur = document.documentElement.getAttribute('data-theme');
+        document.documentElement.setAttribute('data-theme', mode);
+        if (cur !== mode) {
+          setTimeout(function () { location.reload(); }, 60);
+        }
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      setTheme(theme.value === 'dark' ? 'light' : 'dark');
+    }
 
     // --- Регистрация: POST /api/register (дизайн 2026-10-08). Кнопка
     // «Зарегистрироваться» (#reg-submit) недоступна (disabled) до
@@ -255,6 +303,8 @@ export default {
     return {
       loginError: loginError,
       regError: regError,
+      theme: theme,
+      toggleTheme: toggleTheme,
     };
   },
 };
@@ -265,8 +315,12 @@ export default {
    (design/mocks/landing-redesign-b.html). Токены — design.md пакета:
    пилюли 980px, плитки 28px, шкала 64/56/36/24, .grad (акцент h1),
    hero-glow, единственный акцент — Сбер-зелёный #4A9B72 (ховер
-   #418C64). Тёмные переменные — в :root для будущих тем (рендер —
-   светлая, канон поставки). Внешних ресурсов нет (шрифтовой стек
+   #418C64). С26b (add-landing-dark-theme): тёмная тема включается
+   атрибутом data-theme="dark" на html (boot-скрипт vue/index.html 1.1 /
+   setTheme кнопки .tbtn 1.2) — палитра мокапа
+   landing-redesign-b-dark.html в блоке [data-theme="dark"] в конце
+   <style>; рендер без атрибута — светлая, канон поставки. Внешних
+   ресурсов нет (шрифтовой стек
    системный). Правила зашифрованы под корень .lgpage — чтобы старые
    глобальные правила styles.css лендинга (тёмная тема legacy, элементные
    селекторы header/footer/nav, .step/.quick button) не протекали на
@@ -286,9 +340,16 @@ html body{margin:0;min-width:320px;background:#fff;color:var(--ink);overflow-x:h
 .lgpage .brand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
 .lgpage .brand em{font-style:normal;color:var(--accent)}
 .lgpage .logo{width:26px;height:26px;flex:none;border:3px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:15px;font-weight:700;transform:rotate(-8deg)}
-.lgpage .navlinks{display:flex;gap:26px;font-size:13px}
+.lgpage .navlinks{display:flex;gap:26px;font-size:13px;margin-left:auto}
 .lgpage .navlinks a{color:#424245;cursor:pointer}
-.lgpage .auth{display:flex;gap:12px;align-items:center}
+.lgpage .auth{display:flex;gap:12px;align-items:center;margin-left:12px}
+/* С26b (add-landing-dark-theme, 1.2): кнопка-иконка темы — дословно мокапа
+   B: круг 34px, иконка 18px, ховер — акцент. margin-left:auto у .tbtn и
+   .navlinks — раскладка шапки как space-between мокапа при 3 детях wrap
+   (brand | navlinks | auth): свободное место делится между двумя auto-
+   полями, navlinks центрируется, пара «tbtn + 12px + .auth» прижата вправо. */
+.lgpage .tbtn{width:34px;height:34px;flex:none;display:grid;place-items:center;border:1px solid rgba(0,0,0,.14);border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;padding:0;margin-left:auto;transition:border-color .15s}
+.lgpage .tbtn:hover{border-color:var(--accent)}
 .lgpage .pbtn{display:inline-block;background:var(--accent);color:#fff;font-size:16px;padding:11px 24px;border-radius:var(--radius-pill);cursor:pointer;border:0;transition:background .2s ease,transform .2s ease}
 .lgpage .pbtn:hover{background:var(--accent-hover);transform:translateY(-1px)}
 .lgpage .pbtn-sm{font-size:14px;padding:8px 18px}
@@ -350,6 +411,15 @@ html body{margin:0;min-width:320px;background:#fff;color:var(--ink);overflow-x:h
      .auth{display:none} styles.css, а brand+.auth при 390px дают h-scroll
      (460px — поймано носителем TC-LR-008). */
   .lgpage .auth{display:none}
+  /* канон С26b (add-landing-dark-theme, 2.2; мокап B ≤760:
+     .nav .navlinks{display:none}.nav .auth a{display:none}): в нашей
+     разметке .auth — кнопки и скрыта строкой выше (С18); ссылки-якоря
+     .auth a — дословно мокапа. .tbtn — СОСЕД .auth (скрытие не
+     наследует) — гарантия видимости display:grid, специфичность 0-3-0
+     выше скрывающих (0-2-0); скрывающих правил ниже по файлу не ставить. */
+  .lgpage .nav .navlinks{display:none}
+  .lgpage .nav .auth a{display:none}
+  .lgpage .nav .tbtn{display:grid}
   .lgpage .section{padding:64px 0}
   .lgpage .split{grid-template-columns:1fr;gap:36px}
   .lgpage .hero-h1{font-size:40px;letter-spacing:-.6px}
@@ -364,4 +434,37 @@ html body{margin:0;min-width:320px;background:#fff;color:var(--ink);overflow-x:h
   .lgpage .band-h2{font-size:32px}
   .lgpage .rail{padding:20px 18px 16px}
 }
+
+/* С26b 2.1 (add-landing-dark-theme): тёмная палитра — канон
+   design/mocks/landing-redesign-b-dark.html. data-theme="dark" на html
+   ставит boot-скрипт (vue/index.html, 1.1) и setTheme (.tbtn, 1.2).
+   [data-theme="dark"] (специфичность 0-1-0, в файле позже :root —
+   выигрывает при равной специфичности) переопределяет токены :root —
+   все var()-правила выше меняются сами; ниже — dark-пары для КАЖДОГО
+   hardcoded светлого значения канон-CSS (body #000, nav rgba(22,22,23,.82)
+   + кромка rgba(255,255,255,.14), .tbtn rgba(255,255,255,.2), navlinks
+   #a1a1a6, .grad #5FC493→#A4E3C3, hero-glow rgba(95,196,147,.14), rail/
+   tile #161617 + кромки rgba(255,255,255,.1), rail-step/chips/поле ввода
+   #1d1d1f + rgba(255,255,255,.16), band/giga #101013, foot #0d0d0f,
+   тени тёмные rgba(0,0,0,.35/.4/.5), текст кнопок на акценте #04120a).
+   rail-num #e8f1fd и rail-done #fff мокап dark сохраняет дословно
+   (светлые чипы на тёмном). */
+[data-theme="dark"]{
+  --ink:#f5f5f7;--bg-soft:#101013;--accent:#5FC493;--accent-hover:#74d6a4;--link:#7ED0A6;--tile:#161617;
+}
+[data-theme="dark"] body{background:#000;color:var(--ink)}
+[data-theme="dark"] .lgpage .nav{background:rgba(22,22,23,.82);border-bottom:1px solid rgba(255,255,255,.14)}
+[data-theme="dark"] .lgpage .navlinks a{color:#a1a1a6}
+[data-theme="dark"] .lgpage .tbtn{border-color:rgba(255,255,255,.2)}
+[data-theme="dark"] .lgpage .hero-glow{background:radial-gradient(680px 340px at 50% -80px,rgba(95,196,147,.14),transparent 70%)}
+[data-theme="dark"] .lgpage .grad{background:linear-gradient(92deg,#5FC493,#A4E3C3);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+[data-theme="dark"] .lgpage .rail{background:#161617;border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+[data-theme="dark"] .lgpage .rail-step{background:#1d1d1f;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+[data-theme="dark"] .lgpage .ai-row input{background:#1d1d1f;border-color:rgba(255,255,255,.16)}
+[data-theme="dark"] .lgpage .pbtn{color:#04120a}
+[data-theme="dark"] .lgpage .ai-send{color:#04120a}
+[data-theme="dark"] .lgpage .quick .chip{background:#1d1d1f;border-color:rgba(255,255,255,.16)}
+[data-theme="dark"] .lgpage .quick .chip:hover{border-color:rgba(255,255,255,.28)}
+[data-theme="dark"] .lgpage .tile{border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+[data-theme="dark"] .lgpage .foot{background:#0d0d0f;border-top:1px solid rgba(255,255,255,.12)}
 </style>
