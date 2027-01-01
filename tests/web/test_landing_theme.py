@@ -2,28 +2,36 @@
 (МИНИ-ВОЛНА С26b, change add-landing-dark-theme).
 
 Трассировка (3.1) — номер в docstring = номер кейса партии
-test-model/new/add-landing-dark-theme/TC-LD-00N.md:
-- TC-LD-001 «Boot-скрипт темы»: boot-скрипт в <head> vue/index.html ДО
-  styles.css — localStorage 'theme' ('dark'|'light'|'auto'; auto →
-  prefers-color-scheme) → data-theme на html; ключ отсутствует → атрибут
-  НЕ ставится (лендинг = светлый канон); разметка/m-login не тронуты;
-- TC-LD-002 «Кнопка .tbtn»: в App.vue (реактивная иконка луна/солнце,
-  setTheme — дословно кабинет: localStorage + data-theme + reload 60мс;
-  тема — реальный data-theme, fallback light) И в статической копии
-  index.html (inline onclick guarded try/catch — работает до гидрации);
-  оба — СОСЕД перед span.auth;
-- TC-LD-003 «Тёмная палитра»: блок [data-theme="dark"] в <style> App.vue
-  И styles.css — каждое ключевое значение мокапа
-  design/mocks/landing-redesign-b-dark.html (проверка «И в мокапе, И в
-  токен-блоке» — по образцу TC-LR-001);
-- TC-LD-004 «Мобильные правила шапки ≤760»: канон мокапа B
-  (.nav .navlinks{display:none}.nav .auth a{display:none}) + .tbtn
-  остается видимой (гарантия display:grid, специфичность 0-3-0) — в
-  App.vue <style> И styles.css;
-- TC-LD-005 «390px: кнопка видима справа, без h-scroll» (e2e);
-- TC-LD-006 «Переключение темы»: клик tbtn → localStorage theme=dark →
-  после reload body computed background #000 и html[data-theme=dark];
-  повторный клик → light (e2e).
+test-model/new/add-landing-dark-theme/TC-LD-00N.md (кейс-партия — по
+сценарию спеки; имена функций сохранены как уникальные идентификаторы
+носителей, референс — строка «Автотест» кейса):
+- TC-LD-001 «Кнопка переключает тему»: unit .tbtn — в App.vue (реактивная
+  иконка луна/солнце, setTheme — дословно кабинет: localStorage +
+  data-theme + reload 60мс; тема — реальный data-theme, fallback light)
+  И в статической копии index.html (inline onclick guarded try/catch),
+  оба — СОСЕД перед span.auth (test_tc_ld_002_tbtn_in_app_and_static_copy)
+  + e2e переключения test_tc_ld_006_toggle_dark_then_light — общий
+  носитель с TC-LD-002;
+- TC-LD-002 «Тёмная тема применяется после перезагрузки»: unit блок
+  [data-theme="dark"] в <style> App.vue И styles.css — каждое ключевое
+  значение мокапа design/mocks/landing-redesign-b-dark.html («И в мокапе,
+  И в токен-блоке» — по образцу TC-LR-001;
+  test_tc_ld_003_dark_palette_tokens_in_app_and_css) + e2e
+  test_tc_ld_006_toggle_dark_then_light: после reload body computed
+  background #000 и html[data-theme=dark] (общий носитель с TC-LD-001);
+- TC-LD-003 «Дефолт — светлый канон»: unit boot-скрипта — в <head>
+  vue/index.html ДО styles.css — localStorage 'theme'
+  ('dark'|'light'|'auto'; auto → prefers-color-scheme) → data-theme на
+  html; ключ отсутствует → атрибут НЕ ставится (лендинг = светлый
+  канон); разметка/m-login не тронуты
+  (test_tc_ld_001_boot_script_in_head_before_css);
+- TC-LD-004 «Топлайн 390px без переполнения»: unit мобильные правила
+  шапки ≤760 — канон мокапа B (.nav .navlinks{display:none}.nav .auth
+  a{display:none}) + .tbtn остается видимой (гарантия display:grid,
+  специфичность 0-3-0) — в App.vue <style> И styles.css
+  (test_tc_ld_004_mobile_header_rules_tbtn_stays_visible) + e2e
+  геометрии 390px: .tbtn видима справа, без h-scroll
+  (test_tc_ld_005_mobile_390_tbtn_visible_no_hscroll).
 
 e2e-носители — env-gate UI_TESTS=1 (фабричное правило), идут против
 собранного dist (перед прогоном — npm ci && npm run build; прецедент —
@@ -67,7 +75,7 @@ _ui_skip = pytest.mark.skipif(
 
 # ------------------------------------------------- unit: boot-скрипт темы
 def test_tc_ld_001_boot_script_in_head_before_css():
-    """TC-LD-001 (change add-landing-dark-theme): boot-скрипт темы присутствует
+    """TC-LD-003 (change add-landing-dark-theme): boot-скрипт темы присутствует
     в vue/index.html В <head> ДО линка styles.css — читает localStorage
     'theme' (dark|light|auto; auto → matchMedia prefers-color-scheme) и
     ставит data-theme на html; ключ отсутствует/невалиден → атрибут НЕ
@@ -92,7 +100,7 @@ def test_tc_ld_001_boot_script_in_head_before_css():
 
 # ------------------------------------------------- unit: кнопка .tbtn
 def test_tc_ld_002_tbtn_in_app_and_static_copy():
-    """TC-LD-002 (change add-landing-dark-theme): кнопка .tbtn — в App.vue
+    """TC-LD-001 (change add-landing-dark-theme): кнопка .tbtn — в App.vue
     (СОСЕД перед span.auth; реактивная иконка луна/солнце 18px в круге
     34px; setTheme — дословно кабинет: localStorage 'theme' + data-theme +
     reload 60мс; текущая тема — реальный data-theme, fallback light) И в
@@ -170,7 +178,7 @@ def _dark_block(text: str, end_marker: str) -> str:
 
 
 def test_tc_ld_003_dark_palette_tokens_in_app_and_css():
-    """TC-LD-003 (change add-landing-dark-theme): блок [data-theme="dark"]
+    """TC-LD-002 (change add-landing-dark-theme): блок [data-theme="dark"]
     присутствует в <style> App.vue И в styles.css; каждое ключевое значение
     тёмного мокапа (body #000, --ink #f5f5f7, акцент #5FC493, nav
     rgba(22,22,23,.82), tile/rail #161617, чипы #1d1d1f, band #101013,
@@ -214,7 +222,7 @@ def test_tc_ld_004_mobile_header_rules_tbtn_stays_visible():
 # ------------------------------------------------- e2e (UI_TESTS=1)
 @_ui_skip
 def test_tc_ld_005_mobile_390_tbtn_visible_no_hscroll(browser, server):
-    """TC-LD-005 (change add-landing-dark-theme, e2e): на 390px кнопка темы
+    """TC-LD-004 (change add-landing-dark-theme, e2e): на 390px кнопка темы
     .tbtn видима справа (в границах вьюпорта) при скрытых navlinks/.auth и
     горизонтального скролла нет (scrollWidth ≤ clientWidth)."""
     ctx = browser.new_context(viewport={"width": 390, "height": 844})
@@ -237,11 +245,14 @@ def test_tc_ld_005_mobile_390_tbtn_visible_no_hscroll(browser, server):
 
 @_ui_skip
 def test_tc_ld_006_toggle_dark_then_light(page, server):
-    """TC-LD-006 (change add-landing-dark-theme, e2e): клик .tbtn на светлой
+    """TC-LD-001 + TC-LD-002 (change add-landing-dark-theme, e2e): общий
+    носитель кейсов TC-LD-001 (механика клика) и TC-LD-002 (тема после
+    reload). Клик .tbtn на светлой
     теме → localStorage theme=dark → после reload html[data-theme=dark] и
     body computed background rgb(0,0,0) (мокап dark); повторный клик →
     theme=light → после reload html[data-theme=light] и фон rgb(255,255,255)
-    (светлый канон поставки)."""
+    (светлый канон поставки; начальная фаза до первого клика фиксирует и
+    атрибут-отсутствие кейса TC-LD-003)."""
     page.goto(f"{server}/")
     page.evaluate("localStorage.removeItem('theme')")
     tbtn = page.locator(".lgpage .nav .tbtn")
