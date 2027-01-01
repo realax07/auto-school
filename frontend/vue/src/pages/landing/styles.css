@@ -1,4 +1,5 @@
 /* С26 (add-landing-redesign): канон мокапа design/mocks/landing-redesign-b.html — синхронно с <style> App.vue */
+:root{--acc:#49ec9a;--acc2:#55ed9c}*{box-sizing:border-box}button{font:inherit;color:inherit;cursor:pointer}
 /* С26 (add-landing-redesign, задачи 2.1–2.2): стили канона мокапа B
    (design/mocks/landing-redesign-b.html). Токены — design.md пакета:
    пилюли 980px, плитки 28px, шкала 64/56/36/24, .grad (акцент h1),
@@ -111,7 +112,6 @@ html body{margin:0;min-width:320px;background:#fff;color:var(--ink);overflow-x:h
    согласия в модалке «Регистрация» — перед кнопками; ссылка на /policy
    в тексте чекбокса (target="_blank"). */
 .reg-check{display:flex;gap:9px;align-items:flex-start;font-size:13px;line-height:1.55;color:#a9bcc0;margin-top:16px}.reg-check input{accent-color:var(--acc);margin-top:2px;flex:none}.reg-check a{color:var(--acc2);text-decoration:underline;text-underline-offset:3px}
-@media(max-width:1500px){.frame{margin:0 6.5%}.brand{font-size:25px}.intro h1{font-size:clamp(66px,6.25vw,94px)}}/* nav скрывается на 901–1200 — зафиксированное решение (review-001 BUG-050 MINOR-1; на main был порог 900) */@media(max-width:1200px){nav{display:none}.quick{overflow-x:auto}.quick button{flex:0 0 auto!important}}@media(max-width:900px){.road:before,.road:after{left:70%}.frame{margin:0;padding:24px}.brand{font-size:21px}.check{width:31px;height:31px;font-size:21px;border-width:3px}nav{display:none}.auth{gap:8px}.login{padding:9px 23px}.hero-grid{grid-template-columns:1fr;gap:44px;margin-top:44px}.side{width:auto;min-width:0}.intro{max-width:none}.intro h1{font-size:55px}.intro p{font-size:17px;max-width:420px}.assistant{padding:17px;border-radius:26px}.prompt{font-size:15px;height:61px}.send{width:45px;height:45px}.ai-head{margin-bottom:11px}.feature{grid-template-columns:1fr}.feature-icon{display:none}footer{grid-template-columns:1fr 1fr;gap:15px;padding-top:15px}.feature b{font-size:13px}.feature p{font-size:11px}.tagline{padding-left:15px;font-size:13px}.arrow{font-size:22px;margin-top:3px}}@media(max-width:600px){.steps{align-items:stretch}.step{width:100%!important;margin-right:0!important}}
 /* Спринт 18 (add-mobile-adaptive, спека mobile-adaptive): модалки входа/
    регистрации на мобильных ширинах — bottom-sheet с grab-хендлом (::before)
    и блюром фона (мокап mobile-login.html .shb/.grab); desktop без изменений */
@@ -122,24 +122,6 @@ html body{margin:0;min-width:320px;background:#fff;color:var(--ink);overflow-x:h
   .modal .row{grid-template-columns:1fr}
 }
 
-/* Спринт 18 (мокап mobile-landing.html): ≤760px — шапка без nav/.auth,
-   CTA блочными в контенте (m-cta), чипы колонкой. Кнопки не растягиваются
-   за контент (width:100% = ширина контентного блока, канон мокапа). */
-@media(max-width:760px){
-  header{display:flex;justify-content:space-between}
-  .auth{display:none}
-  .m-cta{display:flex;flex-direction:column;gap:10px;margin-top:22px;max-width:420px}
-  .m-cta .login{width:100%;padding:13px;border-radius:12px;text-align:center}
-  .quick{flex-direction:column;gap:10px}
-  .quick button{width:100%!important;height:auto;padding:12px 16px;border-radius:16px}
-  .intro h1{font-size:34px;letter-spacing:-.03em}
-  .intro p{font-size:15px}
-  .eyebrow{margin-bottom:14px}
-  .prompt{height:56px;font-size:14px}
-  .send{width:42px;height:42px;font-size:26px}
-}
-.m-cta{display:none}
-@media(max-width:760px){.m-cta{display:flex}}
 /* Волна 21.1 (add-roles-theme-landing): шаг выбора роли — мокап auth-register-choice (утв. 2026-11-19) */
 .reg-choice{display:flex;flex-direction:column;gap:12px;margin:6px 0 2px}
 .reg-role{display:flex;gap:14px;align-items:center;text-align:left;border-radius:16px;padding:16px;cursor:pointer;background:linear-gradient(165deg,#10231a,#0b1712);border:1px solid rgba(73,236,154,.16);transition:border-color .15s}
