@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>СберАвтошкола — ученикам — тёмная тема</title>
+<style>
+:root{--ink:#f5f5f7;--muted:#86868b;--bg:#101013;--blue:#30d158;--link:#7ED0A6;--green:#5FC493;--ok:#5FC493}
+*{box-sizing:border-box}
+html,body{margin:0;background:#000;color:var(--ink);font-family:'SF Pro Display','SF Pro Text',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow-x:hidden}
+a{color:var(--link);text-decoration:none}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.nav{position:sticky;top:0;z-index:50;background:rgba(22,22,23,.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,.14)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:48px}
+.brand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600;letter-spacing:-.2px}
+.brand em{font-style:normal;color:var(--green)}
+.logo{width:26px;height:26px;border:3px solid var(--green);border-radius:50%;display:grid;place-items:center;color:var(--green);font-size:15px;font-weight:700;transform:rotate(-8deg)}
+.navlinks{display:flex;gap:26px;font-size:13px}
+.navlinks a{color:#a1a1a6}
+.btn{display:inline-block;background:var(--green);color:#04120a;font-size:16px;padding:11px 24px;border-radius:980px;cursor:pointer;border:0}
+.btn:hover{background:#74d6a4}
+.btn-dark{background:#1d1d1f}
+.kicker{font-size:13px;font-weight:600;color:var(--green);letter-spacing:.12em;text-transform:uppercase;margin:0}
+.pill-note{font-size:13px;color:var(--muted)}
+.section{padding:100px 0}
+.tiles{display:grid;gap:16px}
+.tile{border-radius:28px;padding:36px 30px;background:#161617;border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.step{display:flex;gap:14px;align-items:center;border-radius:16px;padding:14px 16px}
+.band{background:var(--bg);padding:88px 0;text-align:center}
+.band h2{font-size:44px;line-height:1.1;font-weight:600;letter-spacing:-.5px;margin:0 0 26px}
+@media(max-width:760px){.hero h1{font-size:40px}.split{grid-template-columns:1fr!important}.tiles{grid-template-columns:1fr!important}}
+
+.grad{background:linear-gradient(92deg,#5FC493,#A4E3C3);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero-glow{background:radial-gradient(680px 340px at 50% -80px,rgba(95,196,147,.14),transparent 70%)}
+.tile{transition:transform .25s ease,box-shadow .25s ease}.tile:hover{transform:translateY(-3px)}
+.btn{transition:background .2s ease,transform .2s ease}.btn:hover{transform:translateY(-1px)}
+</style></head><body>
+<nav class="nav"><div class="wrap">
+  <span class="brand"><span class="logo">✓</span><span><em>Сбер</em>Автошкола</span></span>
+  <span class="navlinks"><a href="#">О программе</a><a href="#">Тарифы</a><a href="#">Вопросы</a></span>
+  <span style="display:flex;gap:12px;align-items:center"><a href="#" style="font-size:14px">Войти</a><a class="btn" href="#" style="font-size:14px;padding:8px 18px">Зарегистрироваться</a></span>
+</div></nav>
+
+<header class="section hero-glow"><div class="wrap split" style="display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center">
+  <div>
+    <p class="kicker">Современная автошкола от Сбера</p>
+    <h1 style="font-size:56px;line-height:1.07;font-weight:600;letter-spacing:-.8px;margin:16px 0 18px">Права — <span class="grad">без лишнего пути.</span></h1>
+    <p style="font-size:21px;line-height:1.45;margin:0 0 32px">Весь путь — от первого занятия до экзамена — в одном месте.</p>
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+      <a class="btn" href="#" style="font-size:17px;padding:14px 32px">Зарегистрироваться</a>
+      <a href="#" style="font-size:17px">Войти ›</a>
+    </div>
+    <p class="pill-note" style="margin:24px 0 0">Обучение, инструкторы и экзамен — в личном кабинете</p>
+  </div>
+  <div style="background:#161617;border:1px solid rgba(255,255,255,.1);border-radius:28px;padding:28px 28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.5)">
+    <p style="margin:0 0 18px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.1em;text-transform:uppercase">Путь ученика</p>
+    <div style="display:grid;gap:12px">
+      <div class="step" style="background:#1d1d1f;box-shadow:0 4px 14px rgba(0,0,0,.35)"><span style="width:36px;height:36px;flex:none;border-radius:10px;background:#e8f1fd;color:var(--link);display:grid;place-items:center;font-size:12px;font-weight:700">01</span><span><b style="font-size:16px">Теория</b><br><small style="color:var(--muted);font-size:13px">Правила и билеты — с тренажёром</small></span></div>
+      <div class="step" style="background:#1d1d1f;box-shadow:0 4px 14px rgba(0,0,0,.35)"><span style="width:36px;height:36px;flex:none;border-radius:10px;background:#e8f1fd;color:var(--link);display:grid;place-items:center;font-size:12px;font-weight:700">02</span><span><b style="font-size:16px">Практика</b><br><small style="color:var(--muted);font-size:13px">Инструктор и расписание в кабинете</small></span></div>
+      <div class="step" style="background:#1d1d1f;box-shadow:0 4px 14px rgba(0,0,0,.35)"><span style="width:36px;height:36px;flex:none;border-radius:10px;background:#e8f1fd;color:var(--link);display:grid;place-items:center;font-size:12px;font-weight:700">03</span><span><b style="font-size:16px">Экзамен</b><br><small style="color:var(--muted);font-size:13px">Готовность — по статистике билетов</small></span></div>
+      <div class="step" style="background:var(--green);color:#fff"><span style="width:36px;height:36px;flex:none;border-radius:10px;background:#fff;color:var(--green);display:grid;place-items:center;font-size:12px;font-weight:700">✓</span><span><b style="font-size:16px">Права</b><br><small style="color:#fff;opacity:.85;font-size:13px">Осталось только забрать</small></span></div>
+    </div>
+  </div>
+</div></header>
+<section class="section" style="background:var(--bg);padding:88px 0"><div class="wrap">
+  <div style="max-width:640px;margin:0 0 40px">
+    <p class="kicker">Гига ГАИшник</p>
+    <h2 style="font-size:36px;font-weight:600;line-height:1.15;letter-spacing:-.4px;margin:12px 0 10px">Твой AI-помощник в обучении и на дороге</h2>
+  </div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px">
+    <span style="background:#1d1d1f;border:1px solid rgba(255,255,255,.16);border-radius:980px;padding:11px 18px;font-size:14px">Хочу выучиться на права</span>
+    <span style="background:#1d1d1f;border:1px solid rgba(255,255,255,.16);border-radius:980px;padding:11px 18px;font-size:14px">Сколько это стоит?</span>
+    <span style="background:#1d1d1f;border:1px solid rgba(255,255,255,.16);border-radius:980px;padding:11px 18px;font-size:14px">Готов ли я к экзамену?</span>
+    <span style="background:#1d1d1f;border:1px solid rgba(255,255,255,.16);border-radius:980px;padding:11px 18px;font-size:14px">Разобрать нестандартную ситуацию</span>
+  </div>
+</div></section>
+<section class="section" style="padding-top:0"><div class="wrap tiles" style="grid-template-columns:1fr 1fr 1fr">
+  <div class="tile"><p class="kicker">AI-тренер</p><h3 style="font-size:22px;font-weight:600;margin:12px 0 8px">Разбор ситуаций и тренировка</h3><p style="color:var(--muted);font-size:15px;margin:0">Персональные советы по каждому билету.</p></div>
+  <div class="tile"><p class="kicker">Инструкторы</p><h3 style="font-size:22px;font-weight:600;margin:12px 0 8px">Проверенные инструкторы</h3><p style="color:var(--muted);font-size:15px;margin:0">Рейтинги, отзывы и прозрачное расписание.</p></div>
+  <div class="tile"><p class="kicker">Экосистема</p><h3 style="font-size:22px;font-weight:600;margin:12px 0 8px">Всё — в одном месте</h3><p style="color:var(--muted);font-size:15px;margin:0">Медсправка, страхование, авто и сервисы Сбера.</p></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Больше, чем автошкола. <br>Это — Сбер.</h2>
+  <a class="btn" href="#" style="font-size:17px;padding:14px 30px">Начать обучение</a>
+</div></section>
+<footer style="background:#0d0d0f;border-top:1px solid rgba(255,255,255,.12);padding:26px 0;font-size:12px;color:var(--muted)"><div class="wrap">© 2026 СберАвтошкола · Обучение, инструкторы и экзамен — в личном кабинете</div></footer>
+</body></html>
