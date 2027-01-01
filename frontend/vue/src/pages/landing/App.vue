@@ -14,7 +14,12 @@
      (doRegister, wiring ГигаЧата, postJSON/setToken, маршрут §15.5) —
      без изменений. Волна 21.3 (add-roles-theme-landing): блок ГигаЧата
      интерактивен (ai-open/quick → регистрация с подсказкой либо чат
-     «Главной» для залогиненного).
+     «Главной» для залогиненного). С26b (add-landing-dark-theme): кнопка
+     .tbtn переключения темы в шапке — СОСЕД перед span.auth (НЕ внутри:
+     .auth скрыта ≤760, кнопка остается; после гидрации — реактивная
+     иконка луна/солнце), setTheme — дословно кабинет (cabinet/App.vue);
+     тёмная палитра — [data-theme="dark"] (мокап
+     design/mocks/landing-redesign-b-dark.html).
      ПРАВИЛО ДВУХ КОПИЙ: статическая разметка vue/index.html и styles.css
     синхронизированы с каноном B задачей 1.4 (первый экран до гидрации;
     модалка m-login — дословно, носитель LOGIN_MODAL_TEXTS).
@@ -27,6 +32,11 @@
 <nav class="nav"><div class="wrap">
   <span class="brand"><span class="logo">✓</span><span><em>Сбер</em>Автошкола</span></span>
   <span class="navlinks"><a>О программе</a><a>Тарифы</a><a>Вопросы</a></span>
+  <!-- С26b (add-landing-dark-theme, 1.2): кнопка темы — СОСЕД перед .auth
+       (не внутри — .auth скрыта ≤760, кнопка остается). Иконка — reactive
+       по текущей теме: луна на светлой / солнце на тёмной (мокап B,
+       svg/размеры дословно — 18px в круге 34px); title зеркалит клик. -->
+  <button class="tbtn" data-test="lg-tbtn" :title="theme==='dark' ? 'Светлая тема' : 'Тёмная тема'" aria-label="Переключить тему" @click="toggleTheme"><svg v-if="theme==='dark'" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></svg><svg v-else viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg></button>
   <span class="auth"><button class="ghost" data-open="login">Войти</button><button class="pbtn pbtn-sm" data-open="register">Зарегистрироваться</button></span>
 </div></nav>
 <header class="section hero-glow" data-test="lg-hero"><div class="wrap split">
@@ -112,6 +122,44 @@ export default {
     var regError = ref('');
     // add-phone-mask (задача 1.3): ошибка неполного телефона У ПОЛЯ
     var regPhoneError = ref('');
+
+    // --- С26b (add-landing-dark-theme, задача 1.2): кнопка .tbtn —
+    // переключение темы лендинга. Текущая тема — РЕАЛЬНЫЙ data-theme html
+    // (ставит boot-скрипт vue/index.html, 1.1); fallback light — лендинг
+    // light-default (кабинет dark-default). setTheme — механика кабинета
+    // ДОСЛОВНО (cabinet/App.vue, С25/BUG-089): localStorage 'theme' +
+    // data-theme + location.reload через 60мс (BUG-078: инверсия фильтров
+    // на живой странице рендерится выборочно). Клик .tbtn —
+    // противоположная тема (toggleTheme). ---
+    var theme = ref(function () {
+      try {
+        var t = document.documentElement.getAttribute('data-theme');
+        return t === 'dark' ? 'dark' : 'light';
+      } catch (e) { return 'light'; }
+    }());
+
+    function setTheme(mode) {
+      theme.value = mode;
+      try {
+        if (mode === 'auto') {
+          localStorage.removeItem('theme');
+          mode = window.matchMedia
+            && window.matchMedia('(prefers-color-scheme: light)').matches
+            ? 'light' : 'dark';
+        } else {
+          localStorage.setItem('theme', mode);
+        }
+        var cur = document.documentElement.getAttribute('data-theme');
+        document.documentElement.setAttribute('data-theme', mode);
+        if (cur !== mode) {
+          setTimeout(function () { location.reload(); }, 60);
+        }
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      setTheme(theme.value === 'dark' ? 'light' : 'dark');
+    }
 
     // --- Регистрация: POST /api/register (дизайн 2026-10-08). Кнопка
     // «Зарегистрироваться» (#reg-submit) недоступна (disabled) до
@@ -255,6 +303,8 @@ export default {
     return {
       loginError: loginError,
       regError: regError,
+      theme: theme,
+      toggleTheme: toggleTheme,
     };
   },
 };
@@ -286,9 +336,16 @@ html body{margin:0;min-width:320px;background:#fff;color:var(--ink);overflow-x:h
 .lgpage .brand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
 .lgpage .brand em{font-style:normal;color:var(--accent)}
 .lgpage .logo{width:26px;height:26px;flex:none;border:3px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:15px;font-weight:700;transform:rotate(-8deg)}
-.lgpage .navlinks{display:flex;gap:26px;font-size:13px}
+.lgpage .navlinks{display:flex;gap:26px;font-size:13px;margin-left:auto}
 .lgpage .navlinks a{color:#424245;cursor:pointer}
-.lgpage .auth{display:flex;gap:12px;align-items:center}
+.lgpage .auth{display:flex;gap:12px;align-items:center;margin-left:12px}
+/* С26b (add-landing-dark-theme, 1.2): кнопка-иконка темы — дословно мокапа
+   B: круг 34px, иконка 18px, ховер — акцент. margin-left:auto у .tbtn и
+   .navlinks — раскладка шапки как space-between мокапа при 3 детях wrap
+   (brand | navlinks | auth): свободное место делится между двумя auto-
+   полями, navlinks центрируется, пара «tbtn + 12px + .auth» прижата вправо. */
+.lgpage .tbtn{width:34px;height:34px;flex:none;display:grid;place-items:center;border:1px solid rgba(0,0,0,.14);border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;padding:0;margin-left:auto;transition:border-color .15s}
+.lgpage .tbtn:hover{border-color:var(--accent)}
 .lgpage .pbtn{display:inline-block;background:var(--accent);color:#fff;font-size:16px;padding:11px 24px;border-radius:var(--radius-pill);cursor:pointer;border:0;transition:background .2s ease,transform .2s ease}
 .lgpage .pbtn:hover{background:var(--accent-hover);transform:translateY(-1px)}
 .lgpage .pbtn-sm{font-size:14px;padding:8px 18px}
