@@ -411,6 +411,15 @@ html body{margin:0;min-width:320px;background:#fff;color:var(--ink);overflow-x:h
      .auth{display:none} styles.css, а brand+.auth при 390px дают h-scroll
      (460px — поймано носителем TC-LR-008). */
   .lgpage .auth{display:none}
+  /* канон С26b (add-landing-dark-theme, 2.2; мокап B ≤760:
+     .nav .navlinks{display:none}.nav .auth a{display:none}): в нашей
+     разметке .auth — кнопки и скрыта строкой выше (С18); ссылки-якоря
+     .auth a — дословно мокапа. .tbtn — СОСЕД .auth (скрытие не
+     наследует) — гарантия видимости display:grid, специфичность 0-3-0
+     выше скрывающих (0-2-0); скрывающих правил ниже по файлу не ставить. */
+  .lgpage .nav .navlinks{display:none}
+  .lgpage .nav .auth a{display:none}
+  .lgpage .nav .tbtn{display:grid}
   .lgpage .section{padding:64px 0}
   .lgpage .split{grid-template-columns:1fr;gap:36px}
   .lgpage .hero-h1{font-size:40px;letter-spacing:-.6px}
