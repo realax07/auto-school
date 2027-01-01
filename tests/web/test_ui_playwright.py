@@ -4526,13 +4526,18 @@ def test_bug056_landing_login_modal_close_semantics(page, server):
     overlay-close); Esc и крестик #login-close (data-close) закрывают,
     остаемся на лендинге."""
     page.goto(f"{server}/")
-    page.locator('[data-open="login"]:visible').click()
+    # канон С26 (add-landing-redesign): триггеров входа на лендинге два
+    # (шапка .auth + «Войти ›» в hero-сплите — мокап B), поэтому голый
+    # [data-open="login"]:visible резолвится в 2 элемента — фиксируем
+    # триггер шапки (контракт теста — «Войти открывает #m-login» — не
+    # ослаблен; :visible-фильтр не нужен на desktop)
+    page.locator('.auth [data-open="login"]').click()
     expect(page.locator("#m-login")).to_be_visible()
     page.mouse.click(8, 8)
     expect(page.locator("#m-login")).to_be_visible()
     page.keyboard.press("Escape")
     expect(page.locator("#m-login.open")).to_have_count(0)
-    page.locator('[data-open="login"]:visible').click()
+    page.locator('.auth [data-open="login"]').click()
     expect(page.locator("#m-login")).to_be_visible()
     page.locator("#login-close").click()
     expect(page.locator("#m-login.open")).to_have_count(0)
