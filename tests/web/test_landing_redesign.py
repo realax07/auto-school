@@ -1,20 +1,26 @@
 """Носители редизайна лендинга учеников (Спринт 26, change
 add-landing-redesign; канон — design/mocks/landing-redesign-b.html).
 
-Трассировка (tasks.md 3.1):
-- TC-LR-001: verbatim-тексты мокапа B в исходнике App.vue
-  (string-fragment asserts, образец — test_instructor_pages.
-  test_instructors_landing_texts_verbatim);
-- TC-LR-002: функциональный контур дословно (id/data-open/.quick/
-  data-test) + script-блок не тронут (postJSON/setToken-фрагменты);
-- TC-LR-003: CSS-токены design.md в <style> App.vue (+ нет внешних
-  ресурсов);
-- TC-LR-004…008 (e2e, env-gate UI_TESTS=1 — фабричное правило):
-  lg-* секции на живой странице, wiring модалок/ai-open/чипов,
-  геометрия 390px (scrollWidth ≤ clientWidth).
+Трассировка (tasks.md 3.1) — номер в docstring = номер кейса партии
+test-model/new/add-landing-redesign/TC-LR-00N.md; на кейс может быть
+несколько носителей:
+- TC-LR-001 «Структура и тексты мокапа дословно»: verbatim-тексты
+  мокапа B в исходнике App.vue (string-fragment asserts, образец —
+  test_instructor_pages.test_instructors_landing_texts_verbatim, unit)
+  + lg-* секции на живой странице (e2e);
+- TC-LR-002 «Нет внешних ресурсов»: внешних ресурсов нет (CDN, внешние
+  шрифты, изображения; шрифтовой стек системный), CSS-токены design.md
+  в <style> App.vue (unit);
+- TC-LR-003 «Wiring жив после редизайна»: функциональный контур
+  дословно (id/data-open/.quick/data-test) + script-блок не тронут
+  (postJSON/setToken-фрагменты, unit) + wiring модалок/ai-open/чипов
+  (e2e);
+- TC-LR-004 «Нет горизонтального скролла при 390px»: геометрия 390px
+  (scrollWidth ≤ clientWidth, e2e).
 
-e2e идут против собранного dist (как все носители лендинга: перед
-прогоном — npm ci && npm run build; см. test_login_modal.
+e2e-носители — env-gate UI_TESTS=1 (фабричное правило), идут против
+собранного dist (как все носители лендинга: перед прогоном —
+npm ci && npm run build; см. test_login_modal.
 test_tc_auth_landing_page_served_with_wiring).
 """
 # pyright: reportOptionalCall=false, reportPossiblyUnboundVariable=false
@@ -105,7 +111,7 @@ def test_tc_lr_001_landing_mockup_texts_verbatim():
 
 
 def test_tc_lr_002_functional_anchors_and_script_intact():
-    """TC-LR-002 (change add-landing-redesign): функциональный контур
+    """TC-LR-003 (change add-landing-redesign, unit): функциональный контур
     сохранен дословно — id="ai-input"/id="ai-open"/id="to-teachers",
     data-open="register"/"login", контейнер .quick + [data-scenario]
     (quick-кнопки — чипы секции ГигаГАИшника), e2e-якоря data-test
@@ -143,7 +149,7 @@ def test_tc_lr_002_functional_anchors_and_script_intact():
 
 
 def test_tc_lr_003_canon_css_tokens_and_no_external_resources():
-    """TC-LR-003 (change add-landing-redesign): CSS-токены design.md в
+    """TC-LR-002 (change add-landing-redesign, unit): CSS-токены design.md в
     <style> App.vue — --accent #4A9B72 (ховер #418C64), пилюли 980px,
     плитки 28px, шкала 64/56/36/24, .grad, hero-glow; тёмные переменные
     (#5FC493/#161617/#101013) объявлены в :root; внешних ресурсов нет
@@ -178,7 +184,7 @@ def test_tc_lr_003_canon_css_tokens_and_no_external_resources():
 # ------------------------------------------------- e2e (UI_TESTS=1)
 @_ui_skip
 def test_tc_lr_004_lg_sections_present_on_live_landing(page, server):
-    """TC-LR-004 (change add-landing-redesign): на живой странице «/»
+    """TC-LR-001 (change add-landing-redesign, e2e): на живой странице «/»
     (dist, после гидрации Vue) присутствуют секции data-test=lg-hero/
     lg-rail/lg-giga/lg-band с текстами мокапа B; футер-строка на месте."""
     page.goto(f"{server}/")
@@ -199,7 +205,7 @@ def test_tc_lr_004_lg_sections_present_on_live_landing(page, server):
 
 @_ui_skip
 def test_tc_lr_005_landing_wiring_modals_on_new_markup(page, server):
-    """TC-LR-005 (change add-landing-redesign): wiring модалок на новой
+    """TC-LR-003 (change add-landing-redesign, e2e): wiring модалок на новой
     разметке жив — .auth [data-open=login] открывает #m-login; CTA hero
     (data-open=register) открывает #m-register с choice-шагом выбора
     роли; Esc закрывает (как legacy js/landing.js)."""
@@ -220,7 +226,7 @@ def test_tc_lr_005_landing_wiring_modals_on_new_markup(page, server):
 
 @_ui_skip
 def test_tc_lr_006_ai_open_guest_opens_register(page, server):
-    """TC-LR-006 (change add-landing-redesign): чат-якоря новой секции
+    """TC-LR-003 (change add-landing-redesign, e2e): чат-якоря новой секции
     ГигаГАИшника живы (wiring волны 21.3 сохранен) — fill #ai-input +
     клик #ai-open для гостя открывает #m-register с подсказкой
     «Задайте этот вопрос ГигаЧату после входа»."""
@@ -236,7 +242,7 @@ def test_tc_lr_006_ai_open_guest_opens_register(page, server):
 
 @_ui_skip
 def test_tc_lr_007_quick_chip_opens_register(page, server):
-    """TC-LR-007 (change add-landing-redesign): чипы .quick [data-scenario]
+    """TC-LR-003 (change add-landing-redesign, e2e): чипы .quick [data-scenario]
     новой секции сохранили wiring существовавших quick-кнопок — клик чипа
     (гость) открывает #m-register, сценарий пишется в ai_prefill
     (спека landing-assistant)."""
@@ -250,7 +256,7 @@ def test_tc_lr_007_quick_chip_opens_register(page, server):
 
 @_ui_skip
 def test_tc_lr_008_mobile_390_no_horizontal_scroll(browser, server):
-    """TC-LR-008 (change add-landing-redesign): на 390px hero-сплит в одну
+    """TC-LR-004 (change add-landing-redesign, e2e): на 390px hero-сплит в одну
     колонку, шапка сжата (navlinks скрыты), все lg-* секции на месте и
     горизонтального скролла нет (scrollWidth ≤ clientWidth)."""
     ctx = browser.new_context(viewport={"width": 390, "height": 844})
