@@ -338,4 +338,26 @@ html body{margin:0;min-width:320px;background:#fff;color:var(--ink);overflow-x:h
 .lgpage .band .pbtn-lg{padding:14px 30px}
 .lgpage .band-arrow{display:block;margin:18px auto 0;background:none;border:0;padding:0;color:var(--accent);font-size:26px;line-height:1;cursor:pointer}
 .lgpage .foot{display:block;background:#f5f5f7;border-top:1px solid rgba(0,0,0,.08);padding:26px 0;font-size:12px;color:var(--muted)}
+
+/* С26 2.2: мобильная адаптация ≤760px (мокап B: hero-сплит в одну
+   колонку, h1 40px, плитки одной колонкой; шапка сжимается — ссылки
+   скрываются, пилюля остается; без горизонтального скролла при 390px —
+   html body overflow-x:hidden выше + контент в границах .wrap). */
+@media(max-width:760px){
+  .lgpage .nav .wrap{height:44px}
+  .lgpage .navlinks{display:none}
+  .lgpage .section{padding:64px 0}
+  .lgpage .split{grid-template-columns:1fr;gap:36px}
+  .lgpage .hero-h1{font-size:40px;letter-spacing:-.6px}
+  .lgpage .hero-lead{font-size:17px}
+  .lgpage .giga{padding:64px 0}
+  .lgpage .giga-head{margin:0 0 28px}
+  .lgpage .giga-h2{font-size:var(--fs-24)}
+  .lgpage .ai-row{max-width:none}
+  .lgpage .tiles{grid-template-columns:1fr}
+  .lgpage .tile{padding:28px 24px}
+  .lgpage .band{padding:64px 0}
+  .lgpage .band-h2{font-size:32px}
+  .lgpage .rail{padding:20px 18px 16px}
+}
 </style>
