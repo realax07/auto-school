@@ -65,7 +65,6 @@
     <button class="chip" data-scenario="Разбор нестандартной дорожной ситуации">Разобрать нестандартную ситуацию</button>
   </div>
 </div></section>
-</div>
 <section class="section tiles-sec"><div class="wrap tiles">
   <div class="tile"><p class="kicker">AI-тренер</p><h3 class="tile-h3">Разбор ситуаций и тренировка</h3><p class="tile-p">Персональные советы по каждому билету.</p></div>
   <div class="tile"><p class="kicker">Инструкторы</p><h3 class="tile-h3">Проверенные инструкторы</h3><p class="tile-p">Рейтинги, отзывы и прозрачное расписание.</p></div>
