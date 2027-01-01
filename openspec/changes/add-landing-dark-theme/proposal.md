@@ -22,5 +22,8 @@ design/mocks/landing-redesign-b-dark.html (одобрен в PR #212).
 копий, m-login дословно), frontend/vue/src/pages/landing/App.vue (кнопка + wiring + токен-блок),
 frontend/vue/src/pages/landing/styles.css (dark-блок + мобильные правила). Носители:
 tests/web/test_landing_theme.py (новый, уникальное имя). Бэкенд/API — без изменений.
-Мастера-спеки не модифицируются — дельта ADDED-only. Согласование с кабинетом: общий ключ
+Мокап-канон: design/mocks/landing-redesign-b.html и landing-redesign-b-dark.html
+(docs-коммиты f8cf10a/af11202, PR #214 — кнопка .tbtn + мобильные правила топлайна).
+Адаптированный чужой носитель: TC-LR-008 (tests/web/test_ui_playwright.py, пометка
+«канон С26b» — .tbtn видима при 390px). Мастера-спеки не модифицируются — дельта ADDED-only. Согласование с кабинетом: общий ключ
 localStorage 'theme'; semantics unset: лендинг light, кабинет dark (зафиксировано в design.md).
