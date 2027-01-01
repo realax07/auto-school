@@ -2,7 +2,7 @@
 
 - change: add-landing-dark-theme
 - date: 2027-01-01T10:39:46+00:00
-- commit: ac8c88902152b9e2583cf0b6083c7f3b45335e32
+- commit: b816768a1a104d4aa6d53f80decb227122239646
 - worktree: /home/hermes-bot/wt-c26b
 - verdict: PASS
 - tier: domain (эшелон 1: доменный regress)
