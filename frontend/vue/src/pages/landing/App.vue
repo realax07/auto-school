@@ -261,3 +261,81 @@ export default {
   },
 };
 </script>
+
+<style>
+/* С26 (add-landing-redesign, задачи 2.1–2.2): стили канона мокапа B
+   (design/mocks/landing-redesign-b.html). Токены — design.md пакета:
+   пилюли 980px, плитки 28px, шкала 64/56/36/24, .grad (акцент h1),
+   hero-glow, единственный акцент — Сбер-зелёный #4A9B72 (ховер
+   #418C64). Тёмные переменные — в :root для будущих тем (рендер —
+   светлая, канон поставки). Внешних ресурсов нет (шрифтовой стек
+   системный). Правила зашифрованы под корень .lgpage — чтобы старые
+   глобальные правила styles.css лендинга (тёмная тема legacy, элементные
+   селекторы header/footer/nav, .step/.quick button) не протекали на
+   новую разметку; модалки (.overlay/.modal/.btn/.field/…) живут на
+   styles.css и не затронуты. html body — поверх legacy html,body
+   (светлая тема канона + overflow-x:hidden мокапа). */
+:root{
+  --ink:#1d1d1f;--muted:#86868b;--bg-soft:#f5f5f7;--accent:#4A9B72;--accent-hover:#418C64;--link:#3E8C63;--tile:#ffffff;
+  --fs-64:64px;--fs-56:56px;--fs-36:36px;--fs-24:24px;--radius-pill:980px;--radius-tile:28px;
+  --ink-dark:#f5f5f7;--bg-soft-dark:#101013;--accent-dark:#5FC493;--accent-hover-dark:#74d6a4;--link-dark:#7ED0A6;--tile-dark:#161617;
+}
+html body{margin:0;min-width:320px;background:#fff;color:var(--ink);overflow-x:hidden;font-family:'SF Pro Display','SF Pro Text',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.lgpage a{color:var(--link);text-decoration:none}
+.lgpage .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.lgpage .nav{display:block;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+.lgpage .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:48px}
+.lgpage .brand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+.lgpage .brand em{font-style:normal;color:var(--accent)}
+.lgpage .logo{width:26px;height:26px;flex:none;border:3px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:15px;font-weight:700;transform:rotate(-8deg)}
+.lgpage .navlinks{display:flex;gap:26px;font-size:13px}
+.lgpage .navlinks a{color:#424245;cursor:pointer}
+.lgpage .auth{display:flex;gap:12px;align-items:center}
+.lgpage .pbtn{display:inline-block;background:var(--accent);color:#fff;font-size:16px;padding:11px 24px;border-radius:var(--radius-pill);cursor:pointer;border:0;transition:background .2s ease,transform .2s ease}
+.lgpage .pbtn:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.lgpage .pbtn-sm{font-size:14px;padding:8px 18px}
+.lgpage .pbtn-lg{font-size:17px;padding:14px 32px}
+.lgpage .ghost{background:none;border:0;padding:0;font-size:14px;color:var(--ink);cursor:pointer}
+.lgpage .hero-cta .ghost{font-size:17px}
+.lgpage .section{display:block;height:auto;padding:100px 0}
+.lgpage .hero-glow{background:radial-gradient(680px 340px at 50% -80px,rgba(74,155,114,.10),transparent 70%)}
+.lgpage .split{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.lgpage .kicker{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin:0}
+.lgpage .hero-h1{font-size:var(--fs-56);line-height:1.07;font-weight:600;letter-spacing:-.8px;margin:16px 0 18px;color:var(--ink)}
+.lgpage .hero-lead{font-size:21px;line-height:1.45;margin:0 0 32px;color:var(--ink)}
+.lgpage .hero-cta{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.lgpage .pill-note{font-size:13px;color:var(--muted);margin:24px 0 0}
+.lgpage .grad{background:linear-gradient(92deg,#4A9B72,#8FC7A8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lgpage .rail{background:var(--bg-soft);border-radius:var(--radius-tile);padding:28px 28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.08)}
+.lgpage .rail-kicker{margin:0 0 18px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.lgpage .rail-steps{display:grid;gap:12px}
+.lgpage .rail-step{display:flex;gap:14px;align-items:center;border-radius:16px;padding:14px 16px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.lgpage .rail-num{width:36px;height:36px;flex:none;border-radius:10px;background:#e8f1fd;color:var(--link);display:grid;place-items:center;font-size:12px;font-weight:700}
+.lgpage .rail-txt b{font-size:16px}
+.lgpage .rail-txt small{color:var(--muted);font-size:13px}
+.lgpage .rail-done{background:var(--accent);color:#fff}
+.lgpage .rail-done .rail-num{background:#fff;color:var(--accent)}
+.lgpage .rail-done .rail-txt small{color:#fff;opacity:.85}
+.lgpage .giga{background:var(--bg-soft);padding:88px 0}
+.lgpage .giga-head{max-width:640px;margin:0 0 40px}
+.lgpage .giga-h2{font-size:var(--fs-36);font-weight:600;line-height:1.15;letter-spacing:-.4px;margin:12px 0 10px;color:var(--ink)}
+.lgpage .ai-row{display:flex;align-items:center;gap:10px;max-width:640px}
+.lgpage .ai-row input{flex:1;min-width:0;height:52px;padding:0 22px;border:1px solid rgba(0,0,0,.1);border-radius:var(--radius-pill);background:#fff;color:var(--ink);font-size:15px;outline:none}
+.lgpage .ai-row input:focus{border-color:var(--accent)}
+.lgpage .ai-send{width:52px;height:52px;flex:none;border:0;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;cursor:pointer;transition:background .2s ease}
+.lgpage .ai-send:hover{background:var(--accent-hover)}
+.lgpage .quick{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.lgpage .quick .chip{width:auto;height:auto;flex:0 1 auto;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:var(--radius-pill);padding:11px 18px;font-size:14px;line-height:1.25;color:var(--ink);text-align:center;cursor:pointer;transition:border-color .15s}
+.lgpage .quick .chip:hover{border-color:rgba(0,0,0,.18)}
+.lgpage .tiles-sec{padding-top:0}
+.lgpage .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.lgpage .tile{border-radius:var(--radius-tile);padding:36px 30px;background:var(--tile);box-shadow:0 10px 30px rgba(0,0,0,.06);transition:transform .25s ease,box-shadow .25s ease}
+.lgpage .tile:hover{transform:translateY(-3px)}
+.lgpage .tile-h3{font-size:22px;font-weight:600;margin:12px 0 8px;color:var(--ink)}
+.lgpage .tile-p{color:var(--muted);font-size:15px;margin:0}
+.lgpage .band{background:var(--bg-soft);padding:88px 0;text-align:center}
+.lgpage .band-h2{font-size:44px;line-height:1.1;font-weight:600;letter-spacing:-.5px;margin:0 0 26px;color:var(--ink)}
+.lgpage .band .pbtn-lg{padding:14px 30px}
+.lgpage .band-arrow{display:block;margin:18px auto 0;background:none;border:0;padding:0;color:var(--accent);font-size:26px;line-height:1;cursor:pointer}
+.lgpage .foot{display:block;background:#f5f5f7;border-top:1px solid rgba(0,0,0,.08);padding:26px 0;font-size:12px;color:var(--muted)}
+</style>
