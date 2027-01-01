@@ -1,41 +1,43 @@
-<!-- Лендинг «/» (Спринт 12, change add-vue-s12-landing-apply, задача 3.2 —
-     ПОСЛЕДНЯЯ задача партии: вход в кабинеты идет через модалки лендинга).
-     Разметка — перенос 1:1 из legacy frontend/index.html (тексты дословно,
-     включая бренд «Сбер»; стили — styles.css, перенос дословный).
-     Держать синхронной со статической разметкой входа vue/index.html
-     (носитель LOGIN_MODAL_TEXTS). Модалки — shared/LoginModal.vue и
-     shared/RegisterModal.vue. Поведение — wiring legacy js/landing.js 1:1
-     (плоский JS, onMounted): открытие/закрытие модалок (data-open/
-     data-close/Esc; фон НЕ закрывает #m-login — BUG-055/056; снятие
-     open_login/open_login_from при закрытии); consent-гейт #reg-submit —
-     в RegisterModal (:disabled от состояния чекбокса, FR-78); сабмиты
-     через shared/api.js (postJSON/setToken): POST /api/register — 200 →
-     setToken → /cabinet, ошибки — текст сервера в #reg-error; POST
-     /api/auth/login — route-маппинг §15.5 дословно (порядок
-     res.status===200&&res.data.ok ДО route-разбора): cabinet →
-     /instructor/dashboard, pending → /instructors/pending, rejected →
-     sessionStorage «instructor_rejected_reason» ДО редиректа
-     /instructors/rejected (КОНТРАКТ POLLING/REJECTED НЕ СЛОМАН), прочее →
-     /cabinet; ошибки — текст сервера в #login-error; сеть — «Ошибка
-     сети». Заглушки спринта-0 (тексты alert дословно): ai-open, .quick
-     button, to-teachers. Id/класс-якоря e2e дословно (.intro h1,
-     .auth [data-open], #m-login/#m-register, #login-*, #reg-*, #ai-open,
-     .quick button, #to-teachers, .brand em — TC-UI-001/002/043…045/053,
-     TC-S9UI-003, TC-UI-005/059/060). -->
+<!-- Лендинг «/» — РЕДИЗАЙН (Спринт 26, change add-landing-redesign).
+     Канон — design/mocks/landing-redesign-b.html (вариант B «Editorial
+     Split», утв. Заказчиком 2026-12-23): шапка-пилюля, hero-сплит
+     (копия слева / карточка «Путь ученика» справа), секция ГигаГАИшника
+     с чипами, три плитки фич, плашка «Это — Сбер.», футер-строка.
+     Тексты мокапа — дословно; e2e-якоря data-test: lg-hero/lg-rail/
+     lg-giga/lg-band (носители tests/web/test_landing_redesign.py).
+     ФУНКЦИОНАЛЬНЫЙ КОНТУР СОХРАНЕН ДОСЛОВНО (скрипт не менялся):
+     id="ai-input", id="ai-open", id="to-teachers",
+     data-open="register"/"login", контейнер .quick + [data-scenario]
+     (quick-кнопки ГигаЧата стали чипами новой секции — wiring жив),
+     класс .auth в шапке (носитель .auth [data-open] в e2e). Модалки —
+     shared/LoginModal.vue и shared/RegisterModal.vue; script-блок
+     (doRegister, wiring ГигаЧата, postJSON/setToken, маршрут §15.5) —
+     без изменений. Волна 21.3 (add-roles-theme-landing): блок ГигаЧата
+     интерактивен (ai-open/quick → регистрация с подсказкой либо чат
+     «Главной» для залогиненного).
+     ПРАВИЛО ДВУХ КОПИЙ: статическая разметка входа vue/index.html в
+     impact этого change НЕ входит (proposal: только App.vue) —
+     статическая копия до гидрации Vue остается прежней, синхронизация —
+     отдельной волной (отмечено ПМ).
+     Стили — <style> внизу файла: токены design.md (--accent #4A9B72,
+     ховер #418C64, пилюли 980px, плитки 28px, шкала 64/56/36/24, .grad,
+     hero-glow), тёмные переменные — в :root для будущих тем; внешних
+     ресурсов (CDN/шрифты/картинки) нет. -->
 <template>
-<main class="hero"><div class="road"></div><div class="frame">
-<header>
-  <div class="brand"><span class="check">✓</span><span><em>Сбер</em>Автошкола</span></div>
-  <nav><a>О программе</a><a>Тарифы</a><a>Вопросы</a></nav>
-  <div class="auth"><button class="login" data-open="register">Зарегистрироваться</button><button class="login solid" data-open="login">Войти</button></div>
-</header>
-<div class="hero-grid">
-<section class="intro">
-  <div class="eyebrow">СОВРЕМЕННАЯ АВТОШКОЛА ОТ СБЕРА</div>
-  <h1>Права —<span>без лишнего пути.</span></h1>
-  <p>Весь путь — от первого занятия<br>до экзамена — в одном месте.</p>
-  <div class="m-cta"><button class="login solid" data-open="register">Зарегистрироваться</button><button class="login" data-open="login">Войти</button></div>
-</section>
+<div class="lgpage">
+<nav class="nav"><div class="wrap">
+  <span class="brand"><span class="logo">✓</span><span><em>Сбер</em>Автошкола</span></span>
+  <span class="navlinks"><a>О программе</a><a>Тарифы</a><a>Вопросы</a></span>
+  <span class="auth"><button class="ghost" data-open="login">Войти</button><button class="pbtn pbtn-sm" data-open="register">Зарегистрироваться</button></span>
+</div></nav>
+<header class="section hero-glow" data-test="lg-hero"><div class="wrap split">
+<div class="hero-copy">
+  <p class="kicker">Современная автошкола от Сбера</p>
+  <h1 class="hero-h1">Права — <span class="grad">без лишнего пути.</span></h1>
+  <p class="hero-lead">Весь путь — от первого занятия до экзамена — в одном месте.</p>
+  <div class="hero-cta"><button class="pbtn pbtn-lg" data-open="register">Зарегистрироваться</button><button class="ghost" data-open="login">Войти ›</button></div>
+  <p class="pill-note">Обучение, инструкторы и экзамен — в личном кабинете</p>
+</div>
 <div class="side">
 <section class="steps">
   <div class="step s4">✓ <b>Права</b><small>04</small></div>
@@ -44,6 +46,7 @@
   <div class="step s1">◇ <b>Теория</b><small>01</small></div>
 </section>
 </div>
+</div></header>
 <section class="assistant">
   <div class="ai-head"><div class="avatar"></div><div><b>Гига ГАИшник</b><span>Твой AI-помощник в обучении и на дороге</span></div></div>
   <!-- Волна 21.3 (add-roles-theme-landing): блок интерактивен (синхронно
@@ -64,7 +67,7 @@
   <div class="feature"><div class="feature-icon">♢</div><div><b>Вся экосистема Сбера</b><p>Медсправка, страхование,<br>авто и сервисы — в одном месте</p></div></div>
   <div class="tagline">Больше, чем<br>автошкола.<br><b>Это — Сбер.</b><button class="arrow" style="background:none;border:0;padding:0;color:inherit;text-align:left" id="to-teachers" title="Лендинг для водителей-учителей">→</button></div>
 </footer>
-</div></main>
+</div>
 <LoginModal :error="loginError" />
 <RegisterModal :error="regError" :phone-error="regPhoneError" />
 </template>
