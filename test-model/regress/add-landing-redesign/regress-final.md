@@ -2,7 +2,7 @@
 
 - change: add-landing-redesign
 - date: 2027-01-01T09:18:45+00:00
-- commit: 7bd57ad5eb70a12bcc8af8573ef797c1865b46d0
+- commit: fbc257fa1966a93c0fcf9403a374164538d796a3
 - worktree: /home/hermes-bot/wt-c26
 - verdict: PASS
 - tier: domain (эшелон 1: доменный regress)
