@@ -66,12 +66,17 @@
   </div>
 </div></section>
 </div>
-<footer>
-  <div class="feature"><div class="feature-icon">⌁</div><div><b>AI-тренер<br>и Гига ГАИшник</b><p>Разбор ситуаций, тренировка<br>к экзамену, персональные советы</p></div></div>
-  <div class="feature"><div class="feature-icon">▣</div><div><b>Проверенные<br>инструкторы</b><p>С рейтингами, отзывами<br>и прозрачным расписанием</p></div></div>
-  <div class="feature"><div class="feature-icon">♢</div><div><b>Вся экосистема Сбера</b><p>Медсправка, страхование,<br>авто и сервисы — в одном месте</p></div></div>
-  <div class="tagline">Больше, чем<br>автошкола.<br><b>Это — Сбер.</b><button class="arrow" style="background:none;border:0;padding:0;color:inherit;text-align:left" id="to-teachers" title="Лендинг для водителей-учителей">→</button></div>
-</footer>
+<section class="section tiles-sec"><div class="wrap tiles">
+  <div class="tile"><p class="kicker">AI-тренер</p><h3 class="tile-h3">Разбор ситуаций и тренировка</h3><p class="tile-p">Персональные советы по каждому билету.</p></div>
+  <div class="tile"><p class="kicker">Инструкторы</p><h3 class="tile-h3">Проверенные инструкторы</h3><p class="tile-p">Рейтинги, отзывы и прозрачное расписание.</p></div>
+  <div class="tile"><p class="kicker">Экосистема</p><h3 class="tile-h3">Всё — в одном месте</h3><p class="tile-p">Медсправка, страхование, авто и сервисы Сбера.</p></div>
+</div></section>
+<section class="band" data-test="lg-band"><div class="wrap">
+  <h2 class="band-h2">Больше, чем автошкола. <br>Это — Сбер.</h2>
+  <div><button class="pbtn pbtn-lg" data-open="register">Начать обучение</button></div>
+  <button class="band-arrow" id="to-teachers" title="Лендинг для водителей-учителей">→</button>
+</div></section>
+<footer class="foot"><div class="wrap">© 2026 СберАвтошкола · Обучение, инструкторы и экзамен — в личном кабинете</div></footer>
 </div>
 <LoginModal :error="loginError" />
 <RegisterModal :error="regError" :phone-error="regPhoneError" />
