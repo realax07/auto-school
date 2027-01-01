@@ -4,8 +4,12 @@
    (design/mocks/landing-redesign-b.html). Токены — design.md пакета:
    пилюли 980px, плитки 28px, шкала 64/56/36/24, .grad (акцент h1),
    hero-glow, единственный акцент — Сбер-зелёный #4A9B72 (ховер
-   #418C64). Тёмные переменные — в :root для будущих тем (рендер —
-   светлая, канон поставки). Внешних ресурсов нет (шрифтовой стек
+   #418C64). С26b (add-landing-dark-theme): тёмная тема включается
+   атрибутом data-theme="dark" на html (boot-скрипт vue/index.html 1.1 /
+   setTheme кнопки .tbtn 1.2) — палитра мокапа
+   landing-redesign-b-dark.html в блоке [data-theme="dark"] в конце
+   файла; рендер без атрибута — светлая, канон поставки. Внешних
+   ресурсов нет (шрифтовой стек
    системный). Правила зашифрованы под корень .lgpage — чтобы старые
    глобальные правила styles.css лендинга (тёмная тема legacy, элементные
    селекторы header/footer/nav, .step/.quick button) не протекали на
@@ -116,6 +120,40 @@ html body{margin:0;min-width:320px;background:#fff;color:var(--ink);overflow-x:h
   .lgpage .band-h2{font-size:32px}
   .lgpage .rail{padding:20px 18px 16px}
 }
+
+/* С26b 2.1 (add-landing-dark-theme): тёмная палитра — канон
+   design/mocks/landing-redesign-b-dark.html. data-theme="dark" на html
+   ставит boot-скрипт (vue/index.html, 1.1) и setTheme (.tbtn, 1.2).
+   [data-theme="dark"] (специфичность 0-1-0, в файле позже :root —
+   выигрывает при равной специфичности) переопределяет токены :root —
+   все var()-правила выше меняются сами; ниже — dark-пары для КАЖДОГО
+   hardcoded светлого значения канон-CSS (body #000, nav rgba(22,22,23,.82)
+   + кромка rgba(255,255,255,.14), .tbtn rgba(255,255,255,.2), navlinks
+   #a1a1a6, .grad #5FC493→#A4E3C3, hero-glow rgba(95,196,147,.14), rail/
+   tile #161617 + кромки rgba(255,255,255,.1), rail-step/chips/поле ввода
+   #1d1d1f + rgba(255,255,255,.16), band/giga #101013, foot #0d0d0f,
+   тени тёмные rgba(0,0,0,.35/.4/.5), текст кнопок на акценте #04120a).
+   rail-num #e8f1fd и rail-done #fff мокап dark сохраняет дословно
+   (светлые чипы на тёмном). Синхронно с <style> App.vue. */
+[data-theme="dark"]{
+  --ink:#f5f5f7;--bg-soft:#101013;--accent:#5FC493;--accent-hover:#74d6a4;--link:#7ED0A6;--tile:#161617;
+}
+[data-theme="dark"] body{background:#000;color:var(--ink)}
+[data-theme="dark"] .lgpage .nav{background:rgba(22,22,23,.82);border-bottom:1px solid rgba(255,255,255,.14)}
+[data-theme="dark"] .lgpage .navlinks a{color:#a1a1a6}
+[data-theme="dark"] .lgpage .tbtn{border-color:rgba(255,255,255,.2)}
+[data-theme="dark"] .lgpage .hero-glow{background:radial-gradient(680px 340px at 50% -80px,rgba(95,196,147,.14),transparent 70%)}
+[data-theme="dark"] .lgpage .grad{background:linear-gradient(92deg,#5FC493,#A4E3C3);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+[data-theme="dark"] .lgpage .rail{background:#161617;border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+[data-theme="dark"] .lgpage .rail-step{background:#1d1d1f;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+[data-theme="dark"] .lgpage .ai-row input{background:#1d1d1f;border-color:rgba(255,255,255,.16)}
+[data-theme="dark"] .lgpage .pbtn{color:#04120a}
+[data-theme="dark"] .lgpage .ai-send{color:#04120a}
+[data-theme="dark"] .lgpage .quick .chip{background:#1d1d1f;border-color:rgba(255,255,255,.16)}
+[data-theme="dark"] .lgpage .quick .chip:hover{border-color:rgba(255,255,255,.28)}
+[data-theme="dark"] .lgpage .tile{border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+[data-theme="dark"] .lgpage .foot{background:#0d0d0f;border-top:1px solid rgba(255,255,255,.12)}
+
 /* модалки (утверждённые мокапы design/mocks) */
 .overlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(1,7,11,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.overlay.open{display:grid}
 /* BUG-056: крестик ЗАКРЫТИЯ модалки входа — ВНЕ карточки: position:absolute
