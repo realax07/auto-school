@@ -258,7 +258,9 @@ def test_tc_lr_007_quick_chip_opens_register(page, server):
 def test_tc_lr_008_mobile_390_no_horizontal_scroll(browser, server):
     """TC-LR-004 (change add-landing-redesign, e2e): на 390px hero-сплит в одну
     колонку, шапка сжата (navlinks скрыты), все lg-* секции на месте и
-    горизонтального скролла нет (scrollWidth ≤ clientWidth)."""
+    горизонтального скролла нет (scrollWidth ≤ clientWidth).
+    Канон С26b (change add-landing-dark-theme): кнопка темы .tbtn — сосед
+    .auth — остается видимой при 390px."""
     ctx = browser.new_context(viewport={"width": 390, "height": 844})
     pg = ctx.new_page()
     try:
@@ -275,6 +277,9 @@ def test_tc_lr_008_mobile_390_no_horizontal_scroll(browser, server):
         # шапка сжимается: ссылки скрыты, пилюля-бренд на месте
         assert not pg.locator(".lgpage .navlinks").is_visible()
         expect(pg.locator(".lgpage .brand")).to_be_visible()
+        # канон С26b (add-landing-dark-theme): .tbtn — сосед .auth (скрытие
+        # не наследует) — кнопка темы остается видимой при 390px
+        expect(pg.locator(".lgpage .nav .tbtn")).to_be_visible()
 
         for dt in ("lg-hero", "lg-rail", "lg-giga", "lg-band"):
             expect(pg.locator(f'[data-test="{dt}"]')).to_be_attached()
