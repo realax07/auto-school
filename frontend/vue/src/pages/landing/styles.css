@@ -1,7 +1,107 @@
-:root{--w:#f7fbfa;--l:rgba(217,239,238,.18);--acc:#49ec9a;--acc2:#55ed9c}*{box-sizing:border-box}html,body{margin:0;min-width:320px;background:#020b13;color:var(--w);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button{font:inherit;color:inherit;cursor:pointer}.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(1200px 700px at 78% 30%,rgba(20,90,60,.5),transparent 60%),radial-gradient(900px 600px at 20% 85%,rgba(12,60,80,.45),transparent 55%),#020b13}.road{position:absolute;inset:0;overflow:hidden}.road:before{content:"";position:absolute;left:55%;top:-10%;width:340px;height:130%;background:linear-gradient(100deg,transparent,rgba(85,237,156,.05) 45%,rgba(160,240,210,.1) 50%,rgba(85,237,156,.05) 55%,transparent);transform:rotate(18deg);filter:blur(2px)}.road:after{content:"";position:absolute;left:58%;top:-10%;width:6px;height:130%;background:repeating-linear-gradient(0deg,rgba(231,255,243,.32) 0 44px,transparent 44px 96px);transform:rotate(18deg);opacity:.5}.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,8,13,.4),transparent 48%),linear-gradient(0deg,rgba(0,9,15,.3),transparent 32%)}.frame{position:relative;z-index:1;max-width:1460px;flex:1;display:flex;flex-direction:column;margin:auto;padding:34px 0 27px}header{height:45px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}.brand{display:flex;align-items:center;gap:10px;font-size:29px;font-weight:650;letter-spacing:-1.3px}.brand em{font-style:normal;color:var(--acc2)}.check{width:40px;height:40px;display:grid;place-items:center;border:4px solid var(--acc);border-radius:50%;color:#58efa3;font-size:28px;line-height:1;font-weight:500;transform:rotate(-8deg)}nav{display:flex;gap:52px}nav a{font-size:15px;color:#eff7f5;text-decoration:none;cursor:pointer}.auth{display:flex;gap:14px;justify-self:end;margin-left:auto;grid-column:3;justify-content:flex-end}
-.login{padding:11px 36px;border:1px solid rgba(238,249,249,.48);border-radius:999px;background:rgba(4,12,17,.28);font-size:15px;transition:border-color .15s}.login:hover{border-color:var(--acc)}
-.login.solid{background:linear-gradient(95deg,#3fe58f,#2bd47e);border-color:transparent;color:#04241a;font-weight:550}.login.solid:hover{border-color:transparent;filter:brightness(1.06)}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px 40px;align-items:start;margin-top:64px}.side{width:476px;max-width:100%}.intro{max-width:720px}.eyebrow{font-size:13px;letter-spacing:.2em;color:#b5bec2;margin-bottom:22px}.intro h1{max-width:680px;margin:0;font-size:94px;line-height:1.04;font-weight:500;letter-spacing:-.064em}.intro h1 span{display:block;margin-top:12px;background:linear-gradient(95deg,#c3f7d2 2%,#aeefff 43%,#51ea9d 87%);background-clip:text;-webkit-background-clip:text;color:transparent}.intro p{margin:25px 0 0;font-size:24px;line-height:1.48;letter-spacing:.06em;color:#eef1f0}.steps{display:flex;flex-direction:column;align-items:flex-end;gap:30px}.step{width:224px;height:63px;display:flex;align-items:center;gap:17px;padding:0 17px;border:1px solid rgba(221,249,245,.22);border-radius:20px;background:linear-gradient(105deg,rgba(11,23,31,.79),rgba(99,141,127,.37));box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 15px 32px rgba(0,0,0,.17);backdrop-filter:blur(13px)}.step svg{width:29px;height:29px;stroke:#f4fbfa;fill:none;stroke-width:1.8}.step b{font-size:16px;font-weight:500}.step small{margin-left:auto;font-size:14px;color:#cedad7}.s3{width:250px;margin-right:25px}.s2{width:280px;margin-right:122px}.s1{width:286px;margin-right:190px}.assistant{grid-column:1/-1;min-width:0;width:100%;min-height:263px;padding:20px 22px 17px;border:1px solid rgba(234,255,249,.17);border-radius:38px;background:linear-gradient(112deg,rgba(211,237,239,.27),rgba(52,105,105,.39) 54%,rgba(65,194,130,.34));box-shadow:inset 0 1px 1px rgba(255,255,255,.19),0 23px 55px rgba(0,0,0,.22);backdrop-filter:blur(20px)}.ai-head{display:flex;align-items:center;gap:17px;margin:0 13px 16px}.avatar{width:55px;height:55px;border-radius:50%;background:radial-gradient(circle,#ecfff4 0 15%,#4af196 17% 31%,#06754d 33% 47%,#27ec8c 49% 59%,rgba(24,176,105,.2) 61%);box-shadow:0 0 22px rgba(59,255,147,.53)}.ai-head b{font-size:18px;font-weight:500}.ai-head span{display:block;margin-top:4px;color:#b2c2c6;font-size:14px}.prompt{height:77px;display:flex;align-items:center;padding:0 13px 0 29px;border:1px solid rgba(236,252,250,.23);border-radius:40px;background:rgba(23,45,53,.63);color:#c1cbd0;font-size:20px}.send{margin-left:auto;width:56px;height:56px;border:0;border-radius:50%;background:#eaf3ef;color:#17333a;font-size:35px;font-weight:200;line-height:1}.quick{display:flex;gap:14px;margin-top:16px}.quick button{height:63px;display:flex;align-items:center;gap:15px;padding:0 20px;border:1px solid rgba(227,247,245,.18);border-radius:34px;background:rgba(4,19,32,.44);font-size:14px;line-height:1.25;text-align:left;transition:border-color .15s}.quick button:hover{border-color:rgba(85,237,156,.55)}.quick button:nth-child(1){width:218px}.quick button:nth-child(2){width:165px}.quick button:nth-child(3){width:185px}.quick button:nth-child(4){width:205px}.quick button:nth-child(5){width:284px}footer{margin-top:auto;display:grid;grid-template-columns:1fr 1fr 1.08fr 180px;gap:35px;padding-top:27px;border-top:1px solid var(--l)}.feature{display:grid;grid-template-columns:62px 1fr;gap:18px}.feature-icon{width:57px;height:57px;display:grid;place-items:center;border-radius:16px;background:rgba(13,35,49,.72);color:#46eb98;font-size:27px}.feature b{font-size:16px;line-height:1.25;font-weight:500}.feature p{margin:8px 0 0;color:#93a4ac;font-size:14px;line-height:1.38}.tagline{padding-left:48px;border-left:1px solid rgba(217,239,238,.2);font-size:16px;line-height:1.25}.tagline b{font-weight:500}.arrow{display:block;margin-top:10px;font-size:32px;font-weight:200}
+/* С26 (add-landing-redesign): канон мокапа design/mocks/landing-redesign-b.html — синхронно с <style> App.vue */
+/* С26 (add-landing-redesign, задачи 2.1–2.2): стили канона мокапа B
+   (design/mocks/landing-redesign-b.html). Токены — design.md пакета:
+   пилюли 980px, плитки 28px, шкала 64/56/36/24, .grad (акцент h1),
+   hero-glow, единственный акцент — Сбер-зелёный #4A9B72 (ховер
+   #418C64). Тёмные переменные — в :root для будущих тем (рендер —
+   светлая, канон поставки). Внешних ресурсов нет (шрифтовой стек
+   системный). Правила зашифрованы под корень .lgpage — чтобы старые
+   глобальные правила styles.css лендинга (тёмная тема legacy, элементные
+   селекторы header/footer/nav, .step/.quick button) не протекали на
+   новую разметку; модалки (.overlay/.modal/.btn/.field/…) живут на
+   styles.css и не затронуты. html body — поверх legacy html,body
+   (светлая тема канона + overflow-x:hidden мокапа). */
+:root{
+  --ink:#1d1d1f;--muted:#86868b;--bg-soft:#f5f5f7;--accent:#4A9B72;--accent-hover:#418C64;--link:#3E8C63;--tile:#ffffff;
+  --fs-64:64px;--fs-56:56px;--fs-36:36px;--fs-24:24px;--radius-pill:980px;--radius-tile:28px;
+  --ink-dark:#f5f5f7;--bg-soft-dark:#101013;--accent-dark:#5FC493;--accent-hover-dark:#74d6a4;--link-dark:#7ED0A6;--tile-dark:#161617;
+}
+html body{margin:0;min-width:320px;background:#fff;color:var(--ink);overflow-x:hidden;font-family:'SF Pro Display','SF Pro Text',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.lgpage a{color:var(--link);text-decoration:none}
+.lgpage .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.lgpage .nav{display:block;position:sticky;top:0;z-index:50;background:rgba(255,255,255,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+.lgpage .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:48px}
+.lgpage .brand{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:600;letter-spacing:-.2px;color:var(--ink)}
+.lgpage .brand em{font-style:normal;color:var(--accent)}
+.lgpage .logo{width:26px;height:26px;flex:none;border:3px solid var(--accent);border-radius:50%;display:grid;place-items:center;color:var(--accent);font-size:15px;font-weight:700;transform:rotate(-8deg)}
+.lgpage .navlinks{display:flex;gap:26px;font-size:13px}
+.lgpage .navlinks a{color:#424245;cursor:pointer}
+.lgpage .auth{display:flex;gap:12px;align-items:center}
+.lgpage .pbtn{display:inline-block;background:var(--accent);color:#fff;font-size:16px;padding:11px 24px;border-radius:var(--radius-pill);cursor:pointer;border:0;transition:background .2s ease,transform .2s ease}
+.lgpage .pbtn:hover{background:var(--accent-hover);transform:translateY(-1px)}
+.lgpage .pbtn-sm{font-size:14px;padding:8px 18px}
+.lgpage .pbtn-lg{font-size:17px;padding:14px 32px}
+.lgpage .ghost{background:none;border:0;padding:0;font-size:14px;color:var(--ink);cursor:pointer}
+.lgpage .hero-cta .ghost{font-size:17px}
+.lgpage .section{display:block;height:auto;padding:100px 0}
+.lgpage .hero-glow{background:radial-gradient(680px 340px at 50% -80px,rgba(74,155,114,.10),transparent 70%)}
+.lgpage .split{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.lgpage .kicker{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin:0}
+.lgpage .hero-h1{font-size:var(--fs-56);line-height:1.07;font-weight:600;letter-spacing:-.8px;margin:16px 0 18px;color:var(--ink)}
+.lgpage .hero-lead{font-size:21px;line-height:1.45;margin:0 0 32px;color:var(--ink)}
+.lgpage .hero-cta{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.lgpage .pill-note{font-size:13px;color:var(--muted);margin:24px 0 0}
+.lgpage .grad{background:linear-gradient(92deg,#4A9B72,#8FC7A8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.lgpage .rail{background:var(--bg-soft);border-radius:var(--radius-tile);padding:28px 28px 24px;box-shadow:0 20px 50px rgba(0,0,0,.08)}
+.lgpage .rail-kicker{margin:0 0 18px;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+.lgpage .rail-steps{display:grid;gap:12px}
+.lgpage .rail-step{display:flex;gap:14px;align-items:center;border-radius:16px;padding:14px 16px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.lgpage .rail-num{width:36px;height:36px;flex:none;border-radius:10px;background:#e8f1fd;color:var(--link);display:grid;place-items:center;font-size:12px;font-weight:700}
+.lgpage .rail-txt b{font-size:16px}
+.lgpage .rail-txt small{color:var(--muted);font-size:13px}
+.lgpage .rail-done{background:var(--accent);color:#fff}
+.lgpage .rail-done .rail-num{background:#fff;color:var(--accent)}
+.lgpage .rail-done .rail-txt small{color:#fff;opacity:.85}
+.lgpage .giga{background:var(--bg-soft);padding:88px 0}
+.lgpage .giga-head{max-width:640px;margin:0 0 40px}
+.lgpage .giga-h2{font-size:var(--fs-36);font-weight:600;line-height:1.15;letter-spacing:-.4px;margin:12px 0 10px;color:var(--ink)}
+.lgpage .ai-row{display:flex;align-items:center;gap:10px;max-width:640px}
+.lgpage .ai-row input{flex:1;min-width:0;height:52px;padding:0 22px;border:1px solid rgba(0,0,0,.1);border-radius:var(--radius-pill);background:#fff;color:var(--ink);font-size:15px;outline:none}
+.lgpage .ai-row input:focus{border-color:var(--accent)}
+.lgpage .ai-send{width:52px;height:52px;flex:none;border:0;border-radius:50%;background:var(--accent);color:#fff;font-size:22px;cursor:pointer;transition:background .2s ease}
+.lgpage .ai-send:hover{background:var(--accent-hover)}
+.lgpage .quick{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.lgpage .quick .chip{width:auto;height:auto;flex:0 1 auto;background:#fff;border:1px solid rgba(0,0,0,.1);border-radius:var(--radius-pill);padding:11px 18px;font-size:14px;line-height:1.25;color:var(--ink);text-align:center;cursor:pointer;transition:border-color .15s}
+.lgpage .quick .chip:hover{border-color:rgba(0,0,0,.18)}
+.lgpage .tiles-sec{padding-top:0}
+.lgpage .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.lgpage .tile{border-radius:var(--radius-tile);padding:36px 30px;background:var(--tile);box-shadow:0 10px 30px rgba(0,0,0,.06);transition:transform .25s ease,box-shadow .25s ease}
+.lgpage .tile:hover{transform:translateY(-3px)}
+.lgpage .tile-h3{font-size:22px;font-weight:600;margin:12px 0 8px;color:var(--ink)}
+.lgpage .tile-p{color:var(--muted);font-size:15px;margin:0}
+.lgpage .band{background:var(--bg-soft);padding:88px 0;text-align:center}
+.lgpage .band-h2{font-size:44px;line-height:1.1;font-weight:600;letter-spacing:-.5px;margin:0 0 26px;color:var(--ink)}
+.lgpage .band .pbtn-lg{padding:14px 30px}
+.lgpage .band-arrow{display:block;margin:18px auto 0;background:none;border:0;padding:0;color:var(--accent);font-size:26px;line-height:1;cursor:pointer}
+.lgpage .foot{display:block;background:#f5f5f7;border-top:1px solid rgba(0,0,0,.08);padding:26px 0;font-size:12px;color:var(--muted)}
+
+/* С26 2.2: мобильная адаптация ≤760px (мокап B: hero-сплит в одну
+   колонку, h1 40px, плитки одной колонкой; шапка сжимается — ссылки
+   скрываются, пилюля остается; без горизонтального скролла при 390px —
+   html body overflow-x:hidden выше + контент в границах .wrap). */
+@media(max-width:760px){
+  .lgpage .nav .wrap{height:44px}
+  .lgpage .navlinks{display:none}
+  /* канон С18 (мокап mobile-landing.html): шапка без .auth — CTA остаются
+     в контенте (hero-пара data-open=register/login + band CTA). Явно
+     повторяем скрытие: правило .lgpage .auth выше перебивает легаси
+     .auth{display:none} styles.css, а brand+.auth при 390px дают h-scroll
+     (460px — поймано носителем TC-LR-008). */
+  .lgpage .auth{display:none}
+  .lgpage .section{padding:64px 0}
+  .lgpage .split{grid-template-columns:1fr;gap:36px}
+  .lgpage .hero-h1{font-size:40px;letter-spacing:-.6px}
+  .lgpage .hero-lead{font-size:17px}
+  .lgpage .giga{padding:64px 0}
+  .lgpage .giga-head{margin:0 0 28px}
+  .lgpage .giga-h2{font-size:var(--fs-24)}
+  .lgpage .ai-row{max-width:none}
+  .lgpage .tiles{grid-template-columns:1fr}
+  .lgpage .tile{padding:28px 24px}
+  .lgpage .band{padding:64px 0}
+  .lgpage .band-h2{font-size:32px}
+  .lgpage .rail{padding:20px 18px 16px}
+}
 /* модалки (утверждённые мокапы design/mocks) */
 .overlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgba(1,7,11,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.overlay.open{display:grid}
 /* BUG-056: крестик ЗАКРЫТИЯ модалки входа — ВНЕ карточки: position:absolute
